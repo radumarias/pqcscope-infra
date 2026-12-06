@@ -1,6 +1,6 @@
 # pqcscope-infra
 
-**Status: pre-alpha.** The CLI skeleton compiles and the `scan` command is a stub that reports zero findings and exits 0. Parsers, rules, and report writers are not implemented yet. Do not use this in production CI.
+**Status: pre-alpha.** `scan` detects configs that turn off hybrid post-quantum key exchange in two places so far: nginx `ssl_ecdh_curve` and OpenSSH `KexAlgorithms` (see [docs/hybrid-kex-rules.md](docs/hybrid-kex-rules.md)). It writes a text report or SARIF 2.1.0. Certificates, the CycloneDX CBOM, Markdown and every other surface are not implemented yet, so a clean scan does not mean a repo is clean. Do not use this in production CI.
 
 pqcscope-infra is the infrastructure sibling of [pqcscope](https://github.com/radumarias/pqcscope). It inventories quantum-vulnerable cryptography in DevOps artefacts: Terraform, Ansible, Helm, Kubernetes manifests, Nginx/HAProxy and other reverse-proxy configs, VPN/IPsec and SSH settings, and committed certificates and keys. It does not scan application source, and it does not probe live endpoints.
 
@@ -64,21 +64,25 @@ go build -o pqcscope-infra ./cmd/pqcscope-infra
 
 ## Usage
 
-The `scan` command is a stub: it accepts a path and `--format` / `--output`, prints `not implemented yet` and `0 findings`, and exits 0.
+`scan` walks a directory (or one file), reports nginx `ssl_ecdh_curve` and OpenSSH `KexAlgorithms` settings that omit or remove a hybrid post-quantum key exchange, and exits 0. With `--fail-on high` it exits 2 when a finding is at or above that severity. `--format cbom` is not implemented yet and returns an error.
 
 ```bash
 pqcscope-infra scan .
 pqcscope-infra scan . --format sarif --output pqcscope-infra.sarif
-pqcscope-infra scan . --format cbom --output cbom.json
+pqcscope-infra scan . --fail-on high
 pqcscope-infra version
 ```
 
 | Flag | Description |
 | --- | --- |
-| `--format` | `text`, `sarif`, or `cbom` (default `text`) |
+| `--format` | `text` (default) or `sarif`; `cbom` is not implemented yet |
 | `--output` | Write the report to this file instead of stdout |
 
-Planned later: `--fail-on` (exit 2 on findings at or above a severity) and Markdown in the format list, matching [pqcscope](https://github.com/radumarias/pqcscope).
+| `--fail-on` | Exit 2 if any finding is at or above this severity (`info`, `low`, `medium`, `high`, `critical`); the report is still written |
+
+Planned later: Markdown and CBOM in the format list, matching [pqcscope](https://github.com/radumarias/pqcscope).
+
+The walk is bounded: files over 1 MiB, binary files, symlinks and special files are skipped, `.git`, `node_modules` and `.terraform` are not entered, and the walk stops at 200,000 files or 64 directory levels. Scanning this repository reports its own `testdata/` fixtures on purpose.
 
 ## Six-week plan
 
