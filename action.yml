@@ -1,0 +1,50 @@
+# Copyright 2026 Radu Marias
+# SPDX-License-Identifier: Apache-2.0
+#
+# Official GitHub Action stub for pqcscope-infra (Apache-2.0).
+# The scan command is not implemented yet; this Action builds the CLI
+# and runs the stub so the wiring can be filled in during week 6.
+name: pqcscope-infra
+description: Scan infrastructure and DevOps configs for quantum-vulnerable cryptography (Apache-2.0)
+author: Radu Marias
+branding:
+  icon: shield
+  color: purple
+inputs:
+  path:
+    description: Path to scan
+    required: false
+    default: "."
+  format:
+    description: Output format (text, sarif, or cbom)
+    required: false
+    default: "sarif"
+  output:
+    description: Output file path
+    required: false
+    default: "pqcscope-infra.sarif"
+  go-version:
+    description: Go toolchain used to build pqcscope-infra from this Action repository
+    required: false
+    default: "1.24"
+runs:
+  using: composite
+  steps:
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: ${{ inputs.go-version }}
+        cache-dependency-path: ${{ github.action_path }}/go.sum
+
+    - name: Build pqcscope-infra
+      shell: bash
+      run: |
+        mkdir -p "$RUNNER_TEMP/pqcscope-infra-bin"
+        go build -o "$RUNNER_TEMP/pqcscope-infra-bin/pqcscope-infra" "${{ github.action_path }}/cmd/pqcscope-infra"
+
+    - name: Run pqcscope-infra
+      shell: bash
+      run: |
+        "$RUNNER_TEMP/pqcscope-infra-bin/pqcscope-infra" scan "${{ inputs.path }}" \
+          --format "${{ inputs.format }}" \
+          --output "${{ inputs.output }}"

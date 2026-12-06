@@ -1,0 +1,30 @@
+# Built binaries
+/pqcscope-infra
+/pqcscope-infra.exe
+/bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+
+# Test and coverage output
+*.out
+coverage.html
+coverage.out
+
+# Scan artefacts
+/out/
+*.sarif
+cbom.json
+
+# Editor and OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# Go
+vendor/
