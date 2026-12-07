@@ -12,7 +12,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/radumarias/pqcscope-common/finding"
+	"github.com/radumarias/pqcscope-infra/internal/certscan"
 )
 
 func newScanCmd() *cobra.Command {
@@ -23,7 +23,9 @@ func newScanCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "scan <path>",
 		Short: "Scan a path for quantum-vulnerable cryptography in infrastructure configs",
-		Args:  cobra.ExactArgs(1),
+		Long: "Scan a path for committed certificate and key material (PEM and DER, plus PEM blocks in text files).\n\n" +
+			"Implemented so far: the certificate and key inventory. Other surfaces are not scanned yet.",
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if _, err := os.Stat(args[0]); err != nil {
 				return err
@@ -32,15 +34,28 @@ func newScanCmd() *cobra.Command {
 				return err
 			}
 
-			// Scanner surfaces are not implemented yet. Keep the shared
-			// finding type in the compile graph so the module dependency
-			// is real, and report zero findings with exit 0.
-			var findings []finding.Finding
-			body := []byte(fmt.Sprintf("pqcscope-infra: not implemented yet\n%d findings\n", len(findings)))
+			rep, err := certscan.Scan(args[0])
+			if err != nil {
+				return err
+			}
+			var body []byte
+			switch strings.ToLower(strings.TrimSpace(format)) {
+			case "sarif":
+				body, err = certscan.SARIF(rep)
+				if err != nil {
+					return err
+				}
+			case "cbom":
+				// CycloneDX output is not written yet; say so rather than
+				// emit an empty document.
+				body = []byte("pqcscope-infra: cbom output not implemented yet\n")
+			default:
+				body = certscan.Text(rep)
+			}
 			return writeOutput(cmd.OutOrStdout(), output, body)
 		},
 	}
-	cmd.Flags().StringVar(&format, "format", "text", "Output format: text, sarif, or cbom")
+	cmd.Flags().StringVar(&format, "format", "text", "Output format: text or sarif (cbom is not implemented yet)")
 	cmd.Flags().StringVar(&output, "output", "", "Write the report to this file (default: stdout)")
 	return cmd
 }

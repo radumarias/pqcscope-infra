@@ -1,0 +1,136 @@
+pqcscope-infra: certificate and key inventory (other scanners not implemented yet)
+scanned 28 files: 12 certificates, 6 public keys, 8 private keys, 2 CRLs
+
+inventory:
+  ed25519-leaf.pem:1  certificate  Ed25519  leaf  subject CN=ed25519-leaf.test.invalid,O=pqcscope test fixture  issuer CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture  not-after 2040-01-01
+  ed25519-private.key:1  private-key  Ed25519  (key bytes not shown)
+  embedded/values.yaml:4  certificate  ECDSA P-256  leaf  subject CN=p256-leaf.test.invalid,O=pqcscope test fixture  issuer CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture  not-after 2027-06-30
+  embedded/values.yaml:17  private-key  ECDSA P-256  (key bytes not shown)
+  encrypted-pkcs8.key:1  private-key  unknown  (key bytes not shown)  passphrase protected
+  mldsa65-leaf.pem:1  certificate  ML-DSA-65  leaf  subject CN=mldsa65-leaf.test.invalid  issuer CN=pqcscope test synthetic issuer  not-after 2040-01-01
+  mldsa65-public.pub:1  public-key  ML-DSA-65
+  mlkem768-public.pub:1  public-key  ML-KEM-768
+  p256-intermediate-ca.crt:1  certificate  ECDSA P-256  CA  subject CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture  issuer CN=pqcscope test P-256 Root CA,O=pqcscope test fixture  not-after 2029-06-30
+  p256-intermediate.crl:1  crl  n/a  issuer CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture  signature ECDSA-SHA256
+  p256-leaf.pem:1  certificate  ECDSA P-256  leaf  subject CN=p256-leaf.test.invalid,O=pqcscope test fixture  issuer CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture  not-after 2027-06-30
+  p256-private.key:1  private-key  ECDSA P-256  (key bytes not shown)
+  p256-public.pub:1  public-key  ECDSA P-256
+  p256-root-ca.pem:1  certificate  ECDSA P-256  root CA  subject CN=pqcscope test P-256 Root CA,O=pqcscope test fixture  issuer CN=pqcscope test P-256 Root CA,O=pqcscope test fixture  not-after 2036-12-31
+  p256-root.crl.der  crl  n/a  issuer CN=pqcscope test P-256 Root CA,O=pqcscope test fixture  signature ECDSA-SHA256
+  p256-selfsigned-leaf.pem:1  certificate  ECDSA P-256  self-signed  subject CN=selfsigned-leaf.test.invalid,O=pqcscope test fixture  issuer CN=selfsigned-leaf.test.invalid,O=pqcscope test fixture  not-after 2028-01-01
+  p256-v1-root.der  certificate  ECDSA P-256  root CA  subject CN=pqcscope test P-256 v1 Root  issuer CN=pqcscope test P-256 v1 Root  not-after 2030-01-01
+  p384-leaf.cer  certificate  ECDSA P-384  leaf  subject CN=p384-leaf.test.invalid,O=pqcscope test fixture  issuer CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture  not-after 2032-01-01
+  p384-sec1-private.key:1  private-key  ECDSA P-384  (key bytes not shown)
+  rsa1024-weak.pem:1  certificate  RSA-1024  leaf  subject CN=rsa1024-weak.test.invalid,O=pqcscope test fixture  issuer CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture  not-after 2027-01-01
+  rsa2048-leaf.pem:1  certificate  RSA-2048  leaf  subject CN=rsa2048-leaf.test.invalid,O=pqcscope test fixture  issuer CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture  not-after 2031-03-01
+  rsa2048-pkcs1-private.key:1  private-key  RSA-2048  (key bytes not shown)
+  rsa2048-private.der  private-key  RSA-2048  (key bytes not shown)
+  rsa2048-public.pub:1  public-key  RSA-2048
+  rsa3072-root-ca.pem:1  certificate  RSA-3072  root CA  subject CN=pqcscope test RSA-3072 Root CA,O=pqcscope test fixture  issuer CN=pqcscope test RSA-3072 Root CA,O=pqcscope test fixture  not-after 2037-01-01
+  ssh/id_ed25519:1  private-key  Ed25519  (key bytes not shown)
+  ssh/id_ed25519.pub:1  public-key  Ed25519
+  ssh/id_rsa.pub:1  public-key  RSA-2048
+
+findings:
+  [critical] p256-root-ca.pem:1 cert-ecdsa-p256-ca
+      ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test P-256 Root CA,O=pqcscope test fixture). Chrome stops trusting CA keys using ECDSA P-256 from 2027-03-15. P-256 is classically secure, quantum-vulnerable.
+      fix: Re-issue the CA under a different key type before 2027-03-15 and plan ML-DSA certificates. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/
+  [critical] p256-v1-root.der cert-ecdsa-p256-ca
+      ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test P-256 v1 Root). Chrome stops trusting CA keys using ECDSA P-256 from 2027-03-15. P-256 is classically secure, quantum-vulnerable.
+      fix: Re-issue the CA under a different key type before 2027-03-15 and plan ML-DSA certificates. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/
+  [high] ed25519-leaf.pem:1 cert-not-after-2035
+      Certificate valid until 2040-01-01, after 2035 when NIST IR 8547 disallows Ed25519. The algorithm is classically secure, quantum-vulnerable.
+      fix: Shorten the lifetime to end before 2031 and plan a post-quantum replacement. Source: https://csrc.nist.gov/pubs/ir/8547/ipd
+  [high] ed25519-private.key:1 key-private-committed
+      Private key committed (Ed25519). The key bytes are not included in this report.
+      fix: Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time.
+  [high] embedded/values.yaml:17 key-private-committed
+      Private key committed (ECDSA P-256). The key bytes are not included in this report.
+      fix: Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time.
+  [high] encrypted-pkcs8.key:1 key-private-committed
+      Private key committed (unknown, passphrase protected). The key bytes are not included in this report.
+      fix: Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time.
+  [high] p256-intermediate-ca.crt:1 cert-ecdsa-p256-ca
+      ECDSA P-256 CA certificate (subject CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture). Chrome stops trusting CA keys using ECDSA P-256 from 2027-03-15. P-256 is classically secure, quantum-vulnerable.
+      fix: Re-issue the CA under a different key type before 2027-03-15 and plan ML-DSA certificates. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/
+  [high] p256-private.key:1 key-private-committed
+      Private key committed (ECDSA P-256). The key bytes are not included in this report.
+      fix: Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time.
+  [high] p256-root-ca.pem:1 cert-not-after-2035
+      Certificate valid until 2036-12-31, after 2035 when NIST IR 8547 disallows P-256. The algorithm is classically secure, quantum-vulnerable.
+      fix: Shorten the lifetime to end before 2031 and plan a post-quantum replacement. Source: https://csrc.nist.gov/pubs/ir/8547/ipd
+  [high] p384-sec1-private.key:1 key-private-committed
+      Private key committed (ECDSA P-384). The key bytes are not included in this report.
+      fix: Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time.
+  [high] rsa1024-weak.pem:1 key-rsa-below-2048
+      Certificate has a 1024-bit RSA key, which is classically weak.
+      fix: Replace it with at least RSA-3072 as a bridge, and plan the move to ML-DSA.
+  [high] rsa2048-pkcs1-private.key:1 key-private-committed
+      Private key committed (RSA-2048). The key bytes are not included in this report.
+      fix: Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time.
+  [high] rsa2048-private.der key-private-committed
+      Private key committed (RSA-2048). The key bytes are not included in this report.
+      fix: Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time.
+  [high] rsa3072-root-ca.pem:1 cert-not-after-2035
+      Certificate valid until 2037-01-01, after 2035 when NIST IR 8547 disallows RSA. The algorithm is classically secure, quantum-vulnerable.
+      fix: Shorten the lifetime to end before 2031 and plan a post-quantum replacement. Source: https://csrc.nist.gov/pubs/ir/8547/ipd
+  [high] ssh/id_ed25519:1 key-private-committed
+      Private key committed (Ed25519). The key bytes are not included in this report.
+      fix: Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time.
+  [medium] ed25519-leaf.pem:1 cert-quantum-vulnerable-leaf
+      Leaf certificate (Ed25519, subject CN=ed25519-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable.
+      fix: Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile.
+  [medium] embedded/values.yaml:4 cert-quantum-vulnerable-leaf
+      Leaf certificate (ECDSA P-256, subject CN=p256-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256.
+      fix: Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/
+  [medium] p256-leaf.pem:1 cert-quantum-vulnerable-leaf
+      Leaf certificate (ECDSA P-256, subject CN=p256-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256.
+      fix: Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/
+  [medium] p256-selfsigned-leaf.pem:1 cert-quantum-vulnerable-leaf
+      Leaf certificate (ECDSA P-256, subject CN=selfsigned-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256.
+      fix: Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/
+  [medium] p384-leaf.cer cert-not-after-2030
+      Certificate valid until 2032-01-01, after 2030 when NIST IR 8547 deprecates P-384. The algorithm is classically secure, quantum-vulnerable.
+      fix: Shorten the lifetime to end by 2030 or plan a post-quantum replacement. Source: https://csrc.nist.gov/pubs/ir/8547/ipd
+  [medium] p384-leaf.cer cert-quantum-vulnerable-leaf
+      Leaf certificate (ECDSA P-384, subject CN=p384-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable.
+      fix: Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile.
+  [medium] rsa1024-weak.pem:1 cert-quantum-vulnerable-leaf
+      Leaf certificate (RSA-1024, subject CN=rsa1024-weak.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable.
+      fix: Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile.
+  [medium] rsa2048-leaf.pem:1 cert-not-after-2030
+      Certificate valid until 2031-03-01, after 2030 when NIST IR 8547 deprecates RSA. The algorithm is classically secure, quantum-vulnerable.
+      fix: Shorten the lifetime to end by 2030 or plan a post-quantum replacement. Source: https://csrc.nist.gov/pubs/ir/8547/ipd
+  [medium] rsa2048-leaf.pem:1 cert-quantum-vulnerable-leaf
+      Leaf certificate (RSA-2048, subject CN=rsa2048-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable.
+      fix: Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile.
+  [medium] rsa3072-root-ca.pem:1 cert-quantum-vulnerable-ca
+      CA certificate (RSA-3072, subject CN=pqcscope test RSA-3072 Root CA,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable.
+      fix: Plan a CA migration path to ML-DSA; keep it crypto-agile.
+  [low] p256-public.pub:1 key-quantum-vulnerable-public
+      Public key (ECDSA P-256) is classically secure, quantum-vulnerable.
+      fix: Inventory it and plan a move to ML-DSA (signatures) or ML-KEM (key establishment).
+  [low] rsa2048-public.pub:1 key-quantum-vulnerable-public
+      Public key (RSA-2048) is classically secure, quantum-vulnerable.
+      fix: Inventory it and plan a move to ML-DSA (signatures) or ML-KEM (key establishment).
+  [low] ssh/id_ed25519.pub:1 key-quantum-vulnerable-public
+      Public key (Ed25519) is classically secure, quantum-vulnerable.
+      fix: Inventory it and plan a move to ML-DSA (signatures) or ML-KEM (key establishment).
+  [low] ssh/id_rsa.pub:1 key-quantum-vulnerable-public
+      Public key (RSA-2048) is classically secure, quantum-vulnerable.
+      fix: Inventory it and plan a move to ML-DSA (signatures) or ML-KEM (key establishment).
+  [info] mldsa65-leaf.pem:1 cert-pqc-present
+      Certificate uses ML-DSA-65, a NIST post-quantum algorithm.
+      fix: No algorithm migration needed.
+  [info] mldsa65-public.pub:1 cert-pqc-present
+      Public key uses ML-DSA-65, a NIST post-quantum algorithm.
+      fix: No algorithm migration needed.
+  [info] mlkem768-public.pub:1 cert-pqc-present
+      Public key uses ML-KEM-768, a NIST post-quantum algorithm.
+      fix: No algorithm migration needed.
+
+not assessed:
+  embedded/truncated.pem:1  PEM block is truncated or malformed
+  keystores/fixture.p12  keystore (.p12) not opened; it may hold private keys
+
+32 findings
