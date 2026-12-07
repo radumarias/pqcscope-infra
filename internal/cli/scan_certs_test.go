@@ -158,3 +158,48 @@ func copyFile(t *testing.T, src, dst string) {
 		t.Fatal(err)
 	}
 }
+
+// A tree with only certificates must not say "0 files analyzed" next to real
+// findings: the summary counts the certificate and key files it read.
+func TestScanCertificateOnlySummary(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	copyFile(t, certFixtures+"/p256-root-ca.pem", filepath.Join(dir, "pki", "root.crt"))
+	copyFile(t, certFixtures+"/p256-leaf.pem", filepath.Join(dir, "pki", "leaf.crt"))
+	out, err := run(t, "scan", dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, "0 config files and 2 certificate/key files analyzed") {
+		t.Errorf("summary does not count the certificate files:\n%s", out)
+	}
+	if strings.Contains(out, "0 files analyzed") {
+		t.Errorf("summary still claims 0 files analyzed:\n%s", out)
+	}
+}
+
+// A tree with no config and no certificates keeps the plain wording.
+func TestScanEmptyTreeSummary(t *testing.T) {
+	t.Parallel()
+	out, err := run(t, "scan", t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out != "0 findings; 0 files analyzed\n" {
+		t.Errorf("%q", out)
+	}
+}
+
+// A config-only tree keeps the original wording.
+func TestScanConfigOnlySummary(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	copyFile(t, "../../testdata/nginx/positive.conf", filepath.Join(dir, "etc", "nginx", "nginx.conf"))
+	out, err := run(t, "scan", dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, "; 1 files analyzed\n") || strings.Contains(out, "certificate/key files") {
+		t.Errorf("%s", out)
+	}
+}

@@ -60,7 +60,7 @@ func newScanCmd() *cobra.Command {
 			var body []byte
 			switch f {
 			case "text":
-				body = append(report.Text(results, stats), certscan.Inventory(certs)...)
+				body = append(report.TextWithCerts(results, stats, certs.FilesScanned), certscan.Inventory(certs)...)
 			case "sarif":
 				extra := report.Extra{Rules: certscan.Rules()}
 				for _, sk := range certs.Skipped {

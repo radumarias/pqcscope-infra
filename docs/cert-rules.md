@@ -69,7 +69,7 @@ ML-DSA and ML-KEM material is recognised by algorithm OID (`crypto/x509` does no
 
 Certificate findings use the same result type as the nginx and sshd findings, so one `scan` reports them together and one `--fail-on` gate covers both (a self-signed P-256 root is critical, so `--fail-on critical` exits 2).
 
-- **Text**: the findings in file and line order (the same lines as the config findings), then the certificate and key inventory and **not assessed**.
+- **Text**: the findings in file and line order (the same lines as the config findings), then the certificate and key inventory and **not assessed**. The summary counts files per detector: `N config files and K certificate/key files analyzed` (a plain `N files analyzed` when no certificate or key file was read).
 - **SARIF 2.1.0** (`--format sarif`): one rule table for every detector, results with a `partialFingerprints` entry that survives line moves, `security-severity` for GitHub code scanning, the algorithm OID in the result properties (`1.2.840.10045.3.1.7` for P-256), and not-assessed material as `toolExecutionNotifications`.
 - **CBOM** (`--format cbom`): not implemented yet, so there is no certificate component with an algorithm OID yet. The OID is already carried on every finding.
 

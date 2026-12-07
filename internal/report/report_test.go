@@ -177,3 +177,14 @@ func TestSARIFEscapesURIAndOmitsUnknownLine(t *testing.T) {
 		t.Fatal("region emitted for unknown line")
 	}
 }
+
+func TestTextWithCertsCountsCertificateFiles(t *testing.T) {
+	got := string(TextWithCerts(nil, scan.Stats{}, 3))
+	if got != "0 findings; 0 config files and 3 certificate/key files analyzed\n" {
+		t.Fatalf("%q", got)
+	}
+	got = string(TextWithCerts(nil, scan.Stats{FilesAnalyzed: 2}, 0))
+	if got != "0 findings; 2 files analyzed\n" {
+		t.Fatalf("config-only wording changed: %q", got)
+	}
+}

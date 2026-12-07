@@ -64,7 +64,7 @@ go build -o pqcscope-infra ./cmd/pqcscope-infra
 
 ## Usage
 
-`scan` walks a directory (or one file), reports nginx `ssl_ecdh_curve` and OpenSSH `KexAlgorithms` settings that omit or remove a hybrid post-quantum key exchange, reports committed certificate and key material (`cert-ecdsa-p256-ca` and the other rules in [docs/cert-rules.md](docs/cert-rules.md)), and exits 0. With `--fail-on high` it exits 2 when a finding is at or above that severity. `--format cbom` is not implemented yet and returns an error.
+`scan` walks a directory (or one file), reports nginx `ssl_ecdh_curve` and OpenSSH `KexAlgorithms` settings that omit or remove a hybrid post-quantum key exchange, reports committed certificate and key material (`cert-ecdsa-p256-ca` and the other rules in [docs/cert-rules.md](docs/cert-rules.md)), and exits 0. With `--fail-on high` it exits 2 when a finding is at or above that severity. `--format cbom` is not implemented yet and returns an error. The text summary counts config files and certificate/key files separately, so a tree with only certificates does not read "0 files analyzed".
 
 ```bash
 pqcscope-infra scan .
