@@ -128,15 +128,11 @@ func TestScanFailOnStillWritesReport(t *testing.T) {
 	}
 }
 
-func TestScanUnknownAndUnimplementedFormats(t *testing.T) {
+func TestScanUnknownFormat(t *testing.T) {
 	t.Parallel()
-	dir := t.TempDir()
-	if _, err := run(t, "scan", dir, "--format", "xml"); err == nil {
-		t.Fatal("expected error for unknown format")
-	}
-	_, err := run(t, "scan", dir, "--format", "cbom")
-	if err == nil || !strings.Contains(err.Error(), "not implemented") {
-		t.Fatalf("cbom should report not implemented, got %v", err)
+	_, err := run(t, "scan", t.TempDir(), "--format", "xml")
+	if err == nil || !strings.Contains(err.Error(), "want text, sarif, or cbom") {
+		t.Fatalf("expected an unknown-format error, got %v", err)
 	}
 }
 

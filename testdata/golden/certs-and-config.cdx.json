@@ -1,0 +1,3583 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:00000000-0000-4000-8000-000000000000",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-07T06:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "bom-ref": "pqcscope-infra",
+          "name": "pqcscope-infra",
+          "version": "test"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "target",
+      "name": "testdata"
+    },
+    "properties": [
+      {
+        "name": "pqcscope:not-in-cbom",
+        "value": "certs/p256-intermediate.crl:1: crl from CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture, no CycloneDX asset type"
+      },
+      {
+        "name": "pqcscope:not-in-cbom",
+        "value": "certs/p256-root.crl.der: crl from CN=pqcscope test P-256 Root CA,O=pqcscope test fixture, no CycloneDX asset type"
+      },
+      {
+        "name": "pqcscope:not-assessed",
+        "value": "certs/embedded/truncated.pem:1: PEM block is truncated or malformed"
+      },
+      {
+        "name": "pqcscope:not-assessed",
+        "value": "certs/keystores/fixture.p12: keystore (.p12) not opened; it may hold private keys"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-1-nginx-ssl-ecdh-curve-classical-only",
+      "name": "P-256",
+      "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"prime256v1\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. P-256 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "nginx/crlf.conf",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.10045.3.1.7",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "nginx-ssl-ecdh-curve-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "nginx/crlf.conf:2"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "ssl_ecdh_curve"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-2-nginx-ssl-ecdh-curve-classical-only",
+      "name": "X25519",
+      "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"X25519:prime256v1:secp384r1\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. X25519 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "nginx/positive.conf",
+            "line": 5
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.110",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "nginx-ssl-ecdh-curve-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "nginx/positive.conf:5"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "ssl_ecdh_curve"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-3-nginx-ssl-ecdh-curve-classical-only",
+      "name": "P-256",
+      "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"prime256v1\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. P-256 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "nginx/positive.conf",
+            "line": 10
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.10045.3.1.7",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "nginx-ssl-ecdh-curve-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "nginx/positive.conf:10"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "ssl_ecdh_curve"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-4-nginx-ssl-ecdh-curve-classical-only",
+      "name": "P-384",
+      "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"secp384r1:secp521r1\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. P-384 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "nginx/positive.conf",
+            "line": 16
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.132.0.34",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "nginx-ssl-ecdh-curve-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "nginx/positive.conf:16"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "ssl_ecdh_curve"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-5-nginx-ssl-ecdh-curve-classical-only",
+      "name": "X25519",
+      "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"X25519\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. X25519 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "nginx/positive.conf",
+            "line": 21
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.110",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "nginx-ssl-ecdh-curve-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "nginx/positive.conf:21"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "ssl_ecdh_curve"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-6-nginx-ssl-ecdh-curve-classical-only",
+      "name": "X25519",
+      "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"X25519Kyber768Draft00:X25519\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. X25519 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later. The draft Kyber group named in the list is a pre-standard group, not X25519MLKEM768.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "nginx/positive.conf",
+            "line": 27
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.110",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "nginx-ssl-ecdh-curve-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "nginx/positive.conf:27"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "ssl_ecdh_curve"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-7-nginx-ssl-ecdh-curve-hybrid-removed",
+      "name": "X25519MLKEM768",
+      "description": "hybrid post-quantum key exchange disabled: ssl_ecdh_curve \"DEFAULT:-X25519MLKEM768\" removes X25519MLKEM768. Recorded traffic is exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "nginx/positive.conf",
+            "line": 32
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "nginx-ssl-ecdh-curve-hybrid-removed"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "nginx/positive.conf:32"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "ssl_ecdh_curve"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-8-nginx-ssl-ecdh-curve-classical-only",
+      "name": "X25519",
+      "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"X25519:P-256:ffdhe2048\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. X25519 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "nginx/positive.conf",
+            "line": 37
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.110",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "nginx-ssl-ecdh-curve-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "nginx/positive.conf:37"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "ssl_ecdh_curve"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-9-nginx-ssl-ecdh-curve-classical-only",
+      "name": "X25519",
+      "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"X25519:prime256v1\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. X25519 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "nginx/template.conf.j2",
+            "line": 6
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.110",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "nginx-ssl-ecdh-curve-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "nginx/template.conf.j2:6"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "ssl_ecdh_curve"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-10-openssh-kex-algorithms-classical-only",
+      "name": "X25519",
+      "description": "hybrid post-quantum key exchange omitted: KexAlgorithms \"curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256\" replaces the OpenSSH defaults and offers neither mlkem768x25519-sha256 nor sntrup761x25519-sha512. X25519 is classically secure but quantum-vulnerable (Shor); recorded sessions are exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ssh/etc/ssh/sshd_config",
+            "line": 4
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.110",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "openssh-kex-algorithms-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "ssh/etc/ssh/sshd_config:4"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "KexAlgorithms"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-11-openssh-kex-algorithms-classical-only",
+      "name": "P-384",
+      "description": "hybrid post-quantum key exchange omitted: KexAlgorithms \"ecdh-sha2-nistp384\" replaces the OpenSSH defaults and offers neither mlkem768x25519-sha256 nor sntrup761x25519-sha512. P-384 is classically secure but quantum-vulnerable (Shor); recorded sessions are exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ssh/etc/ssh/sshd_config",
+            "line": 8
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.132.0.34",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "openssh-kex-algorithms-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "ssh/etc/ssh/sshd_config:8"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "KexAlgorithms"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-12-openssh-kex-algorithms-classical-only",
+      "name": "diffie-hellman-group14-sha256",
+      "description": "hybrid post-quantum key exchange omitted: KexAlgorithms \"diffie-hellman-group14-sha256,diffie-hellman-group16-sha512\" replaces the OpenSSH defaults and offers neither mlkem768x25519-sha256 nor sntrup761x25519-sha512. diffie-hellman-group14-sha256 is quantum-vulnerable (Shor); recorded sessions are exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ssh/etc/ssh/sshd_config",
+            "line": 11
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "openssh-kex-algorithms-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "ssh/etc/ssh/sshd_config:11"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "KexAlgorithms"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-13-openssh-kex-algorithms-hybrid-removed",
+      "name": "mlkem768x25519-sha256",
+      "description": "hybrid post-quantum key exchange disabled: KexAlgorithms \"-mlkem768x25519-sha256\" removes mlkem768x25519-sha256 from the OpenSSH defaults. Recorded sessions are exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ssh/etc/ssh/sshd_config",
+            "line": 13
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "openssh-kex-algorithms-hybrid-removed"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "ssh/etc/ssh/sshd_config:13"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "KexAlgorithms"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-14-openssh-kex-algorithms-hybrid-removed",
+      "name": "sntrup761x25519-sha512@openssh.com",
+      "description": "hybrid post-quantum key exchange disabled: KexAlgorithms \"-curve25519-sha256,sntrup761x25519-sha512@openssh.com\" removes sntrup761x25519-sha512@openssh.com from the OpenSSH defaults. Recorded sessions are exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ssh/etc/ssh/sshd_config",
+            "line": 15
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "openssh-kex-algorithms-hybrid-removed"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "ssh/etc/ssh/sshd_config:15"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "KexAlgorithms"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-15-openssh-kex-algorithms-hybrid-removed",
+      "name": "*",
+      "description": "hybrid post-quantum key exchange disabled: KexAlgorithms \"-*\" removes * from the OpenSSH defaults. Recorded sessions are exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ssh/etc/ssh/sshd_config",
+            "line": 17
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "openssh-kex-algorithms-hybrid-removed"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "ssh/etc/ssh/sshd_config:17"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "KexAlgorithms"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-16-openssh-kex-algorithms-classical-only",
+      "name": "X25519",
+      "description": "hybrid post-quantum key exchange omitted: KexAlgorithms \"curve25519-sha256\" replaces the OpenSSH defaults and offers neither mlkem768x25519-sha256 nor sntrup761x25519-sha512. X25519 is classically secure but quantum-vulnerable (Shor); recorded sessions are exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ssh/etc/ssh/sshd_config",
+            "line": 19
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.110",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "openssh-kex-algorithms-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "ssh/etc/ssh/sshd_config:19"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "KexAlgorithms"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-17-openssh-kex-algorithms-classical-only",
+      "name": "P-256",
+      "description": "hybrid post-quantum key exchange omitted: KexAlgorithms \"ecdh-sha2-*\" replaces the OpenSSH defaults and offers neither mlkem768x25519-sha256 nor sntrup761x25519-sha512. P-256 is classically secure but quantum-vulnerable (Shor); recorded sessions are exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ssh/etc/ssh/sshd_config",
+            "line": 21
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.10045.3.1.7",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "openssh-kex-algorithms-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "ssh/etc/ssh/sshd_config:21"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "KexAlgorithms"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-18-openssh-kex-algorithms-classical-only",
+      "name": "X25519",
+      "description": "hybrid post-quantum key exchange omitted: KexAlgorithms \"curve25519-sha256\" replaces the OpenSSH defaults and offers neither mlkem768x25519-sha256 nor sntrup761x25519-sha512. X25519 is classically secure but quantum-vulnerable (Shor); recorded sessions are exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ssh/etc/ssh/sshd_config.d/50-kex.conf",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.110",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "openssh-kex-algorithms-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "ssh/etc/ssh/sshd_config.d/50-kex.conf:3"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "KexAlgorithms"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-19-openssh-kex-algorithms-classical-only",
+      "name": "diffie-hellman-group-exchange-sha256",
+      "description": "hybrid post-quantum key exchange omitted: KexAlgorithms \"diffie-hellman-group-exchange-sha256\" replaces the OpenSSH defaults and offers neither mlkem768x25519-sha256 nor sntrup761x25519-sha512. diffie-hellman-group-exchange-sha256 is quantum-vulnerable (Shor); recorded sessions are exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ssh/home/.ssh/ssh_config",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "openssh-kex-algorithms-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "ssh/home/.ssh/ssh_config:3"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "KexAlgorithms"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-1-publickey",
+      "name": "Subject public key (Ed25519)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/ed25519-leaf.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ed25519-1_3_101_112"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-1",
+      "name": "CN=ed25519-leaf.test.invalid,O=pqcscope test fixture",
+      "description": "Certificate valid until 2040-01-01, after 2035 when NIST IR 8547 disallows Ed25519. The algorithm is classically secure, quantum-vulnerable.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/ed25519-leaf.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "3f0",
+          "subjectName": "CN=ed25519-leaf.test.invalid,O=pqcscope test fixture",
+          "issuerName": "CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2040-01-01T00:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "pem",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "44c0c0063a9bfd36e581df3fcfada26142f134931de19cafb66fb556754a5f93"
+          },
+          "certificateExtensions": [
+            {
+              "commonExtensionName": "basicConstraints",
+              "commonExtensionValue": "CA:FALSE"
+            }
+          ],
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "crypto-cert-1-publickey"
+            },
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-not-after-2035"
+        },
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-quantum-vulnerable-leaf"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/ed25519-leaf.pem:1"
+        },
+        {
+          "name": "pqcscope:isCA",
+          "value": "false"
+        },
+        {
+          "name": "pqcscope:selfSigned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-key-1",
+      "name": "Private key (Ed25519)",
+      "description": "Private key committed (Ed25519). The key bytes are not included in this report.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/ed25519-private.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ed25519-1_3_101_112"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "key-private-committed"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hardcoded-key"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/ed25519-private.key:1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-2-publickey",
+      "name": "Subject public key (ECDSA P-256)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/embedded/values.yaml",
+            "line": 4
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-2",
+      "name": "CN=p256-leaf.test.invalid,O=pqcscope test fixture",
+      "description": "Leaf certificate (ECDSA P-256, subject CN=p256-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/embedded/values.yaml",
+            "line": 4
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "3eb",
+          "subjectName": "CN=p256-leaf.test.invalid,O=pqcscope test fixture",
+          "issuerName": "CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2027-06-30T00:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "yaml",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "bf430738d9d9067a88963ce6b0af820821e8a1790751325f698dfb1120120c98"
+          },
+          "certificateExtensions": [
+            {
+              "commonExtensionName": "basicConstraints",
+              "commonExtensionValue": "CA:FALSE"
+            }
+          ],
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "crypto-cert-2-publickey"
+            },
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-quantum-vulnerable-leaf"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/embedded/values.yaml:4"
+        },
+        {
+          "name": "pqcscope:isCA",
+          "value": "false"
+        },
+        {
+          "name": "pqcscope:selfSigned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-key-2",
+      "name": "Private key (ECDSA P-256)",
+      "description": "Private key committed (ECDSA P-256). The key bytes are not included in this report.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/embedded/values.yaml",
+            "line": 17
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "key-private-committed"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hardcoded-key"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/embedded/values.yaml:17"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-key-3",
+      "name": "Private key (unknown)",
+      "description": "Private key committed (unknown, passphrase protected). The key bytes are not included in this report.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/encrypted-pkcs8.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "key-private-committed"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hardcoded-key"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/encrypted-pkcs8.key:1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-3-publickey",
+      "name": "Subject public key (ML-DSA-65)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/mldsa65-leaf.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ml-dsa-65-2_16_840_1_101_3_4_3_18"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-3",
+      "name": "CN=mldsa65-leaf.test.invalid",
+      "description": "Certificate uses ML-DSA-65, a NIST post-quantum algorithm.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/mldsa65-leaf.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "232a",
+          "subjectName": "CN=mldsa65-leaf.test.invalid",
+          "issuerName": "CN=pqcscope test synthetic issuer",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2040-01-01T00:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "pem",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "0183fc306084e5573b77fa538da43fc87cf692b133a7ba3e9ad39595f47da322"
+          },
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "crypto-cert-3-publickey"
+            },
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-pqc-present"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "acceptable"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "acceptable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "info"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/mldsa65-leaf.pem:1"
+        },
+        {
+          "name": "pqcscope:isCA",
+          "value": "false"
+        },
+        {
+          "name": "pqcscope:selfSigned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-key-4",
+      "name": "Public key (ML-DSA-65)",
+      "description": "Public key uses ML-DSA-65, a NIST post-quantum algorithm.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/mldsa65-public.pub",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ml-dsa-65-2_16_840_1_101_3_4_3_18"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-pqc-present"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "acceptable"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "acceptable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "info"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/mldsa65-public.pub:1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-key-5",
+      "name": "Public key (ML-KEM-768)",
+      "description": "Public key uses ML-KEM-768, a NIST post-quantum algorithm.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/mlkem768-public.pub",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ml-kem-768-2_16_840_1_101_3_4_4_2"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-pqc-present"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "acceptable"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "acceptable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "info"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/mlkem768-public.pub:1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-4-publickey",
+      "name": "Subject public key (ECDSA P-256)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p256-intermediate-ca.crt",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-4",
+      "name": "CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture",
+      "description": "ECDSA P-256 CA certificate (subject CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p256-intermediate-ca.crt",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "3ea",
+          "subjectName": "CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture",
+          "issuerName": "CN=pqcscope test P-256 Root CA,O=pqcscope test fixture",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2029-06-30T00:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "crt",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "9c9ae09047e56b9e57c6c13301b9c46bde828d1d7fd489eaf7b6860294b48132"
+          },
+          "certificateExtensions": [
+            {
+              "commonExtensionName": "basicConstraints",
+              "commonExtensionValue": "CA:TRUE"
+            }
+          ],
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "crypto-cert-4-publickey"
+            },
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-ecdsa-p256-ca"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/p256-intermediate-ca.crt:1"
+        },
+        {
+          "name": "pqcscope:isCA",
+          "value": "true"
+        },
+        {
+          "name": "pqcscope:selfSigned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-5-publickey",
+      "name": "Subject public key (ECDSA P-256)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p256-leaf.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-5",
+      "name": "CN=p256-leaf.test.invalid,O=pqcscope test fixture",
+      "description": "Leaf certificate (ECDSA P-256, subject CN=p256-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p256-leaf.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "3eb",
+          "subjectName": "CN=p256-leaf.test.invalid,O=pqcscope test fixture",
+          "issuerName": "CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2027-06-30T00:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "pem",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "bf430738d9d9067a88963ce6b0af820821e8a1790751325f698dfb1120120c98"
+          },
+          "certificateExtensions": [
+            {
+              "commonExtensionName": "basicConstraints",
+              "commonExtensionValue": "CA:FALSE"
+            }
+          ],
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "crypto-cert-5-publickey"
+            },
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-quantum-vulnerable-leaf"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/p256-leaf.pem:1"
+        },
+        {
+          "name": "pqcscope:isCA",
+          "value": "false"
+        },
+        {
+          "name": "pqcscope:selfSigned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-key-6",
+      "name": "Private key (ECDSA P-256)",
+      "description": "Private key committed (ECDSA P-256). The key bytes are not included in this report.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p256-private.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "key-private-committed"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hardcoded-key"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/p256-private.key:1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-key-7",
+      "name": "Public key (ECDSA P-256)",
+      "description": "Public key (ECDSA P-256) is classically secure, quantum-vulnerable.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p256-public.pub",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "key-quantum-vulnerable-public"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "low"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/p256-public.pub:1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-6-publickey",
+      "name": "Subject public key (ECDSA P-256)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p256-root-ca.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-6",
+      "name": "CN=pqcscope test P-256 Root CA,O=pqcscope test fixture",
+      "description": "ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test P-256 Root CA,O=pqcscope test fixture). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p256-root-ca.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "3e9",
+          "subjectName": "CN=pqcscope test P-256 Root CA,O=pqcscope test fixture",
+          "issuerName": "CN=pqcscope test P-256 Root CA,O=pqcscope test fixture",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2036-12-31T00:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "pem",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "15b6f72a691a566eb166d26ab2c98c00893a37734c7a7bf2713afe861e7f2331"
+          },
+          "certificateExtensions": [
+            {
+              "commonExtensionName": "basicConstraints",
+              "commonExtensionValue": "CA:TRUE"
+            }
+          ],
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "crypto-cert-6-publickey"
+            },
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-ecdsa-p256-ca"
+        },
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-not-after-2035"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "critical"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/p256-root-ca.pem:1"
+        },
+        {
+          "name": "pqcscope:isCA",
+          "value": "true"
+        },
+        {
+          "name": "pqcscope:selfSigned",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-7-publickey",
+      "name": "Subject public key (ECDSA P-256)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p256-selfsigned-leaf.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-7",
+      "name": "CN=selfsigned-leaf.test.invalid,O=pqcscope test fixture",
+      "description": "Leaf certificate (ECDSA P-256, subject CN=selfsigned-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p256-selfsigned-leaf.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "3f1",
+          "subjectName": "CN=selfsigned-leaf.test.invalid,O=pqcscope test fixture",
+          "issuerName": "CN=selfsigned-leaf.test.invalid,O=pqcscope test fixture",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2028-01-01T00:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "pem",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "d2a2bf6f46a9d528e85252a35c46c16d6be994666fbb3ffc47aa64e7b29f6bef"
+          },
+          "certificateExtensions": [
+            {
+              "commonExtensionName": "basicConstraints",
+              "commonExtensionValue": "CA:FALSE"
+            }
+          ],
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "crypto-cert-7-publickey"
+            },
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-quantum-vulnerable-leaf"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/p256-selfsigned-leaf.pem:1"
+        },
+        {
+          "name": "pqcscope:isCA",
+          "value": "false"
+        },
+        {
+          "name": "pqcscope:selfSigned",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-8-publickey",
+      "name": "Subject public key (ECDSA P-256)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p256-v1-root.der"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-8",
+      "name": "CN=pqcscope test P-256 v1 Root",
+      "description": "ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test P-256 v1 Root). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p256-v1-root.der"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "2328",
+          "subjectName": "CN=pqcscope test P-256 v1 Root",
+          "issuerName": "CN=pqcscope test P-256 v1 Root",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2030-01-01T00:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "der",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "c0b5acf43c7f60d6910e8cbfb99b00023bea87fca6ae6b786f445a2b97cf7a08"
+          },
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "crypto-cert-8-publickey"
+            },
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-ecdsa-p256-ca"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "critical"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/p256-v1-root.der"
+        },
+        {
+          "name": "pqcscope:isCA",
+          "value": "true"
+        },
+        {
+          "name": "pqcscope:selfSigned",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-9-publickey",
+      "name": "Subject public key (ECDSA P-384)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p384-leaf.cer"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 384,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-p-384-1_3_132_0_34"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-9",
+      "name": "CN=p384-leaf.test.invalid,O=pqcscope test fixture",
+      "description": "Certificate valid until 2032-01-01, after 2030 when NIST IR 8547 deprecates P-384. The algorithm is classically secure, quantum-vulnerable.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p384-leaf.cer"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "3ec",
+          "subjectName": "CN=p384-leaf.test.invalid,O=pqcscope test fixture",
+          "issuerName": "CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2032-01-01T00:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "cer",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "feff2310bd0910dd4091b7dfb788ee26f4d847c492a1915a7e60ce8ff5d75fa9"
+          },
+          "certificateExtensions": [
+            {
+              "commonExtensionName": "basicConstraints",
+              "commonExtensionValue": "CA:FALSE"
+            }
+          ],
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "crypto-cert-9-publickey"
+            },
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-not-after-2030"
+        },
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-quantum-vulnerable-leaf"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/p384-leaf.cer"
+        },
+        {
+          "name": "pqcscope:isCA",
+          "value": "false"
+        },
+        {
+          "name": "pqcscope:selfSigned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-key-8",
+      "name": "Private key (ECDSA P-384)",
+      "description": "Private key committed (ECDSA P-384). The key bytes are not included in this report.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p384-sec1-private.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 384,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-p-384-1_3_132_0_34"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "key-private-committed"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hardcoded-key"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/p384-sec1-private.key:1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-10-publickey",
+      "name": "Subject public key (RSA-1024)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/rsa1024-weak.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 1024,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-rsa-1024-1_2_840_113549_1_1_1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-10",
+      "name": "CN=rsa1024-weak.test.invalid,O=pqcscope test fixture",
+      "description": "Certificate has a 1024-bit RSA key, which is classically weak.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/rsa1024-weak.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "3ef",
+          "subjectName": "CN=rsa1024-weak.test.invalid,O=pqcscope test fixture",
+          "issuerName": "CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2027-01-01T00:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "pem",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "f5de164a1a63bbec33258c2e8d870ef430758f88c8e35dc1ab13d48822bfc6ba"
+          },
+          "certificateExtensions": [
+            {
+              "commonExtensionName": "basicConstraints",
+              "commonExtensionValue": "CA:FALSE"
+            }
+          ],
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "crypto-cert-10-publickey"
+            },
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-quantum-vulnerable-leaf"
+        },
+        {
+          "name": "pqcscope:rule",
+          "value": "key-rsa-below-2048"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "weak"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "classical-weak"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/rsa1024-weak.pem:1"
+        },
+        {
+          "name": "pqcscope:isCA",
+          "value": "false"
+        },
+        {
+          "name": "pqcscope:selfSigned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-11-publickey",
+      "name": "Subject public key (RSA-2048)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/rsa2048-leaf.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 2048,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-rsa-2048-1_2_840_113549_1_1_1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-11",
+      "name": "CN=rsa2048-leaf.test.invalid,O=pqcscope test fixture",
+      "description": "Certificate valid until 2031-03-01, after 2030 when NIST IR 8547 deprecates RSA. The algorithm is classically secure, quantum-vulnerable.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/rsa2048-leaf.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "3ed",
+          "subjectName": "CN=rsa2048-leaf.test.invalid,O=pqcscope test fixture",
+          "issuerName": "CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2031-03-01T00:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "pem",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "fec97228a9d2fb1341cf24000073c2cfcf38cd2bc5c6077428d2f811f6a89b87"
+          },
+          "certificateExtensions": [
+            {
+              "commonExtensionName": "basicConstraints",
+              "commonExtensionValue": "CA:FALSE"
+            }
+          ],
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "crypto-cert-11-publickey"
+            },
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-not-after-2030"
+        },
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-quantum-vulnerable-leaf"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/rsa2048-leaf.pem:1"
+        },
+        {
+          "name": "pqcscope:isCA",
+          "value": "false"
+        },
+        {
+          "name": "pqcscope:selfSigned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-key-9",
+      "name": "Private key (RSA-2048)",
+      "description": "Private key committed (RSA-2048). The key bytes are not included in this report.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/rsa2048-pkcs1-private.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 2048,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-rsa-2048-1_2_840_113549_1_1_1"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "key-private-committed"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hardcoded-key"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/rsa2048-pkcs1-private.key:1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-key-10",
+      "name": "Private key (RSA-2048)",
+      "description": "Private key committed (RSA-2048). The key bytes are not included in this report.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/rsa2048-private.der"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 2048,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-rsa-2048-1_2_840_113549_1_1_1"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "key-private-committed"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hardcoded-key"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/rsa2048-private.der"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-key-11",
+      "name": "Public key (RSA-2048)",
+      "description": "Public key (RSA-2048) is classically secure, quantum-vulnerable.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/rsa2048-public.pub",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 2048,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-rsa-2048-1_2_840_113549_1_1_1"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "key-quantum-vulnerable-public"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "low"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/rsa2048-public.pub:1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-12-publickey",
+      "name": "Subject public key (RSA-3072)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/rsa3072-root-ca.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 3072,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-rsa-3072-1_2_840_113549_1_1_1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-12",
+      "name": "CN=pqcscope test RSA-3072 Root CA,O=pqcscope test fixture",
+      "description": "Certificate valid until 2037-01-01, after 2035 when NIST IR 8547 disallows RSA. The algorithm is classically secure, quantum-vulnerable.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/rsa3072-root-ca.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "3ee",
+          "subjectName": "CN=pqcscope test RSA-3072 Root CA,O=pqcscope test fixture",
+          "issuerName": "CN=pqcscope test RSA-3072 Root CA,O=pqcscope test fixture",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2037-01-01T00:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "pem",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "7b5a6e5852f7a59e99503ae534e349d6431d2da457b91b4c4f7484bf6cae9b3c"
+          },
+          "certificateExtensions": [
+            {
+              "commonExtensionName": "basicConstraints",
+              "commonExtensionValue": "CA:TRUE"
+            }
+          ],
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "crypto-cert-12-publickey"
+            },
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-sha256withrsaencryption-1_2_840_113549_1_1_11"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-not-after-2035"
+        },
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-quantum-vulnerable-ca"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/rsa3072-root-ca.pem:1"
+        },
+        {
+          "name": "pqcscope:isCA",
+          "value": "true"
+        },
+        {
+          "name": "pqcscope:selfSigned",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-key-12",
+      "name": "Private key (Ed25519)",
+      "description": "Private key committed (Ed25519). The key bytes are not included in this report.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/ssh/id_ed25519",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ed25519-1_3_101_112"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "key-private-committed"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hardcoded-key"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/ssh/id_ed25519:1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-key-13",
+      "name": "Public key (Ed25519)",
+      "description": "Public key (Ed25519) is classically secure, quantum-vulnerable.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/ssh/id_ed25519.pub",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ed25519-1_3_101_112"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "key-quantum-vulnerable-public"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "low"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/ssh/id_ed25519.pub:1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-key-14",
+      "name": "Public key (RSA-2048)",
+      "description": "Public key (RSA-2048) is classically secure, quantum-vulnerable.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/ssh/id_rsa.pub",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 2048,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-rsa-2048-1_2_840_113549_1_1_1"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "key-quantum-vulnerable-public"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "low"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/ssh/id_rsa.pub:1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7",
+      "name": "ECDSA P-256",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/embedded/values.yaml",
+            "line": 4
+          },
+          {
+            "location": "certs/embedded/values.yaml",
+            "line": 17
+          },
+          {
+            "location": "certs/p256-intermediate-ca.crt",
+            "line": 1
+          },
+          {
+            "location": "certs/p256-leaf.pem",
+            "line": 1
+          },
+          {
+            "location": "certs/p256-private.key",
+            "line": 1
+          },
+          {
+            "location": "certs/p256-public.pub",
+            "line": 1
+          },
+          {
+            "location": "certs/p256-root-ca.pem",
+            "line": 1
+          },
+          {
+            "location": "certs/p256-selfsigned-leaf.pem",
+            "line": 1
+          },
+          {
+            "location": "certs/p256-v1-root.der"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.10045.3.1.7",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "parameterSetIdentifier": "P-256",
+          "ellipticCurve": "secg/secp256r1",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-alg-ecdsa-p-384-1_3_132_0_34",
+      "name": "ECDSA P-384",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/p384-leaf.cer"
+          },
+          {
+            "location": "certs/p384-sec1-private.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.132.0.34",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "parameterSetIdentifier": "P-384",
+          "ellipticCurve": "secg/secp384r1",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+      "name": "ecdsa-with-SHA256",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/ed25519-leaf.pem",
+            "line": 1
+          },
+          {
+            "location": "certs/embedded/values.yaml",
+            "line": 4
+          },
+          {
+            "location": "certs/mldsa65-leaf.pem",
+            "line": 1
+          },
+          {
+            "location": "certs/p256-intermediate-ca.crt",
+            "line": 1
+          },
+          {
+            "location": "certs/p256-leaf.pem",
+            "line": 1
+          },
+          {
+            "location": "certs/p256-root-ca.pem",
+            "line": 1
+          },
+          {
+            "location": "certs/p256-selfsigned-leaf.pem",
+            "line": 1
+          },
+          {
+            "location": "certs/p256-v1-root.der"
+          },
+          {
+            "location": "certs/p384-leaf.cer"
+          },
+          {
+            "location": "certs/rsa1024-weak.pem",
+            "line": 1
+          },
+          {
+            "location": "certs/rsa2048-leaf.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.10045.4.3.2",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-alg-ed25519-1_3_101_112",
+      "name": "Ed25519",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/ed25519-leaf.pem",
+            "line": 1
+          },
+          {
+            "location": "certs/ed25519-private.key",
+            "line": 1
+          },
+          {
+            "location": "certs/ssh/id_ed25519",
+            "line": 1
+          },
+          {
+            "location": "certs/ssh/id_ed25519.pub",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.112",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "EdDSA",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-alg-ml-dsa-65-2_16_840_1_101_3_4_3_18",
+      "name": "ML-DSA-65",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/mldsa65-leaf.pem",
+            "line": 1
+          },
+          {
+            "location": "certs/mldsa65-public.pub",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.3.18",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "ML-DSA-65",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 3
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-alg-ml-kem-768-2_16_840_1_101_3_4_4_2",
+      "name": "ML-KEM-768",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/mlkem768-public.pub",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.4.2",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM",
+          "parameterSetIdentifier": "ML-KEM-768",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 3
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-alg-rsa-1024-1_2_840_113549_1_1_1",
+      "name": "RSA-1024",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/rsa1024-weak.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.1",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "1024",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-alg-rsa-2048-1_2_840_113549_1_1_1",
+      "name": "RSA-2048",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/rsa2048-leaf.pem",
+            "line": 1
+          },
+          {
+            "location": "certs/rsa2048-pkcs1-private.key",
+            "line": 1
+          },
+          {
+            "location": "certs/rsa2048-private.der"
+          },
+          {
+            "location": "certs/rsa2048-public.pub",
+            "line": 1
+          },
+          {
+            "location": "certs/ssh/id_rsa.pub",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.1",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "2048",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-alg-rsa-3072-1_2_840_113549_1_1_1",
+      "name": "RSA-3072",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/rsa3072-root-ca.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.1",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "3072",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-alg-sha256withrsaencryption-1_2_840_113549_1_1_11",
+      "name": "sha256WithRSAEncryption",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/rsa3072-root-ca.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.11",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "crypto-cert-1",
+      "dependsOn": [
+        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-cert-1-publickey"
+      ]
+    },
+    {
+      "ref": "crypto-cert-1-publickey",
+      "dependsOn": [
+        "crypto-alg-ed25519-1_3_101_112"
+      ]
+    },
+    {
+      "ref": "crypto-cert-10",
+      "dependsOn": [
+        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-cert-10-publickey"
+      ]
+    },
+    {
+      "ref": "crypto-cert-10-publickey",
+      "dependsOn": [
+        "crypto-alg-rsa-1024-1_2_840_113549_1_1_1"
+      ]
+    },
+    {
+      "ref": "crypto-cert-11",
+      "dependsOn": [
+        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-cert-11-publickey"
+      ]
+    },
+    {
+      "ref": "crypto-cert-11-publickey",
+      "dependsOn": [
+        "crypto-alg-rsa-2048-1_2_840_113549_1_1_1"
+      ]
+    },
+    {
+      "ref": "crypto-cert-12",
+      "dependsOn": [
+        "crypto-alg-sha256withrsaencryption-1_2_840_113549_1_1_11",
+        "crypto-cert-12-publickey"
+      ]
+    },
+    {
+      "ref": "crypto-cert-12-publickey",
+      "dependsOn": [
+        "crypto-alg-rsa-3072-1_2_840_113549_1_1_1"
+      ]
+    },
+    {
+      "ref": "crypto-cert-2",
+      "dependsOn": [
+        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-cert-2-publickey"
+      ]
+    },
+    {
+      "ref": "crypto-cert-2-publickey",
+      "dependsOn": [
+        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+      ]
+    },
+    {
+      "ref": "crypto-cert-3",
+      "dependsOn": [
+        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-cert-3-publickey"
+      ]
+    },
+    {
+      "ref": "crypto-cert-3-publickey",
+      "dependsOn": [
+        "crypto-alg-ml-dsa-65-2_16_840_1_101_3_4_3_18"
+      ]
+    },
+    {
+      "ref": "crypto-cert-4",
+      "dependsOn": [
+        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-cert-4-publickey"
+      ]
+    },
+    {
+      "ref": "crypto-cert-4-publickey",
+      "dependsOn": [
+        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+      ]
+    },
+    {
+      "ref": "crypto-cert-5",
+      "dependsOn": [
+        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-cert-5-publickey"
+      ]
+    },
+    {
+      "ref": "crypto-cert-5-publickey",
+      "dependsOn": [
+        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+      ]
+    },
+    {
+      "ref": "crypto-cert-6",
+      "dependsOn": [
+        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-cert-6-publickey"
+      ]
+    },
+    {
+      "ref": "crypto-cert-6-publickey",
+      "dependsOn": [
+        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+      ]
+    },
+    {
+      "ref": "crypto-cert-7",
+      "dependsOn": [
+        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-cert-7-publickey"
+      ]
+    },
+    {
+      "ref": "crypto-cert-7-publickey",
+      "dependsOn": [
+        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+      ]
+    },
+    {
+      "ref": "crypto-cert-8",
+      "dependsOn": [
+        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-cert-8-publickey"
+      ]
+    },
+    {
+      "ref": "crypto-cert-8-publickey",
+      "dependsOn": [
+        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+      ]
+    },
+    {
+      "ref": "crypto-cert-9",
+      "dependsOn": [
+        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-cert-9-publickey"
+      ]
+    },
+    {
+      "ref": "crypto-cert-9-publickey",
+      "dependsOn": [
+        "crypto-alg-ecdsa-p-384-1_3_132_0_34"
+      ]
+    },
+    {
+      "ref": "crypto-key-1",
+      "dependsOn": [
+        "crypto-alg-ed25519-1_3_101_112"
+      ]
+    },
+    {
+      "ref": "crypto-key-10",
+      "dependsOn": [
+        "crypto-alg-rsa-2048-1_2_840_113549_1_1_1"
+      ]
+    },
+    {
+      "ref": "crypto-key-11",
+      "dependsOn": [
+        "crypto-alg-rsa-2048-1_2_840_113549_1_1_1"
+      ]
+    },
+    {
+      "ref": "crypto-key-12",
+      "dependsOn": [
+        "crypto-alg-ed25519-1_3_101_112"
+      ]
+    },
+    {
+      "ref": "crypto-key-13",
+      "dependsOn": [
+        "crypto-alg-ed25519-1_3_101_112"
+      ]
+    },
+    {
+      "ref": "crypto-key-14",
+      "dependsOn": [
+        "crypto-alg-rsa-2048-1_2_840_113549_1_1_1"
+      ]
+    },
+    {
+      "ref": "crypto-key-2",
+      "dependsOn": [
+        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+      ]
+    },
+    {
+      "ref": "crypto-key-4",
+      "dependsOn": [
+        "crypto-alg-ml-dsa-65-2_16_840_1_101_3_4_3_18"
+      ]
+    },
+    {
+      "ref": "crypto-key-5",
+      "dependsOn": [
+        "crypto-alg-ml-kem-768-2_16_840_1_101_3_4_4_2"
+      ]
+    },
+    {
+      "ref": "crypto-key-6",
+      "dependsOn": [
+        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+      ]
+    },
+    {
+      "ref": "crypto-key-7",
+      "dependsOn": [
+        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+      ]
+    },
+    {
+      "ref": "crypto-key-8",
+      "dependsOn": [
+        "crypto-alg-ecdsa-p-384-1_3_132_0_34"
+      ]
+    },
+    {
+      "ref": "crypto-key-9",
+      "dependsOn": [
+        "crypto-alg-rsa-2048-1_2_840_113549_1_1_1"
+      ]
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 # pqcscope-infra
 
-**Status: pre-alpha.** `scan` detects configs that turn off hybrid post-quantum key exchange in two places so far: nginx `ssl_ecdh_curve` and OpenSSH `KexAlgorithms` (see [docs/hybrid-kex-rules.md](docs/hybrid-kex-rules.md)). It also inventories committed certificates and keys and flags ECDSA P-256 CA certificates ahead of Chrome's 15 March 2027 cutoff (see [docs/cert-rules.md](docs/cert-rules.md)). It writes a text report or SARIF 2.1.0. The CycloneDX CBOM, Markdown and every other surface are not implemented yet, so a clean scan does not mean a repo is clean. Do not use this in production CI.
+**Status: pre-alpha.** `scan` detects configs that turn off hybrid post-quantum key exchange in two places so far: nginx `ssl_ecdh_curve` and OpenSSH `KexAlgorithms` (see [docs/hybrid-kex-rules.md](docs/hybrid-kex-rules.md)). It also inventories committed certificates and keys and flags ECDSA P-256 CA certificates ahead of Chrome's 15 March 2027 cutoff (see [docs/cert-rules.md](docs/cert-rules.md)). It writes a text report, SARIF 2.1.0 or a CycloneDX 1.7 CBOM. Markdown and every other surface are not implemented yet, so a clean scan does not mean a repo is clean. Do not use this in production CI.
 
 pqcscope-infra is the infrastructure sibling of [pqcscope](https://github.com/radumarias/pqcscope). It inventories quantum-vulnerable cryptography in DevOps artefacts: Terraform, Ansible, Helm, Kubernetes manifests, Nginx/HAProxy and other reverse-proxy configs, VPN/IPsec and SSH settings, and committed certificates and keys. It does not scan application source, and it does not probe live endpoints.
 
-It is a single static Go binary and an official GitHub Action (stub). Detection is rule-based static analysis with no LLM in the scan path. One scan will emit a CycloneDX 1.7 CBOM with an OID on every algorithm component, SARIF 2.1.0, and a plain-text report.
+It is a single static Go binary and an official GitHub Action (stub). Detection is rule-based static analysis with no LLM in the scan path. One scan emits a CycloneDX 1.7 CBOM (an OID on every algorithm component that has one), SARIF 2.1.0, or a plain-text report.
 
 Licensed under Apache-2.0. The module path is `github.com/radumarias/pqcscope-infra`. It targets Go 1.24 or later.
 
@@ -64,7 +64,7 @@ go build -o pqcscope-infra ./cmd/pqcscope-infra
 
 ## Usage
 
-`scan` walks a directory (or one file), reports nginx `ssl_ecdh_curve` and OpenSSH `KexAlgorithms` settings that omit or remove a hybrid post-quantum key exchange, reports committed certificate and key material (`cert-ecdsa-p256-ca` and the other rules in [docs/cert-rules.md](docs/cert-rules.md)), and exits 0. With `--fail-on high` it exits 2 when a finding is at or above that severity. `--format cbom` is not implemented yet and returns an error. The text summary counts config files and certificate/key files separately, so a tree with only certificates does not read "0 files analyzed".
+`scan` walks a directory (or one file), reports nginx `ssl_ecdh_curve` and OpenSSH `KexAlgorithms` settings that omit or remove a hybrid post-quantum key exchange, reports committed certificate and key material (`cert-ecdsa-p256-ca` and the other rules in [docs/cert-rules.md](docs/cert-rules.md)), and exits 0. With `--fail-on high` it exits 2 when a finding is at or above that severity. `--format cbom` writes a CycloneDX 1.7 CBOM covering the nginx, sshd and certificate findings plus the certificate and key inventory (see [docs/cert-rules.md](docs/cert-rules.md#output)). The text summary counts config files and certificate/key files separately, so a tree with only certificates does not read "0 files analyzed".
 
 ```bash
 pqcscope-infra scan .
@@ -75,12 +75,12 @@ pqcscope-infra version
 
 | Flag | Description |
 | --- | --- |
-| `--format` | `text` (default) or `sarif`; `cbom` is not implemented yet |
+| `--format` | `text` (default), `sarif` or `cbom` (CycloneDX 1.7 JSON) |
 | `--output` | Write the report to this file instead of stdout |
 
 | `--fail-on` | Exit 2 if any finding is at or above this severity (`info`, `low`, `medium`, `high`, `critical`); the report is still written |
 
-Planned later: Markdown and CBOM in the format list, matching [pqcscope](https://github.com/radumarias/pqcscope).
+Planned later: Markdown in the format list, matching [pqcscope](https://github.com/radumarias/pqcscope).
 
 The walk is bounded, and the certificate scan uses the same limits as the config scan: files over 1 MiB, binary files, symlinks and special files are skipped, `.git`, `node_modules` and `.terraform` are not entered, and the walk stops at 200,000 files or 64 directory levels. Scanning this repository reports its own `testdata/` fixtures on purpose.
 

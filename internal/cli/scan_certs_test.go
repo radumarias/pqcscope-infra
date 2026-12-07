@@ -203,3 +203,56 @@ func TestScanConfigOnlySummary(t *testing.T) {
 		t.Errorf("%s", out)
 	}
 }
+
+func TestScanCBOM(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	copyFile(t, "../../testdata/nginx/positive.conf", filepath.Join(dir, "etc", "nginx", "nginx.conf"))
+	copyFile(t, certFixtures+"/p256-root-ca.pem", filepath.Join(dir, "pki", "root.crt"))
+	out, err := run(t, "scan", dir, "--format", "cbom")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		BOMFormat   string `json:"bomFormat"`
+		SpecVersion string `json:"specVersion"`
+		Components  []struct {
+			Name             string `json:"name"`
+			CryptoProperties struct {
+				AssetType string `json:"assetType"`
+			} `json:"cryptoProperties"`
+		} `json:"components"`
+	}
+	if err := json.Unmarshal([]byte(out), &doc); err != nil {
+		t.Fatalf("not JSON: %v\n%s", err, out)
+	}
+	if doc.BOMFormat != "CycloneDX" || doc.SpecVersion != "1.7" {
+		t.Errorf("header: %+v", doc)
+	}
+	var certs, algs int
+	for _, c := range doc.Components {
+		switch c.CryptoProperties.AssetType {
+		case "certificate":
+			certs++
+		case "algorithm":
+			algs++
+		}
+	}
+	if certs != 1 || algs < 3 {
+		t.Errorf("%d certificate and %d algorithm components", certs, algs)
+	}
+	if strings.Contains(out, "not implemented") {
+		t.Error("cbom still reports not implemented")
+	}
+	// The severity gate applies to the CBOM format too, and the report is
+	// still written first.
+	outPath := filepath.Join(t.TempDir(), "out", "cbom.json")
+	_, err = run(t, "scan", dir, "--format", "cbom", "--output", outPath, "--fail-on", "critical")
+	var ee *ExitError
+	if !errors.As(err, &ee) || ee.Code != 2 {
+		t.Fatalf("want exit 2, got %v", err)
+	}
+	if _, statErr := os.Stat(outPath); statErr != nil {
+		t.Fatalf("CBOM not written before failing: %v", statErr)
+	}
+}

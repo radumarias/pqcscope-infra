@@ -56,6 +56,13 @@ type Item struct {
 	SelfSigned bool   // certificates: subject equals issuer and the signature checks out
 	SigAlg     string // certificates and CRLs: signature algorithm name
 	Encrypted  bool   // private keys: passphrase protected, as far as the encoding shows
+
+	// Certificate identity and structure, used by the CBOM writer. None of it
+	// is key material.
+	SigAlgOID        string // certificates: dotted OID of the signature algorithm, "" if unreadable
+	Serial           string // certificates: serial number in hex
+	Fingerprint      string // certificates: SHA-256 of the DER encoding, lower-case hex
+	BasicConstraints string // certificates: "CA:TRUE" or "CA:FALSE" when the extension is present, else ""
 }
 
 // Result is one finding plus the id of the rule that raised it. It is the same
@@ -87,3 +94,7 @@ func (r Report) Counts() map[Kind]int {
 	}
 	return c
 }
+
+// KeyLabel is a short label for the item's key, for example "ECDSA P-256" or
+// "RSA-2048".
+func (it Item) KeyLabel() string { return describe(it) }

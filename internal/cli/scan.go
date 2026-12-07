@@ -14,8 +14,10 @@ import (
 
 	"github.com/radumarias/pqcscope-infra/internal/certscan"
 	"github.com/radumarias/pqcscope-infra/internal/report"
+	"github.com/radumarias/pqcscope-infra/internal/report/cbom"
 	"github.com/radumarias/pqcscope-infra/internal/result"
 	"github.com/radumarias/pqcscope-infra/internal/scan"
+	"github.com/radumarias/pqcscope-infra/internal/version"
 )
 
 func newScanCmd() *cobra.Command {
@@ -54,6 +56,7 @@ func newScanCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			config := append([]result.Result(nil), results...)
 			results = append(results, certs.Results...)
 			result.Sort(results)
 
@@ -70,6 +73,11 @@ func newScanCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
+			case "cbom":
+				body, err = cbom.Render(cbom.Meta{ToolName: "pqcscope-infra", ToolVersion: version.Version, Target: args[0]}, config, certs)
+				if err != nil {
+					return err
+				}
 			}
 			if err := writeOutput(cmd.OutOrStdout(), output, body); err != nil {
 				return err
@@ -80,23 +88,23 @@ func newScanCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&format, "format", "text", "Output format: text or sarif (cbom is not implemented yet)")
+	cmd.Flags().StringVar(&format, "format", "text", "Output format: text, sarif, or cbom (CycloneDX 1.7 JSON)")
 	cmd.Flags().StringVar(&output, "output", "", "Write the report to this file (default: stdout)")
 	cmd.Flags().StringVar(&failOn, "fail-on", "", "Exit with status 2 if any finding is at or above this severity (info, low, medium, high, critical)")
 	return cmd
 }
 
-// normalizeFormat maps accepted spellings to "text" or "sarif".
+// normalizeFormat maps accepted spellings to "text", "sarif" or "cbom".
 func normalizeFormat(format string) (string, error) {
 	switch strings.ToLower(strings.TrimSpace(format)) {
 	case "text", "txt", "md":
 		return "text", nil
 	case "sarif":
 		return "sarif", nil
-	case "cbom":
-		return "", fmt.Errorf("--format cbom is not implemented yet")
+	case "cbom", "cyclonedx":
+		return "cbom", nil
 	default:
-		return "", fmt.Errorf("unknown --format %q (want text or sarif)", format)
+		return "", fmt.Errorf("unknown --format %q (want text, sarif, or cbom)", format)
 	}
 }
 

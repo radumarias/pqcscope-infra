@@ -71,7 +71,15 @@ Certificate findings use the same result type as the nginx and sshd findings, so
 
 - **Text**: the findings in file and line order (the same lines as the config findings), then the certificate and key inventory and **not assessed**. The summary counts files per detector: `N config files and K certificate/key files analyzed` (a plain `N files analyzed` when no certificate or key file was read).
 - **SARIF 2.1.0** (`--format sarif`): one rule table for every detector, results with a `partialFingerprints` entry that survives line moves, `security-severity` for GitHub code scanning, the algorithm OID in the result properties (`1.2.840.10045.3.1.7` for P-256), and not-assessed material as `toolExecutionNotifications`.
-- **CBOM** (`--format cbom`): not implemented yet, so there is no certificate component with an algorithm OID yet. The OID is already carried on every finding.
+- **CBOM** (`--format cbom`): a CycloneDX 1.7 JSON document, written by `internal/report/cbom` and validated against the official 1.7 schema in the tests. It follows the main pqcscope writer (random `urn:uuid` serial, `metadata.tools`, `crypto-N-<rule>` bom-refs for config findings, `pqcscope:*` properties, the OID on the algorithm component) and adds what a certificate needs:
+  - a **certificate** component (`cryptoProperties.assetType: certificate`) with `certificateProperties`: `subjectName`, `issuerName`, `notValidBefore`, `notValidAfter`, `certificateFormat: X.509`, `certificateFileExtension`, `serialNumber`, a SHA-256 `fingerprint`, and the `basicConstraints` extension in `certificateExtensions`;
+  - `relatedCryptographicAssets` linking the certificate to its subject public key and its signature algorithm. CycloneDX 1.7 deprecates `signatureAlgorithmRef`, `subjectPublicKeyRef` and `certificateExtension`, so they are not written;
+  - the subject public key and every committed key as a **related-crypto-material** component (`publicKey` or `privateKey`, with the size). Private key bytes are never read into the report;
+  - shared **algorithm** components with the OID and `nistQuantumSecurityLevel`: `ECDSA P-256` (`1.2.840.10045.3.1.7`, curve `secg/secp256r1`) and `ecdsa-with-SHA256` (`1.2.840.10045.4.3.2`) are level 0, as are RSA, ECDSA, EdDSA, ECDH and DSA; ML-DSA and ML-KEM carry their NIST category;
+  - `evidence.occurrences` with the file path (relative to the scan root) and line on every asset, and `dependencies` from each certificate and key to its algorithms;
+  - the rule ids, highest severity, verdict and category as `pqcscope:*` properties. Not-assessed files and CRLs are listed in `metadata.properties`.
+
+  A config finding with no OID (a removed hybrid group has a protocol name, not an OID) is still written, with `oid` omitted, where the main writer would refuse it.
 
 ```
 $ pqcscope-infra scan ./repo --fail-on critical
@@ -80,4 +88,4 @@ pki/root.crt:1: CRITICAL [cert-ecdsa-p256-ca] ECDSA P-256 self-signed root CA ce
 
 ## Fixtures
 
-`testdata/certs` holds throwaway test keys and certificates, written by `testdata/certs/gen.go`. The ML-DSA and ML-KEM files are synthetic: the right algorithm OID with random key bytes. See `testdata/certs/README.md`. Golden output is in `testdata/golden/certs.txt` and `certs.sarif.json`; refresh it with `go test ./internal/certscan -update`. The P-256 CA tests in `internal/certscan/p256ca_test.go` generate their keys and certificates at run time, so nothing for them is committed.
+`testdata/certs` holds throwaway test keys and certificates, written by `testdata/certs/gen.go`. The ML-DSA and ML-KEM files are synthetic: the right algorithm OID with random key bytes. See `testdata/certs/README.md`. Golden output is in `testdata/golden/certs.txt`, `certs.sarif.json` and `certs-and-config.cdx.json` (refresh the CBOM with `UPDATE_GOLDEN=1 go test ./internal/report/cbom`; `testdata/schemas` holds the vendored CycloneDX 1.7 schema used to validate it). Refresh the text and SARIF goldens with `go test ./internal/certscan -update`. The P-256 CA tests in `internal/certscan/p256ca_test.go` generate their keys and certificates at run time, so nothing for them is committed.

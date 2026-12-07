@@ -9,9 +9,11 @@ import (
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/rsa"
+	"crypto/sha256"
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/asn1"
+	"encoding/hex"
 	"encoding/pem"
 	"errors"
 	"fmt"
@@ -188,14 +190,40 @@ func certItem(c *x509.Certificate, path string, line int, format string) Item {
 	if !c.BasicConstraintsValid && c.Version == 1 && selfSigned {
 		isCA = true
 	}
+	bc := ""
+	if c.BasicConstraintsValid {
+		bc = "CA:FALSE"
+		if c.IsCA {
+			bc = "CA:TRUE"
+		}
+	}
+	sum := sha256.Sum256(c.Raw)
 	return Item{
 		Kind: KindCertificate, Path: path, Line: line, Format: format,
 		Algorithm: a.Name, Family: a.Family, KeyBits: a.Bits, Curve: a.Curve, OID: a.OID,
 		Subject: nameString(c.Subject), Issuer: nameString(c.Issuer),
 		NotBefore: c.NotBefore.UTC(), NotAfter: c.NotAfter.UTC(),
 		IsCA: isCA, SelfSigned: selfSigned,
-		SigAlg: c.SignatureAlgorithm.String(),
+		SigAlg:    c.SignatureAlgorithm.String(),
+		SigAlgOID: certSigAlgOID(c.Raw),
+		Serial:    c.SerialNumber.Text(16), Fingerprint: hex.EncodeToString(sum[:]),
+		BasicConstraints: bc,
 	}
+}
+
+// certSigAlgOID reads the outer signatureAlgorithm of a DER certificate. It
+// does not depend on crypto/x509 knowing the algorithm, so ML-DSA certificates
+// resolve too.
+func certSigAlgOID(der []byte) string {
+	var c struct {
+		TBS  asn1.RawValue
+		Algo pkix.AlgorithmIdentifier
+		Sig  asn1.BitString
+	}
+	if rest, err := asn1.Unmarshal(der, &c); err != nil || len(rest) != 0 {
+		return ""
+	}
+	return c.Algo.Algorithm.String()
 }
 
 func crlItem(l *x509.RevocationList, path string, line int, format string) Item {

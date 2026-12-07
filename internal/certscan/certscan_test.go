@@ -745,3 +745,28 @@ func FuzzScan(f *testing.F) {
 		}
 	})
 }
+
+// The CBOM writer reads these identity fields; none of them is key material.
+func TestCertificateIdentityFields(t *testing.T) {
+	t.Parallel()
+	r := scanFixtures(t)
+	root := find(t, r, "p256-root-ca.pem")
+	if root.SigAlgOID != "1.2.840.10045.4.3.2" {
+		t.Errorf("SigAlgOID = %q, want ecdsa-with-SHA256", root.SigAlgOID)
+	}
+	if len(root.Fingerprint) != 64 || strings.ToLower(root.Fingerprint) != root.Fingerprint {
+		t.Errorf("Fingerprint = %q, want 64 lower-case hex digits", root.Fingerprint)
+	}
+	if root.Serial == "" {
+		t.Error("Serial is empty")
+	}
+	if root.BasicConstraints != "CA:TRUE" {
+		t.Errorf("BasicConstraints = %q", root.BasicConstraints)
+	}
+	if got := find(t, r, "p256-leaf.pem").BasicConstraints; got != "CA:FALSE" {
+		t.Errorf("leaf BasicConstraints = %q", got)
+	}
+	if got := root.KeyLabel(); got != "ECDSA P-256" {
+		t.Errorf("KeyLabel = %q", got)
+	}
+}
