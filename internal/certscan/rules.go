@@ -12,17 +12,13 @@ import (
 	"github.com/radumarias/pqcscope-common/category"
 	"github.com/radumarias/pqcscope-common/finding"
 	"github.com/radumarias/pqcscope-common/verdict"
+
+	"github.com/radumarias/pqcscope-infra/internal/rules"
 )
 
-// Rule describes one detection rule.
-type Rule struct {
-	ID          string
-	Title       string
-	Description string
-	Severity    string // info, low, medium, high, critical
-	Priority    string
-	Sources     []string
-}
+// Rule describes one detection rule. It is the shared rules.Rule; every
+// certificate rule has Surface "certificates".
+type Rule = rules.Rule
 
 // Rule ids.
 const (
@@ -44,8 +40,11 @@ const (
 	sourceNISTIR = "NIST IR 8547: RSA, ECDSA and EdDSA deprecated after 2030 and disallowed after 2035"
 )
 
-// ChromeP256Note is the note attached to every ECDSA P-256 CA finding.
-const ChromeP256Note = "Chrome stops trusting CA keys using ECDSA P-256 from 2027-03-15"
+// ChromeP256Note is the note attached to every ECDSA P-256 CA finding. The
+// wording follows the Chrome Security Team post of 3 Dec 2026: "As of March 15,
+// 2027, Chrome intends to stop trusting Certification Authority (CA) keys using
+// ECDSA P-256 (secp256r1)." It states an intent, so the note does too.
+const ChromeP256Note = "Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15"
 
 var (
 	// notAfterAfter2030 is the first instant that counts as "after 2030".
@@ -127,6 +126,12 @@ var allRules = []Rule{
 		Priority:    "inventory",
 		Sources:     []string{"https://csrc.nist.gov/pubs/fips/204/final"},
 	},
+}
+
+func init() {
+	for i := range allRules {
+		allRules[i].Surface = "certificates"
+	}
 }
 
 // Rules returns the rule catalogue sorted by id.

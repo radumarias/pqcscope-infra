@@ -16,7 +16,7 @@
                 "text": "ECDSA P-256 CA certificate"
               },
               "fullDescription": {
-                "text": "A CA certificate whose key is ECDSA P-256. Chrome stops trusting CA keys using ECDSA P-256 from 2027-03-15. P-256 is classically secure, with no confirmed classical break, but quantum-vulnerable. Self-signed (root) CAs are critical; other CA certificates are high."
+                "text": "A CA certificate whose key is ECDSA P-256. Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, with no confirmed classical break, but quantum-vulnerable. Self-signed (root) CAs are critical; other CA certificates are high."
               },
               "help": {
                 "text": "Sources: https://blog.google/security/keeping-https-connections-safe-in-chrome/; NIST IR 8547: RSA, ECDSA and EdDSA deprecated after 2030 and disallowed after 2035"
@@ -531,7 +531,7 @@
           "ruleIndex": 0,
           "level": "error",
           "message": {
-            "text": "ECDSA P-256 CA certificate (subject CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture). Chrome stops trusting CA keys using ECDSA P-256 from 2027-03-15. P-256 is classically secure, quantum-vulnerable. Re-issue the CA under a different key type before 2027-03-15 and plan ML-DSA certificates. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+            "text": "ECDSA P-256 CA certificate (subject CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable. Re-issue the CA under a different key type before 2027-03-15 and plan ML-DSA certificates. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/"
           },
           "locations": [
             {
@@ -547,7 +547,7 @@
             }
           ],
           "partialFingerprints": {
-            "pqcscopeInfra/v1": "f8afc9235ee081ba917a963054dfafd2"
+            "pqcscopeInfra/v1": "b7e6a99e129d0f128f85384059cde3fa"
           },
           "properties": {
             "algorithm": "P-256",
@@ -655,7 +655,7 @@
           "ruleIndex": 0,
           "level": "error",
           "message": {
-            "text": "ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test P-256 Root CA,O=pqcscope test fixture). Chrome stops trusting CA keys using ECDSA P-256 from 2027-03-15. P-256 is classically secure, quantum-vulnerable. Re-issue the CA under a different key type before 2027-03-15 and plan ML-DSA certificates. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+            "text": "ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test P-256 Root CA,O=pqcscope test fixture). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable. Re-issue the CA under a different key type before 2027-03-15 and plan ML-DSA certificates. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/"
           },
           "locations": [
             {
@@ -671,7 +671,7 @@
             }
           ],
           "partialFingerprints": {
-            "pqcscopeInfra/v1": "8d2da26247effb8fe449d86a25675d93"
+            "pqcscopeInfra/v1": "be5d60c555a699d82b676679e2ea1cf1"
           },
           "properties": {
             "algorithm": "P-256",
@@ -748,7 +748,7 @@
           "ruleIndex": 0,
           "level": "error",
           "message": {
-            "text": "ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test P-256 v1 Root). Chrome stops trusting CA keys using ECDSA P-256 from 2027-03-15. P-256 is classically secure, quantum-vulnerable. Re-issue the CA under a different key type before 2027-03-15 and plan ML-DSA certificates. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+            "text": "ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test P-256 v1 Root). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable. Re-issue the CA under a different key type before 2027-03-15 and plan ML-DSA certificates. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/"
           },
           "locations": [
             {
@@ -761,7 +761,7 @@
             }
           ],
           "partialFingerprints": {
-            "pqcscopeInfra/v1": "b74fb8a0829e604fe46ef10fb44aa83d"
+            "pqcscopeInfra/v1": "da5c99944d62d50670ee6930dff9997d"
           },
           "properties": {
             "algorithm": "P-256",

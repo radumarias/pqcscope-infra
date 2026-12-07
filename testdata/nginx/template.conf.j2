@@ -1,0 +1,7 @@
+# Ansible/Jinja template: placeholders are skipped, literals are not.
+{% if tls13_only %}
+ssl_protocols TLSv1.3;
+{% endif %}
+# FLAG: nginx-ssl-ecdh-curve-classical-only
+ssl_ecdh_curve X25519:prime256v1;
+ssl_ecdh_curve {{ curve }};

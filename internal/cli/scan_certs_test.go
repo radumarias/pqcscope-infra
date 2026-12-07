@@ -4,8 +4,8 @@
 package cli
 
 import (
-	"bytes"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -14,52 +14,84 @@ import (
 
 const certFixtures = "../../testdata/certs"
 
-func runScan(t *testing.T, args ...string) string {
-	t.Helper()
-	cmd := NewRoot()
-	buf := new(bytes.Buffer)
-	cmd.SetOut(buf)
-	cmd.SetErr(buf)
-	cmd.SetArgs(append([]string{"scan"}, args...))
-	if err := cmd.Execute(); err != nil {
-		t.Fatal(err)
-	}
-	return buf.String()
-}
-
 func TestScanCertificatesText(t *testing.T) {
 	t.Parallel()
-	out := runScan(t, certFixtures, "--format", "text")
+	out, err := run(t, "scan", certFixtures, "--format", "text")
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, want := range []string{
-		"[critical] p256-root-ca.pem:1 cert-ecdsa-p256-ca",
-		"Chrome stops trusting CA keys using ECDSA P-256 from 2027-03-15",
-		"[high] p256-private.key:1 key-private-committed",
+		"p256-root-ca.pem:1: CRITICAL [cert-ecdsa-p256-ca]",
+		"Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15",
+		"p256-private.key:1: HIGH [key-private-committed]",
+		"certificate and key inventory",
 		"(key bytes not shown)",
 		"not assessed:",
-		"32 findings",
+		"32 findings (critical: 2, high: 13, medium: 10, low: 4, info: 3)",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("text output lacks %q", want)
 		}
 	}
-	golden, err := os.ReadFile("../../testdata/golden/certs.txt")
+}
+
+// The config detectors and the certificate detector run in one scan.
+func TestScanRunsConfigAndCertificateDetectorsTogether(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	copyFile(t, "../../testdata/nginx/positive.conf", filepath.Join(dir, "etc", "nginx", "nginx.conf"))
+	copyFile(t, certFixtures+"/p256-root-ca.pem", filepath.Join(dir, "pki", "root.crt"))
+	copyFile(t, certFixtures+"/p256-leaf.pem", filepath.Join(dir, "pki", "leaf.crt"))
+	out, err := run(t, "scan", dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.ReplaceAll(out, "\r\n", "\n") != strings.ReplaceAll(string(golden), "\r\n", "\n") {
-		t.Error("CLI text output differs from testdata/golden/certs.txt")
+	for _, want := range []string{"[nginx-ssl-ecdh-curve-classical-only]", "pki/root.crt:1: CRITICAL [cert-ecdsa-p256-ca]", "pki/leaf.crt:1: MEDIUM [cert-quantum-vulnerable-leaf]"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("combined output lacks %q:\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, "pki/leaf.crt:1: CRITICAL") || strings.Contains(out, "pki/leaf.crt:1: HIGH [cert-ecdsa-p256-ca]") {
+		t.Errorf("a P-256 leaf must not raise the P-256 CA rule:\n%s", out)
+	}
+	// One severity gate covers both detectors: a critical certificate finding
+	// fails the run even though the nginx findings are only high.
+	_, err = run(t, "scan", dir, "--fail-on", "critical")
+	var ee *ExitError
+	if !errors.As(err, &ee) || ee.Code != 2 {
+		t.Fatalf("--fail-on critical: want exit 2 from the P-256 root, got %v", err)
 	}
 }
 
 func TestScanCertificatesSARIF(t *testing.T) {
 	t.Parallel()
-	out := runScan(t, certFixtures, "--format", "sarif")
+	out, err := run(t, "scan", certFixtures, "--format", "sarif")
+	if err != nil {
+		t.Fatal(err)
+	}
 	var log struct {
 		Version string `json:"version"`
 		Runs    []struct {
+			Tool struct {
+				Driver struct {
+					Rules []struct {
+						ID string `json:"id"`
+					} `json:"rules"`
+				} `json:"driver"`
+			} `json:"tool"`
 			Results []struct {
-				RuleID string `json:"ruleId"`
+				RuleID              string            `json:"ruleId"`
+				RuleIndex           int               `json:"ruleIndex"`
+				PartialFingerprints map[string]string `json:"partialFingerprints"`
+				Properties          map[string]any    `json:"properties"`
 			} `json:"results"`
+			Invocations []struct {
+				Notifications []struct {
+					Message struct {
+						Text string `json:"text"`
+					} `json:"message"`
+				} `json:"toolExecutionNotifications"`
+			} `json:"invocations"`
 		} `json:"runs"`
 	}
 	if err := json.Unmarshal([]byte(out), &log); err != nil {
@@ -68,33 +100,61 @@ func TestScanCertificatesSARIF(t *testing.T) {
 	if log.Version != "2.1.0" || len(log.Runs) != 1 || len(log.Runs[0].Results) != 32 {
 		t.Fatalf("SARIF: version %q, %d runs", log.Version, len(log.Runs))
 	}
+	run0 := log.Runs[0]
+	ids := map[string]bool{}
+	for _, r := range run0.Tool.Driver.Rules {
+		ids[r.ID] = true
+	}
+	for _, id := range []string{"cert-ecdsa-p256-ca", "nginx-ssl-ecdh-curve-classical-only", "openssh-kex-algorithms-hybrid-removed"} {
+		if !ids[id] {
+			t.Errorf("rule table lacks %s", id)
+		}
+	}
+	var p256 int
+	for _, r := range run0.Results {
+		if run0.Tool.Driver.Rules[r.RuleIndex].ID != r.RuleID {
+			t.Errorf("ruleIndex %d does not point at %s", r.RuleIndex, r.RuleID)
+		}
+		if len(r.PartialFingerprints["pqcscopeInfra/v1"]) != 32 {
+			t.Errorf("%s: fingerprint %v", r.RuleID, r.PartialFingerprints)
+		}
+		if r.RuleID == "cert-ecdsa-p256-ca" {
+			p256++
+			if r.Properties["oid"] != "1.2.840.10045.3.1.7" {
+				t.Errorf("P-256 CA result OID = %v", r.Properties["oid"])
+			}
+		}
+	}
+	if p256 != 3 {
+		t.Errorf("P-256 CA results = %d, want 3 (root, v1 root, intermediate)", p256)
+	}
+	if len(run0.Invocations) != 1 || len(run0.Invocations[0].Notifications) == 0 {
+		t.Error("not-assessed material is missing from toolExecutionNotifications")
+	}
 }
 
 func TestScanCertificatesToFile(t *testing.T) {
 	t.Parallel()
 	outPath := filepath.Join(t.TempDir(), "out", "report.sarif.json")
-	runScan(t, certFixtures, "--format", "sarif", "--output", outPath)
+	if _, err := run(t, "scan", certFixtures, "--format", "sarif", "--output", outPath); err != nil {
+		t.Fatal(err)
+	}
 	body, err := os.ReadFile(outPath)
 	if err != nil || !strings.Contains(string(body), `"cert-ecdsa-p256-ca"`) {
 		t.Fatalf("output file: %v %q", err, body)
 	}
 }
 
-func TestScanCBOMNotImplemented(t *testing.T) {
-	t.Parallel()
-	out := runScan(t, certFixtures, "--format", "cbom")
-	if !strings.Contains(out, "not implemented yet") {
-		t.Fatalf("cbom output: %q", out)
+func copyFile(t *testing.T, src, dst string) {
+	t.Helper()
+	b, err := os.ReadFile(src)
+	if err != nil {
+		t.Fatal(err)
 	}
-}
-
-func TestScanMissingPath(t *testing.T) {
-	t.Parallel()
-	cmd := NewRoot()
-	cmd.SetOut(new(bytes.Buffer))
-	cmd.SetErr(new(bytes.Buffer))
-	cmd.SetArgs([]string{"scan", filepath.Join(t.TempDir(), "nope")})
-	if err := cmd.Execute(); err == nil {
-		t.Fatal("expected an error for a missing path")
+	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(dst, b, 0o644); err != nil {
+		t.Fatal(err)
 	}
 }

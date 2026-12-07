@@ -6,7 +6,7 @@ package certscan
 import (
 	"time"
 
-	"github.com/radumarias/pqcscope-common/finding"
+	"github.com/radumarias/pqcscope-infra/internal/result"
 )
 
 // Kind is the type of an inventory item. Certificates, public keys, private
@@ -58,12 +58,10 @@ type Item struct {
 	Encrypted  bool   // private keys: passphrase protected, as far as the encoding shows
 }
 
-// Result is one finding plus the id of the rule that raised it. The shared
-// finding.Finding has no rule id field yet.
-type Result struct {
-	finding.Finding
-	RuleID string
-}
+// Result is one finding plus the id of the rule that raised it. It is the same
+// type the nginx and sshd detectors return, so certificate findings flow
+// through the shared severity gate and report writers unchanged.
+type Result = result.Result
 
 // Skip records material that was seen but not assessed, so nothing is dropped
 // silently.

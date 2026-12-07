@@ -37,42 +37,12 @@ func SeverityRank(s string) int {
 // then path, and what was not assessed. The output is deterministic.
 //
 // The header contains "not implemented yet" because only the certificate
-// surface exists on this branch; the line goes when other surfaces land.
+// surface exists in this package; the combined scan command uses Inventory
+// instead and prints findings through the shared report package.
 func Text(r Report) []byte {
 	var b bytes.Buffer
 	b.WriteString("pqcscope-infra: certificate and key inventory (other scanners not implemented yet)\n")
-	c := r.Counts()
-	fmt.Fprintf(&b, "scanned %d files: %d certificates, %d public keys, %d private keys, %d CRLs\n",
-		r.FilesScanned, c[KindCertificate], c[KindPublicKey], c[KindPrivateKey], c[KindCRL])
-
-	if len(r.Items) > 0 {
-		b.WriteString("\ninventory:\n")
-		for _, it := range r.Items {
-			fmt.Fprintf(&b, "  %s  %s  %s", location(it.Path, it.Line), it.Kind, algLabel(it))
-			if it.Kind == KindCertificate {
-				role := "leaf"
-				switch {
-				case it.IsCA && it.SelfSigned:
-					role = "root CA"
-				case it.IsCA:
-					role = "CA"
-				case it.SelfSigned:
-					role = "self-signed"
-				}
-				fmt.Fprintf(&b, "  %s  subject %s  issuer %s  not-after %s", role, it.Subject, it.Issuer, it.NotAfter.Format("2006-01-02"))
-			}
-			if it.Kind == KindCRL {
-				fmt.Fprintf(&b, "  issuer %s  signature %s", it.Issuer, it.SigAlg)
-			}
-			if it.Kind == KindPrivateKey {
-				b.WriteString("  (key bytes not shown)")
-				if it.Encrypted {
-					b.WriteString("  passphrase protected")
-				}
-			}
-			b.WriteByte('\n')
-		}
-	}
+	writeInventory(&b, r)
 
 	rs := append([]Result(nil), r.Results...)
 	sort.SliceStable(rs, func(i, j int) bool {
@@ -94,15 +64,68 @@ func Text(r Report) []byte {
 			fmt.Fprintf(&b, "  [%s] %s %s\n      %s\n      fix: %s\n", f.Severity, location(f.File, f.Line), f.RuleID, f.Message, f.Recommendation)
 		}
 	}
+	writeSkipped(&b, r)
+	fmt.Fprintf(&b, "\n%d findings\n", len(r.Results))
+	return b.Bytes()
+}
 
+// Inventory renders only the inventory and the not-assessed list, without the
+// findings. The scan command prints it after the shared findings report, so
+// certificates, public keys, private keys and CRLs stay visible as separate
+// kinds. It returns nil when no certificate or key material was seen.
+func Inventory(r Report) []byte {
+	if len(r.Items) == 0 && len(r.Skipped) == 0 {
+		return nil
+	}
+	var b bytes.Buffer
+	b.WriteString("\ncertificate and key inventory\n")
+	writeInventory(&b, r)
+	writeSkipped(&b, r)
+	return b.Bytes()
+}
+
+func writeInventory(b *bytes.Buffer, r Report) {
+	c := r.Counts()
+	fmt.Fprintf(b, "scanned %d files: %d certificates, %d public keys, %d private keys, %d CRLs\n",
+		r.FilesScanned, c[KindCertificate], c[KindPublicKey], c[KindPrivateKey], c[KindCRL])
+
+	if len(r.Items) > 0 {
+		b.WriteString("\ninventory:\n")
+		for _, it := range r.Items {
+			fmt.Fprintf(b, "  %s  %s  %s", location(it.Path, it.Line), it.Kind, algLabel(it))
+			if it.Kind == KindCertificate {
+				role := "leaf"
+				switch {
+				case it.IsCA && it.SelfSigned:
+					role = "root CA"
+				case it.IsCA:
+					role = "CA"
+				case it.SelfSigned:
+					role = "self-signed"
+				}
+				fmt.Fprintf(b, "  %s  subject %s  issuer %s  not-after %s", role, it.Subject, it.Issuer, it.NotAfter.Format("2006-01-02"))
+			}
+			if it.Kind == KindCRL {
+				fmt.Fprintf(b, "  issuer %s  signature %s", it.Issuer, it.SigAlg)
+			}
+			if it.Kind == KindPrivateKey {
+				b.WriteString("  (key bytes not shown)")
+				if it.Encrypted {
+					b.WriteString("  passphrase protected")
+				}
+			}
+			b.WriteByte('\n')
+		}
+	}
+}
+
+func writeSkipped(b *bytes.Buffer, r Report) {
 	if len(r.Skipped) > 0 {
 		b.WriteString("\nnot assessed:\n")
 		for _, s := range r.Skipped {
-			fmt.Fprintf(&b, "  %s  %s\n", location(s.Path, s.Line), s.Reason)
+			fmt.Fprintf(b, "  %s  %s\n", location(s.Path, s.Line), s.Reason)
 		}
 	}
-	fmt.Fprintf(&b, "\n%d findings\n", len(r.Results))
-	return b.Bytes()
 }
 
 func location(path string, line int) string {

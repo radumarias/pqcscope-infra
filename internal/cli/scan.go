@@ -13,59 +13,90 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/radumarias/pqcscope-infra/internal/certscan"
+	"github.com/radumarias/pqcscope-infra/internal/report"
+	"github.com/radumarias/pqcscope-infra/internal/result"
+	"github.com/radumarias/pqcscope-infra/internal/scan"
 )
 
 func newScanCmd() *cobra.Command {
 	var (
 		format string
 		output string
+		failOn string
 	)
 	cmd := &cobra.Command{
 		Use:   "scan <path>",
 		Short: "Scan a path for quantum-vulnerable cryptography in infrastructure configs",
-		Long: "Scan a path for committed certificate and key material (PEM and DER, plus PEM blocks in text files).\n\n" +
-			"Implemented so far: the certificate and key inventory. Other surfaces are not scanned yet.",
+		Long: "Scan a path for infrastructure configuration that disables or omits hybrid post-quantum key exchange, " +
+			"and for committed certificate and key material.\n\n" +
+			"Implemented so far: nginx ssl_ecdh_curve, OpenSSH KexAlgorithms, and the certificate and key inventory " +
+			"(including the ECDSA P-256 CA check). Other surfaces are not scanned yet.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if _, err := os.Stat(args[0]); err != nil {
 				return err
 			}
-			if err := validateFormat(format); err != nil {
-				return err
-			}
-
-			rep, err := certscan.Scan(args[0])
+			f, err := normalizeFormat(format)
 			if err != nil {
 				return err
 			}
+			if failOn != "" && result.SeverityRank(failOn) < 0 {
+				return fmt.Errorf("unknown --fail-on %q (want info, low, medium, high, or critical)", failOn)
+			}
+
+			results, stats, err := scan.Scan(args[0])
+			if err != nil {
+				return err
+			}
+			// Certificate findings share the result type, severity gate and
+			// report writers with the config detectors.
+			certs, err := certscan.Scan(args[0])
+			if err != nil {
+				return err
+			}
+			results = append(results, certs.Results...)
+			result.Sort(results)
+
 			var body []byte
-			switch strings.ToLower(strings.TrimSpace(format)) {
+			switch f {
+			case "text":
+				body = append(report.Text(results, stats), certscan.Inventory(certs)...)
 			case "sarif":
-				body, err = certscan.SARIF(rep)
+				extra := report.Extra{Rules: certscan.Rules()}
+				for _, sk := range certs.Skipped {
+					extra.NotAssessed = append(extra.NotAssessed, report.NotAssessed{Path: sk.Path, Line: sk.Line, Reason: sk.Reason})
+				}
+				body, err = report.SARIFWith(results, extra)
 				if err != nil {
 					return err
 				}
-			case "cbom":
-				// CycloneDX output is not written yet; say so rather than
-				// emit an empty document.
-				body = []byte("pqcscope-infra: cbom output not implemented yet\n")
-			default:
-				body = certscan.Text(rep)
 			}
-			return writeOutput(cmd.OutOrStdout(), output, body)
+			if err := writeOutput(cmd.OutOrStdout(), output, body); err != nil {
+				return err
+			}
+			if failOn != "" && result.AtOrAbove(results, failOn) {
+				return &ExitError{Code: 2, Message: fmt.Sprintf("findings at or above %s severity", strings.ToLower(failOn))}
+			}
+			return nil
 		},
 	}
 	cmd.Flags().StringVar(&format, "format", "text", "Output format: text or sarif (cbom is not implemented yet)")
 	cmd.Flags().StringVar(&output, "output", "", "Write the report to this file (default: stdout)")
+	cmd.Flags().StringVar(&failOn, "fail-on", "", "Exit with status 2 if any finding is at or above this severity (info, low, medium, high, critical)")
 	return cmd
 }
 
-func validateFormat(format string) error {
+// normalizeFormat maps accepted spellings to "text" or "sarif".
+func normalizeFormat(format string) (string, error) {
 	switch strings.ToLower(strings.TrimSpace(format)) {
-	case "text", "txt", "md", "sarif", "cbom":
-		return nil
+	case "text", "txt", "md":
+		return "text", nil
+	case "sarif":
+		return "sarif", nil
+	case "cbom":
+		return "", fmt.Errorf("--format cbom is not implemented yet")
 	default:
-		return fmt.Errorf("unknown --format %q (want text, sarif, or cbom)", format)
+		return "", fmt.Errorf("unknown --format %q (want text or sarif)", format)
 	}
 }
 
