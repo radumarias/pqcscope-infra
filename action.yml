@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Official GitHub Action stub for pqcscope-infra (Apache-2.0).
-# The scan command is not implemented yet; this Action builds the CLI
-# and runs the stub so the wiring can be filled in during week 6.
+# The scan command covers Terraform only so far (text and SARIF); this Action
+# builds the CLI and runs it so the wiring can be filled in during week 6.
 name: pqcscope-infra
 description: Scan infrastructure and DevOps configs for quantum-vulnerable cryptography (Apache-2.0)
 author: Radu Marias

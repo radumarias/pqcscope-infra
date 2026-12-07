@@ -1,0 +1,1 @@
+{"resource":{"aws_lb_listener":{"json":{"protocol":"HTTPS","ssl_policy":"ELBSecurityPolicy-2016-08"}}}}

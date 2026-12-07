@@ -1,10 +1,10 @@
 # pqcscope-infra
 
-**Status: pre-alpha.** The CLI skeleton compiles and the `scan` command is a stub that reports zero findings and exits 0. Parsers, rules, and report writers are not implemented yet. Do not use this in production CI.
+**Status: pre-alpha.** The `scan` command scans Terraform for AWS load balancer TLS policies, ACM key algorithms and the `hashicorp/tls` provider, and writes text or SARIF. Every other surface is not implemented yet, and `--format cbom` is not implemented for Terraform findings. Do not use this in production CI.
 
 pqcscope-infra is the infrastructure sibling of [pqcscope](https://github.com/radumarias/pqcscope). It inventories quantum-vulnerable cryptography in DevOps artefacts: Terraform, Ansible, Helm, Kubernetes manifests, Nginx/HAProxy and other reverse-proxy configs, VPN/IPsec and SSH settings, and committed certificates and keys. It does not scan application source, and it does not probe live endpoints.
 
-It is a single static Go binary and an official GitHub Action (stub). Detection is rule-based static analysis with no LLM in the scan path. One scan will emit a CycloneDX 1.7 CBOM with an OID on every algorithm component, SARIF 2.1.0, and a plain-text report.
+It is a single static Go binary and an official GitHub Action (stub, wiring comes in week 6). Detection is rule-based static analysis with no LLM in the scan path. One scan will emit a CycloneDX 1.7 CBOM with an OID on every algorithm component (not implemented yet for Terraform findings), SARIF 2.1.0, and a plain-text report.
 
 Licensed under Apache-2.0. The module path is `github.com/radumarias/pqcscope-infra`. It targets Go 1.24 or later.
 
@@ -36,7 +36,7 @@ A configuration that leaves out or turns off hybrid post-quantum key exchange (f
 
 | Surface | What will be parsed |
 | --- | --- |
-| Terraform | AWS load-balancer TLS policies, ACM and `tls_private_key`, Azure and Google TLS settings once attribute names are verified |
+| Terraform | AWS load-balancer TLS policies, ACM and the `tls` provider (implemented, see [rules](docs/terraform-aws-rules.md)); Azure and Google TLS settings once attribute names are verified |
 | Ansible | Playbooks, roles, and templates that write nginx, sshd, certificates, or keys |
 | Reverse proxies | Nginx, HAProxy, and later Envoy, Apache httpd, and Caddy — especially classical-only curve lists |
 | Kubernetes / Helm | Ingress TLS, cert-manager issuers, committed `kubernetes.io/tls` secrets, chart values and templates |
@@ -64,28 +64,41 @@ go build -o pqcscope-infra ./cmd/pqcscope-infra
 
 ## Usage
 
-The `scan` command is a stub: it accepts a path and `--format` / `--output`, prints `not implemented yet` and `0 findings`, and exits 0.
+`scan` takes a path (a directory or one file) and reads the surfaces that are implemented. Today that is Terraform (`.tf`); see [Terraform AWS and tls provider rules](docs/terraform-aws-rules.md).
 
 ```bash
 pqcscope-infra scan .
 pqcscope-infra scan . --format sarif --output pqcscope-infra.sarif
-pqcscope-infra scan . --format cbom --output cbom.json
+pqcscope-infra scan . --fail-on high   # exit 2 on a high or critical finding
 pqcscope-infra version
 ```
 
 | Flag | Description |
 | --- | --- |
-| `--format` | `text`, `sarif`, or `cbom` (default `text`) |
+| `--format` | `text` or `sarif` (default `text`). `cbom` is accepted by the plan but not implemented for Terraform findings yet: it exits 1 with an error. |
 | `--output` | Write the report to this file instead of stdout |
+| `--fail-on` | Exit with status 2 if any finding is at or above this severity (`info`, `low`, `medium`, `high`, `critical`) |
 
-Planned later: `--fail-on` (exit 2 on findings at or above a severity) and Markdown in the format list, matching [pqcscope](https://github.com/radumarias/pqcscope).
+Anything the scan could not judge (a variable with no default, a function call, a `.tf.json` file) is listed under **Not assessed** in text output and as SARIF `toolExecutionNotifications`.
+
+### Terraform findings
+
+| Rule | Severity |
+| --- | --- |
+| `aws_lb_listener` / `aws_alb_listener` `ssl_policy` with no post-quantum group (`aws-lb-listener-ssl-policy-classical`) or unset on an HTTPS/TLS listener (`...-unset`, provider default `ELBSecurityPolicy-2016-08`) | high |
+| documented PQ policy such as `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` (`...-pq`) | info |
+| `aws_acm_certificate.key_algorithm` RSA or EC (`aws-acm-certificate-key-quantum-vulnerable`); `RSA_1024` is high | medium |
+| `tls_private_key` RSA, ECDSA or ED25519; `tls_self_signed_cert` and `tls_cert_request` on such a key | medium (RSA under 2048 bits: high) |
+| `tls_self_signed_cert` root CA on an ECDSA P-256 key | critical |
+
+The AWS policy table is copied from the AWS documentation and every rule records its sources; see the rules page for the details and for what is not implemented.
 
 ## Six-week plan
 
 Plan of record to the first public tag, starting in the week of 7 December 2026 (Europe/Bucharest). Precision target: 90% on the labelled fixture set.
 
 1. **Week 1 — engine, shared types, nginx, SSH, certs.** CLI, fixtures for nginx `ssl_ecdh_curve`, sshd `KexAlgorithms`, and PEM certs/keys. Markdown, SARIF, and a schema-valid CycloneDX 1.7 CBOM.
-2. **Week 2 — Terraform AWS and the tls provider.** `aws_lb_listener.ssl_policy`, ACM, `tls_private_key`. Recommend documented PQ policies such as `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`.
+2. **Week 2 — Terraform AWS and the tls provider (started).** `aws_lb_listener.ssl_policy`, ACM, `tls_private_key`, `tls_self_signed_cert` and `tls_cert_request` are implemented with text and SARIF; CBOM output and the rest of the list in [the rules page](docs/terraform-aws-rules.md#not-implemented-yet) are not. Recommends documented PQ policies such as `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`.
 3. **Week 3 — Kubernetes, Helm, cert-manager.** Ingress TLS, committed TLS secrets, cert-manager Certificate and Issuer. `helm template` when Helm is on PATH.
 4. **Week 4 — HAProxy, Apache, Caddy, Envoy, Ansible.** Directive-aware rules and playbooks that emit those configs.
 5. **Week 5 — VPN, WireGuard note, databases, Azure and Google Terraform.** Flag unverified vendor APIs as research; do not invent snippets.
