@@ -9,32 +9,44 @@ import (
 	"crypto/x509/pkix"
 	"encoding/asn1"
 	"encoding/pem"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/radumarias/pqcscope-infra/internal/scan"
 )
 
-// Size limits. Files with a certificate or key extension are read up to
-// maxCryptoFile; any other text file is searched for PEM blocks up to
-// maxTextFile.
-const (
-	maxCryptoFile = 4 << 20
-	maxTextFile   = 1 << 20
+// The walk is bounded by the same limits as the nginx and sshd scan
+// (scan.MaxFileSize, scan.MaxFiles, scan.MaxDepth): a file over 1 MiB is not
+// read, the walk stops after MaxFiles files and does not descend below
+// MaxDepth, and symbolic links and special files are never followed or read.
+// maxBlocksPerFile bounds the PEM blocks decoded from one file so a hostile
+// file cannot make a scan unbounded. A real CA bundle holds a few hundred.
+const maxBlocksPerFile = 2000
+
+// Variables so tests can lower them; production code never changes them.
+var (
+	maxFiles = scan.MaxFiles
+	maxDepth = scan.MaxDepth
 )
 
 var (
-	// cryptoExts are parsed as PEM or DER whatever their content.
-	cryptoExts = map[string]bool{".pem": true, ".crt": true, ".cer": true, ".der": true, ".key": true, ".pub": true, ".crl": true}
+	// cryptoExts are parsed as PEM or DER whatever their content. .ca-bundle
+	// is the extension some CAs use for a PEM chain file.
+	cryptoExts = map[string]bool{".pem": true, ".crt": true, ".cer": true, ".der": true, ".key": true, ".pub": true, ".crl": true, ".ca-bundle": true}
 	// keystoreExts hold keys in containers this version does not open.
 	keystoreExts = map[string]bool{".p12": true, ".pfx": true, ".jks": true, ".jceks": true, ".keystore": true, ".bks": true}
 	pemBegin     = []byte("-----BEGIN ")
 )
 
 // Scan walks root and inventories the certificate and key material under it.
-// It does not follow symlinks and skips .git directories. root may be a file.
+// It does not follow symlinks, does not enter the directories scan.SkipDir
+// names, and stops at the shared file-count and depth limits. root may be a
+// file.
 func Scan(root string) (Report, error) {
 	var rep Report
 	info, err := os.Stat(root)
@@ -46,6 +58,8 @@ func Scan(root string) (Report, error) {
 		rep.finish()
 		return rep, nil
 	}
+	errStop := errors.New("stop")
+	seen := 0
 	err = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			rel, _ := filepath.Rel(root, p)
@@ -56,7 +70,15 @@ func Scan(root string) (Report, error) {
 			return nil
 		}
 		if d.IsDir() {
-			if d.Name() == ".git" {
+			if p == root {
+				return nil
+			}
+			if scan.SkipDir(d.Name()) {
+				return fs.SkipDir
+			}
+			relDir, rerr := filepath.Rel(root, p)
+			if rerr == nil && strings.Count(filepath.ToSlash(relDir), "/")+1 > maxDepth {
+				rep.Skipped = append(rep.Skipped, Skip{Path: filepath.ToSlash(relDir), Reason: fmt.Sprintf("directory deeper than %d levels, not entered", maxDepth)})
 				return fs.SkipDir
 			}
 			return nil
@@ -64,6 +86,11 @@ func Scan(root string) (Report, error) {
 		if !d.Type().IsRegular() {
 			return nil // symlinks, devices, sockets
 		}
+		if seen >= maxFiles {
+			rep.Skipped = append(rep.Skipped, Skip{Path: ".", Reason: fmt.Sprintf("walk stopped after %d files", maxFiles)})
+			return errStop
+		}
+		seen++
 		rel, err := filepath.Rel(root, p)
 		if err != nil {
 			return err
@@ -75,7 +102,7 @@ func Scan(root string) (Report, error) {
 		rep.scanFile(p, filepath.ToSlash(rel), fi.Size())
 		return nil
 	})
-	if err != nil {
+	if err != nil && !errors.Is(err, errStop) {
 		return rep, err
 	}
 	rep.finish()
@@ -120,13 +147,9 @@ func (r *Report) scanFile(abs, rel string, size int64) {
 		return
 	}
 	crypto := cryptoExts[ext]
-	limit := int64(maxTextFile)
-	if crypto {
-		limit = maxCryptoFile
-	}
-	if size > limit {
+	if size > scan.MaxFileSize {
 		if crypto {
-			r.Skipped = append(r.Skipped, Skip{Path: rel, Reason: fmt.Sprintf("larger than %d MiB, not read", limit>>20)})
+			r.Skipped = append(r.Skipped, Skip{Path: rel, Reason: fmt.Sprintf("larger than %d MiB, not read", scan.MaxFileSize>>20)})
 		}
 		return
 	}
@@ -179,33 +202,44 @@ func dedent(data []byte) []byte {
 // usually prose or a string literal.
 func (r *Report) scanPEM(data []byte, rel string, report bool) {
 	data = dedent(data)
-	rest := data
-	off := 0
-	for {
-		idx := bytes.Index(rest, pemBegin)
-		if idx < 0 {
+	// Each block is decoded from its own BEGIN marker up to the next one.
+	// Decoding from the marker to the end of the file would let pem.Decode
+	// skip a malformed block and return a later valid one, and the finding
+	// would then carry the line of the wrong BEGIN.
+	pos := bytes.Index(data, pemBegin)
+	line := 1
+	prev := 0
+	for blocks := 0; pos >= 0; blocks++ {
+		line += bytes.Count(data[prev:pos], []byte("\n"))
+		prev = pos
+		if blocks >= maxBlocksPerFile {
+			r.Skipped = append(r.Skipped, Skip{Path: rel, Line: line,
+				Reason: fmt.Sprintf("more than %d PEM blocks in one file, the rest not read", maxBlocksPerFile)})
 			return
 		}
-		line := 1 + bytes.Count(data[:off+idx], []byte("\n"))
-		block, next := pem.Decode(rest[idx:])
+		end := len(data)
+		next := bytes.Index(data[pos+len(pemBegin):], pemBegin)
+		if next >= 0 {
+			end = pos + len(pemBegin) + next
+		}
+		block, _ := pem.Decode(data[pos:end])
 		if block == nil {
 			if report {
 				r.Skipped = append(r.Skipped, Skip{Path: rel, Line: line, Reason: "PEM block is truncated or malformed"})
 			}
-			rest = rest[idx+len(pemBegin):]
-			off += idx + len(pemBegin)
-			continue
+		} else {
+			it, sk := handleBlock(block, rel, line)
+			if it != nil {
+				r.Items = append(r.Items, *it)
+			}
+			if sk != nil {
+				r.Skipped = append(r.Skipped, *sk)
+			}
 		}
-		consumed := len(rest[idx:]) - len(next)
-		it, sk := handleBlock(block, rel, line)
-		if it != nil {
-			r.Items = append(r.Items, *it)
+		if next < 0 {
+			return
 		}
-		if sk != nil {
-			r.Skipped = append(r.Skipped, *sk)
-		}
-		rest = next
-		off += idx + consumed
+		pos = end
 	}
 }
 

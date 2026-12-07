@@ -6,15 +6,15 @@ Wording: P-256, RSA and the other classical algorithms are **classically secure,
 
 ## What is scanned
 
-- Files with these extensions are parsed as PEM, or as DER if there is no PEM marker: `.pem .crt .cer .der .key .pub .crl`. Up to 4 MiB.
-- Any other text file up to 1 MiB that contains `-----BEGIN ` is searched for PEM blocks, so material pasted into YAML, Helm values or scripts is found. Leading indentation is ignored. Binary files are skipped.
+- Files with these extensions are parsed as PEM, or as DER if there is no PEM marker: `.pem .crt .cer .der .key .pub .crl .ca-bundle`. A PEM file may hold many certificates (a CA bundle); each block is read on its own and reported with the 1-based line of its `-----BEGIN` line.
+- Any other text file that contains `-----BEGIN ` is searched for PEM blocks, so material pasted into YAML, Helm values or scripts is found. Leading indentation is ignored. Binary files are skipped.
 - OpenSSH public keys (`ssh-rsa`, `ssh-ed25519`, `ecdsa-sha2-nistp*`, `sk-*`) in `.pub` files. The comment field is never read into a report.
-- `.git` is skipped. Symlinks are not followed.
+- The walk uses the same limits as the nginx and sshd scan: files over 1 MiB are not read, the walk stops after 200,000 files and does not go deeper than 64 directory levels, `.git`, `node_modules` and `.terraform` are not entered, and symlinks and special files are never followed. At most 2,000 PEM blocks are read from one file. Each cut-off is listed under **not assessed**.
 
 Everything seen but not assessed is listed under **not assessed** in text output and as SARIF `toolExecutionNotifications`, never dropped silently:
 
 - Keystores (`.p12 .pfx .jks .jceks .keystore .bks`). They are not opened, and they may hold private keys. This is scaffolded, not implemented.
-- Truncated or malformed PEM blocks, unrecognised DER, and files over the size limit, for files with a certificate or key extension. In other text files a lone `-----BEGIN` marker is usually prose or a string literal, so a malformed block there is ignored quietly.
+- Truncated or malformed PEM blocks (reported with the line of their BEGIN marker, and the blocks after them are still read), unrecognised DER, and files over the size limit, for files with a certificate or key extension. In other text files a lone `-----BEGIN` marker is usually prose or a string literal, so a malformed block there is ignored quietly.
 
 Not inventoried: certificate requests, DH parameters, base64-encoded secrets (for example a Kubernetes `tls.crt` value), and PEM inside JSON strings with `\n` escapes.
 
@@ -53,7 +53,9 @@ CRLs are inventoried only. The expiry rules do not look at the clock, so output 
 
 ### ECDSA P-256 CA certificates
 
-Every `cert-ecdsa-p256-ca` finding carries the note **Chrome stops trusting CA keys using ECDSA P-256 from 2027-03-15** and cites [Keeping HTTPS connections safe in Chrome](https://blog.google/security/keeping-https-connections-safe-in-chrome/). The post also encourages site operators to move server keys off ECDSA P-256 and to adopt X25519MLKEM768, which is why a P-256 *leaf* gets a softer note under `cert-quantum-vulnerable-leaf`. Roots are critical because the distrust applies to CA keys in the trust store; an intermediate under such a root is high.
+Every `cert-ecdsa-p256-ca` finding carries the note **Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15**, which follows the Chrome Security Team's wording ("As of March 15, 2027, Chrome intends to stop trusting Certification Authority (CA) keys using ECDSA P-256 (secp256r1)"), and cites [Keeping HTTPS connections safe in Chrome](https://blog.google/security/keeping-https-connections-safe-in-chrome/). The post also encourages site operators to move server keys off ECDSA P-256 and to adopt X25519MLKEM768, which is why a P-256 *leaf* gets a softer note under `cert-quantum-vulnerable-leaf`. Roots are critical because the distrust applies to CA keys in the trust store; an intermediate under such a root is high.
+
+The rule looks at **CA certificates only**. A P-256 leaf is not flagged by `cert-ecdsa-p256-ca`; it gets `cert-quantum-vulnerable-leaf`. A P-384 or RSA CA gets `cert-quantum-vulnerable-ca`. Private keys and public keys are never assessed by this rule, so a committed P-256 CA *private key* is reported as `key-private-committed` and the matching CA certificate (if committed) as `cert-ecdsa-p256-ca`. Certificates are only read from the files; the chain a website serves is not fetched, since `pqcscope-infra` does not probe live endpoints.
 
 ### NIST IR 8547 lifetimes
 
@@ -65,12 +67,17 @@ ML-DSA and ML-KEM material is recognised by algorithm OID (`crypto/x509` does no
 
 ## Output
 
-- **Text**: an inventory, then findings by severity, then **not assessed**, and a `N findings` line.
-- **SARIF 2.1.0** (`--format sarif`): one rule per id above, results with a `partialFingerprints` entry that survives line moves, and `security-severity` for GitHub code scanning.
-- **CBOM** (`--format cbom`): not implemented yet.
+Certificate findings use the same result type as the nginx and sshd findings, so one `scan` reports them together and one `--fail-on` gate covers both (a self-signed P-256 root is critical, so `--fail-on critical` exits 2).
 
-Exit status and `--fail-on` are not wired on this branch.
+- **Text**: the findings in file and line order (the same lines as the config findings), then the certificate and key inventory and **not assessed**.
+- **SARIF 2.1.0** (`--format sarif`): one rule table for every detector, results with a `partialFingerprints` entry that survives line moves, `security-severity` for GitHub code scanning, the algorithm OID in the result properties (`1.2.840.10045.3.1.7` for P-256), and not-assessed material as `toolExecutionNotifications`.
+- **CBOM** (`--format cbom`): not implemented yet, so there is no certificate component with an algorithm OID yet. The OID is already carried on every finding.
+
+```
+$ pqcscope-infra scan ./repo --fail-on critical
+pki/root.crt:1: CRITICAL [cert-ecdsa-p256-ca] ECDSA P-256 self-signed root CA certificate (subject CN=...). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable.
+```
 
 ## Fixtures
 
-`testdata/certs` holds throwaway test keys and certificates, written by `testdata/certs/gen.go`. The ML-DSA and ML-KEM files are synthetic: the right algorithm OID with random key bytes. See `testdata/certs/README.md`. Golden output is in `testdata/golden/certs.txt` and `certs.sarif.json`; refresh it with `go test ./internal/certscan -update`.
+`testdata/certs` holds throwaway test keys and certificates, written by `testdata/certs/gen.go`. The ML-DSA and ML-KEM files are synthetic: the right algorithm OID with random key bytes. See `testdata/certs/README.md`. Golden output is in `testdata/golden/certs.txt` and `certs.sarif.json`; refresh it with `go test ./internal/certscan -update`. The P-256 CA tests in `internal/certscan/p256ca_test.go` generate their keys and certificates at run time, so nothing for them is committed.

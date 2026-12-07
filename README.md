@@ -1,6 +1,6 @@
 # pqcscope-infra
 
-**Status: pre-alpha.** `scan` detects configs that turn off hybrid post-quantum key exchange in two places so far: nginx `ssl_ecdh_curve` and OpenSSH `KexAlgorithms` (see [docs/hybrid-kex-rules.md](docs/hybrid-kex-rules.md)). It writes a text report or SARIF 2.1.0. Certificates, the CycloneDX CBOM, Markdown and every other surface are not implemented yet, so a clean scan does not mean a repo is clean. Do not use this in production CI.
+**Status: pre-alpha.** `scan` detects configs that turn off hybrid post-quantum key exchange in two places so far: nginx `ssl_ecdh_curve` and OpenSSH `KexAlgorithms` (see [docs/hybrid-kex-rules.md](docs/hybrid-kex-rules.md)). It also inventories committed certificates and keys and flags ECDSA P-256 CA certificates ahead of Chrome's 15 March 2027 cutoff (see [docs/cert-rules.md](docs/cert-rules.md)). It writes a text report or SARIF 2.1.0. The CycloneDX CBOM, Markdown and every other surface are not implemented yet, so a clean scan does not mean a repo is clean. Do not use this in production CI.
 
 pqcscope-infra is the infrastructure sibling of [pqcscope](https://github.com/radumarias/pqcscope). It inventories quantum-vulnerable cryptography in DevOps artefacts: Terraform, Ansible, Helm, Kubernetes manifests, Nginx/HAProxy and other reverse-proxy configs, VPN/IPsec and SSH settings, and committed certificates and keys. It does not scan application source, and it does not probe live endpoints.
 
@@ -64,7 +64,7 @@ go build -o pqcscope-infra ./cmd/pqcscope-infra
 
 ## Usage
 
-`scan` walks a directory (or one file), reports nginx `ssl_ecdh_curve` and OpenSSH `KexAlgorithms` settings that omit or remove a hybrid post-quantum key exchange, and exits 0. With `--fail-on high` it exits 2 when a finding is at or above that severity. `--format cbom` is not implemented yet and returns an error.
+`scan` walks a directory (or one file), reports nginx `ssl_ecdh_curve` and OpenSSH `KexAlgorithms` settings that omit or remove a hybrid post-quantum key exchange, reports committed certificate and key material (`cert-ecdsa-p256-ca` and the other rules in [docs/cert-rules.md](docs/cert-rules.md)), and exits 0. With `--fail-on high` it exits 2 when a finding is at or above that severity. `--format cbom` is not implemented yet and returns an error.
 
 ```bash
 pqcscope-infra scan .
@@ -82,7 +82,7 @@ pqcscope-infra version
 
 Planned later: Markdown and CBOM in the format list, matching [pqcscope](https://github.com/radumarias/pqcscope).
 
-The walk is bounded: files over 1 MiB, binary files, symlinks and special files are skipped, `.git`, `node_modules` and `.terraform` are not entered, and the walk stops at 200,000 files or 64 directory levels. Scanning this repository reports its own `testdata/` fixtures on purpose.
+The walk is bounded, and the certificate scan uses the same limits as the config scan: files over 1 MiB, binary files, symlinks and special files are skipped, `.git`, `node_modules` and `.terraform` are not entered, and the walk stops at 200,000 files or 64 directory levels. Scanning this repository reports its own `testdata/` fixtures on purpose.
 
 ## Six-week plan
 

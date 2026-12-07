@@ -20,6 +20,8 @@ import (
 
 	"github.com/radumarias/pqcscope-common/category"
 	"github.com/radumarias/pqcscope-common/verdict"
+
+	"github.com/radumarias/pqcscope-infra/internal/scan"
 )
 
 var update = flag.Bool("update", false, "rewrite the golden files")
@@ -595,10 +597,10 @@ func TestSingleFileAndGitDirAndSymlink(t *testing.T) {
 func TestOversizedCryptoFileIsReported(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "huge.pem"), bytes.Repeat([]byte("A"), maxCryptoFile+1), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "huge.pem"), bytes.Repeat([]byte("A"), scan.MaxFileSize+1), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "huge.txt"), bytes.Repeat([]byte("A"), maxTextFile+1), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "huge.txt"), bytes.Repeat([]byte("A"), scan.MaxFileSize+1), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	r, err := Scan(dir)
