@@ -38,3 +38,55 @@ jobs:
 
       - name: Build
         run: go build ./cmd/pqcscope-infra
+
+  action:
+    name: action (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run the Action on the Terraform fixtures
+        uses: ./
+        with:
+          path: testdata/terraform/lb
+          format: sarif
+          output: out/pqcscope-infra.sarif
+
+      - name: Check the SARIF report
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q '"version": "2.1.0"' out/pqcscope-infra.sarif
+          grep -q 'aws-lb-listener-ssl-policy-unset' out/pqcscope-infra.sarif
+
+      # A path that would run a command if it were interpolated into the
+      # script must reach the CLI as a literal argument (a missing path).
+      - name: Run the Action with a shell-injection path
+        id: injection
+        continue-on-error: true
+        uses: ./
+        with:
+          path: 'x"; touch "$GITHUB_WORKSPACE/pwned"; echo "'
+          format: text
+          output: out/injection.txt
+
+      - name: Reject a bad format
+        id: badformat
+        continue-on-error: true
+        uses: ./
+        with:
+          format: 'text; touch pwned'
+          output: out/bad.txt
+
+      - name: Check nothing was injected
+        shell: bash
+        env:
+          INJECTION_OUTCOME: ${{ steps.injection.outcome }}
+          BADFORMAT_OUTCOME: ${{ steps.badformat.outcome }}
+        run: |
+          set -euo pipefail
+          test ! -e "$GITHUB_WORKSPACE/pwned"
+          test ! -e pwned
+          test "$INJECTION_OUTCOME" = failure
+          test "$BADFORMAT_OUTCOME" = failure

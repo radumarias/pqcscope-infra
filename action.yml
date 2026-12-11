@@ -5,6 +5,10 @@
 # The scan command covers nginx, OpenSSH, committed certificates and keys, and
 # Terraform so far; this Action builds the CLI and runs it so the wiring can be
 # filled in during week 6.
+#
+# Inputs never reach a shell as code: they are passed to the run steps through
+# env and read as quoted variables, and format, path and output are validated
+# before the scan runs.
 name: pqcscope-infra
 description: Scan infrastructure and DevOps configs for quantum-vulnerable cryptography (Apache-2.0)
 author: Radu Marias
@@ -31,6 +35,29 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Validate inputs
+      shell: bash
+      env:
+        PQCSCOPE_INFRA_PATH: ${{ inputs.path }}
+        PQCSCOPE_INFRA_FORMAT: ${{ inputs.format }}
+        PQCSCOPE_INFRA_OUTPUT: ${{ inputs.output }}
+        PQCSCOPE_INFRA_GO_VERSION: ${{ inputs.go-version }}
+      run: |
+        set -euo pipefail
+        fail() { printf '::error title=pqcscope-infra::%s\n' "$1"; exit 1; }
+        case "$PQCSCOPE_INFRA_FORMAT" in
+          text|sarif|cbom) ;;
+          *) fail "format must be text, sarif or cbom" ;;
+        esac
+        [ -n "$PQCSCOPE_INFRA_PATH" ] || fail "path must not be empty"
+        [ -n "$PQCSCOPE_INFRA_OUTPUT" ] || fail "output must not be empty"
+        case "$PQCSCOPE_INFRA_PATH" in -*) fail "path must not start with '-'" ;; esac
+        case "$PQCSCOPE_INFRA_OUTPUT" in -*) fail "output must not start with '-'" ;; esac
+        case "$PQCSCOPE_INFRA_PATH$PQCSCOPE_INFRA_OUTPUT" in
+          *$'\n'*|*$'\r'*) fail "path and output must be a single line" ;;
+        esac
+        [[ "$PQCSCOPE_INFRA_GO_VERSION" =~ ^(stable|oldstable|[0-9]+(\.[0-9]+){0,2}(\.x)?)$ ]] || fail "go-version must be stable, oldstable or look like 1.24, 1.24.3 or 1.24.x"
+
     - name: Set up Go
       uses: actions/setup-go@v5
       with:
@@ -39,13 +66,23 @@ runs:
 
     - name: Build pqcscope-infra
       shell: bash
+      env:
+        PQCSCOPE_INFRA_ACTION_PATH: ${{ github.action_path }}
       run: |
+        set -euo pipefail
         mkdir -p "$RUNNER_TEMP/pqcscope-infra-bin"
-        go build -o "$RUNNER_TEMP/pqcscope-infra-bin/pqcscope-infra" "${{ github.action_path }}/cmd/pqcscope-infra"
+        cd "$PQCSCOPE_INFRA_ACTION_PATH"
+        go build -o "$RUNNER_TEMP/pqcscope-infra-bin/pqcscope-infra" ./cmd/pqcscope-infra
 
     - name: Run pqcscope-infra
       shell: bash
+      env:
+        PQCSCOPE_INFRA_PATH: ${{ inputs.path }}
+        PQCSCOPE_INFRA_FORMAT: ${{ inputs.format }}
+        PQCSCOPE_INFRA_OUTPUT: ${{ inputs.output }}
       run: |
-        "$RUNNER_TEMP/pqcscope-infra-bin/pqcscope-infra" scan "${{ inputs.path }}" \
-          --format "${{ inputs.format }}" \
-          --output "${{ inputs.output }}"
+        set -euo pipefail
+        "$RUNNER_TEMP/pqcscope-infra-bin/pqcscope-infra" scan \
+          --format "$PQCSCOPE_INFRA_FORMAT" \
+          --output "$PQCSCOPE_INFRA_OUTPUT" \
+          -- "$PQCSCOPE_INFRA_PATH"
