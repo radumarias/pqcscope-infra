@@ -94,7 +94,7 @@ Anything the Terraform scan could not judge (a variable with no default, a funct
 
 The AWS policy table is copied from the AWS documentation and every rule records its sources; see the rules page for the details and for what is not implemented.
 
-Certificates are also checked for expiry (expired: low, within 30 days: info) relative to the scan time; set `P`CSCOPE_INFRA_NOW` (RFC 3339) for a reproducible report.
+Certificates are also checked for expiry (expired: low, within 30 days: info) relative to the scan time; set `PQCSCOPE_INFRA_NOW` (RFC 3339) for a reproducible report.
 
 Planned later: Markdown in the format list, matching [pqcscope](https://github.com/radumarias/pqcscope).
 
