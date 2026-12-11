@@ -126,7 +126,9 @@ func TestGolden(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(got) != string(want) {
+	// Git may check the golden file out with CRLF line endings on Windows.
+	norm := func(b []byte) string { return strings.ReplaceAll(string(b), "\r\n", "\n") }
+	if norm(got) != norm(want) {
 		t.Fatalf("CBOM differs from %s; run UPDATE_GOLDEN=1 go test ./internal/report/cbom\n--- got ---\n%s", golden, got)
 	}
 }
