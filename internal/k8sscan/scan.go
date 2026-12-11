@@ -48,6 +48,7 @@ type object struct {
 	namespace  string
 	node       *yaml.Node // the document's root mapping
 	line       int
+	rendered   bool // from kustomize output
 }
 
 type yamlFile struct {
@@ -175,6 +176,9 @@ func ScanWith(root string, opts Options) (*Report, error) {
 	}
 
 	for _, f := range files {
+		if isKustomization(f.rel) {
+			a.kustomization(root, f, opts, info.IsDir())
+		}
 		if c, ok := chartOf(f.rel, charts); ok && inRenderedChart(c, rendered) {
 			continue
 		}
@@ -203,6 +207,7 @@ func ScanWith(root string, opts Options) (*Report, error) {
 		}
 	}
 	a.run()
+	a.dropRenderedDuplicates()
 	dedupe(rep)
 	return rep, nil
 }

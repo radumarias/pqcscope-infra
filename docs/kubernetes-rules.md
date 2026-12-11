@@ -62,3 +62,19 @@ Things the scanner sees but cannot judge are listed under **Not assessed (Kubern
 - Gateway API, Istio, Linkerd, Traefik and other ingress controllers' TLS settings
 - Validity dates of certificates in TLS Secrets (the certificate inventory covers PEM files)
 - cert-manager `CertificateRequest`, `Issuer` ACME account keys, Vault and Venafi issuers
+
+
+## Kustomize
+
+A directory with `kustomization.yaml` (or `kustomization.yml`) is an overlay.
+
+When `kustomize build`, or else `kubectl kustomize`, is on PATH (and rendering is not turned off with `--no-render` or `P`CSCOPE_INFRA_NO_RENDER=1`), the scanner renders each overlay. Rendered objects are reported against the kustomization file with no line number. A finding for an object that a file in the tree already reports (same rule, kind, name, algorithm and severity) is not repeated, so a base that an overlay leaves alone is reported once. If the build fails, for example because a remote resource cannot be fetched, the reason is listed as not assessed and the built-in parser takes over.
+
+Without a renderer, the built-in parser reads:
+
+- `resources:`. Local files are scanned as files of the tree anyway. Remote resources (URLs, `github.com/...`, `?ref=`) and paths outside the scanned tree are listed as not assessed.
+- `secretGenerator:` entries with `type: kubernetes.io/tls`. The `tls.crt` file is checked with the TLS Secret rules. The key file is left to the certificate and key inventory, which already reports a committed key.
+- `configMapGenerator:` literals for an ingress-nginx controller ConfigMap (name, as for ConfigMaps).
+- Inline strategic-merge `patches` / `patchesStrategicMerge`. Each patch is checked as a standalone object at the patch's line, so fields the patch does not set take cert-manager's defaults.
+- JSON 6902 patches (`patchesJson6902` or inline `- op:` lists) and `helmCharts` are listed as not assessed.
+
