@@ -10,6 +10,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path"
 	"path/filepath"
 	"sort"
@@ -55,7 +56,10 @@ type yamlFile struct {
 
 // Scan scans root, a directory or a single YAML file. Paths in the report are
 // relative to root (to its parent for a single file) and use forward slashes.
-func Scan(root string) (*Report, error) {
+func Scan(root string) (*Report, error) { return ScanWith(root, DefaultOptions()) }
+
+// ScanWith is Scan with explicit options.
+func ScanWith(root string, opts Options) (*Report, error) {
 	rep := &Report{}
 	info, err := os.Lstat(root)
 	if err != nil {
@@ -136,7 +140,44 @@ func Scan(root string) (*Report, error) {
 	}
 
 	a := &analyzer{rep: rep, issuers: map[string]object{}, secrets: map[string]object{}}
+
+	// Charts helm can render are read from helm template output; their
+	// templates are then not read again with the light values filling.
+	rendered := map[string]bool{}
+	if opts.Render && info.IsDir() {
+		for _, c := range sortedKeys(charts) {
+			if inRenderedChart(c, rendered) {
+				continue // a subchart of a chart helm already rendered
+			}
+			docs, err := helmTemplate(absChart(root, c), c)
+			if err != nil {
+				if !errors.Is(err, exec.ErrNotFound) {
+					rep.NotAssessed = append(rep.NotAssessed, NotAssessed{Path: path.Join(c, "Chart.yaml"),
+						Reason: "helm template failed (" + err.Error() + "), so the templates were read with the built-in values filling"})
+				}
+				continue
+			}
+			rendered[c] = true
+			counted := map[string]bool{}
+			for _, d := range docs {
+				objs, _, _ := a.parseFile(d.rel, d.src, true, false)
+				for i := range objs {
+					clearLines(objs[i].node)
+					objs[i].line = 0
+				}
+				if len(objs) > 0 && !counted[d.rel] {
+					counted[d.rel] = true
+					rep.FilesScanned++
+				}
+				a.objects = append(a.objects, objs...)
+			}
+		}
+	}
+
 	for _, f := range files {
+		if c, ok := chartOf(f.rel, charts); ok && inRenderedChart(c, rendered) {
+			continue
+		}
 		src, na := readBounded(f.abs, f.rel)
 		if na != nil {
 			rep.NotAssessed = append(rep.NotAssessed, *na)
@@ -164,6 +205,25 @@ func Scan(root string) (*Report, error) {
 	a.run()
 	dedupe(rep)
 	return rep, nil
+}
+
+func sortedKeys(m map[string]bool) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// inRenderedChart reports whether chart c is, or sits inside, a rendered chart.
+func inRenderedChart(c string, rendered map[string]bool) bool {
+	for r := range rendered {
+		if c == r || r == "." || strings.HasPrefix(c, r+"/") {
+			return true
+		}
+	}
+	return false
 }
 
 func isYAML(name string) bool {

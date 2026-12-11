@@ -1,0 +1,21 @@
+# The algorithm goes through a pipeline (upper) that only helm can evaluate.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ .Release.Name }}-ca
+spec:
+  isCA: true
+  secretName: {{ .Release.Name }}-ca
+  privateKey:
+    algorithm: {{ .Values.tls.algorithm | upper }}
+    size: {{ .Values.tls.size }}
+  issuerRef:
+    name: {{ .Release.Name }}-selfsigned
+    kind: Issuer
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ .Release.Name }}-selfsigned
+spec:
+  selfSigned: {}

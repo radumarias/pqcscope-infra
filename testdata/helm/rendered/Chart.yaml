@@ -1,0 +1,4 @@
+apiVersion: v2
+name: rendered
+description: pqcscope-infra test fixture chart that needs helm to read fully
+version: 0.1.0
