@@ -5,4 +5,4 @@ package version
 
 // Version is the CLI version string. Release tags should override this via
 // -ldflags "-X github.com/radumarias/pqcscope-infra/internal/version.Version=...".
-var Version = "0.1.0"
+var Version = "0.2.0"

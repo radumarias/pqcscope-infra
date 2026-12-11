@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 (11 December 2026)
 
 - I2: group-list ratings (pq-on, pq-available, classical-only) and stack-version pinning for go.mod and container base images ([docs/ratings.md](docs/ratings.md)).
 - I4: offline pcap and pcapng reading of TLS and SSH handshakes; never connects anywhere ([docs/pcap.md](docs/pcap.md)).

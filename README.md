@@ -111,7 +111,7 @@ permissions:
   security-events: write
 steps:
   - uses: actions/checkout@v4
-  - uses: radumarias/pqcscope-infra@v0.1.0
+  - uses: radumarias/pqcscope-infra@v0.2.0
     with:
       path: .
       format: sarif            # text, sarif or cbom
