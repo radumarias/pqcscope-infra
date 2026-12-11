@@ -455,7 +455,263 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-9-envoy-ecdh-curves-classical-only",
+      "bom-ref": "crypto-9-mongodb-tls-disabled-protocols-tls13",
+      "name": "ECDHE",
+      "description": "disabledProtocols \"TLS1_0,TLS1_1,TLS1_3\" rules out TLS 1.3, and hybrid ML-KEM key exchange (X25519MLKEM768) is defined for TLS 1.3 only, so every session uses a classical, quantum-vulnerable key exchange exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "database/mongod.conf",
+            "line": 6
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "mongodb-tls-disabled-protocols-tls13"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "database/mongod.conf:6"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "disabledProtocols"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-10-mysql-tls-version-no-tls13",
+      "name": "ECDHE",
+      "description": "tls_version \"TLSv1.2\" rules out TLS 1.3, and hybrid ML-KEM key exchange (X25519MLKEM768) is defined for TLS 1.3 only, so every session uses a classical, quantum-vulnerable key exchange exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "database/my.cnf",
+            "line": 4
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "mysql-tls-version-no-tls13"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "database/my.cnf:4"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "tls_version"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-11-postgresql-ssl-groups-classical-only",
+      "name": "X25519",
+      "description": "hybrid post-quantum key exchange omitted: ssl_groups \"X25519:prime256v1\" names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. X25519 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "database/postgresql.conf",
+            "line": 4
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.110",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "postgresql-ssl-groups-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "database/postgresql.conf:4"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "ssl_groups"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-12-postgresql-ssl-max-protocol-below-tls13",
+      "name": "ECDHE",
+      "description": "ssl_max_protocol_version \"TLSv1.2\" rules out TLS 1.3, and hybrid ML-KEM key exchange (X25519MLKEM768) is defined for TLS 1.3 only, so every session uses a classical, quantum-vulnerable key exchange exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "database/postgresql.conf",
+            "line": 6
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "postgresql-ssl-max-protocol-below-tls13"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "database/postgresql.conf:6"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "ssl_max_protocol_version"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-13-redis-tls-protocols-no-tls13",
+      "name": "ECDHE",
+      "description": "tls-protocols \"TLSv1.2\" rules out TLS 1.3, and hybrid ML-KEM key exchange (X25519MLKEM768) is defined for TLS 1.3 only, so every session uses a classical, quantum-vulnerable key exchange exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "database/redis.conf",
+            "line": 4
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "redis-tls-protocols-no-tls13"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "database/redis.conf:4"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "tls-protocols"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-14-envoy-ecdh-curves-classical-only",
       "name": "X25519",
       "description": "hybrid post-quantum key exchange omitted: tls_params.ecdh_curves \"X25519, P-256\" names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. X25519 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -507,7 +763,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-10-envoy-tls-max-version-below-tls13",
+      "bom-ref": "crypto-15-envoy-tls-max-version-below-tls13",
       "name": "ECDHE",
       "description": "tls_params.tls_maximum_protocol_version \"TLSv1_2\" rules out TLS 1.3, and hybrid ML-KEM key exchange (X25519MLKEM768) is defined for TLS 1.3 only, so every session uses a classical, quantum-vulnerable key exchange exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -558,7 +814,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-11-haproxy-curves-classical-only",
+      "bom-ref": "crypto-16-haproxy-curves-classical-only",
       "name": "X25519",
       "description": "hybrid post-quantum key exchange omitted: ssl-default-bind-curves \"X25519:P-256\" names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. X25519 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -610,7 +866,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-12-haproxy-ssl-max-ver-below-tls13",
+      "bom-ref": "crypto-17-haproxy-ssl-max-ver-below-tls13",
       "name": "ECDHE",
       "description": "ssl-default-bind-options ssl-max-ver \"TLSv1.2\" rules out TLS 1.3, and hybrid ML-KEM key exchange (X25519MLKEM768) is defined for TLS 1.3 only, so every session uses a classical, quantum-vulnerable key exchange exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -661,7 +917,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-13-haproxy-curves-classical-only",
+      "bom-ref": "crypto-18-haproxy-curves-classical-only",
       "name": "P-384",
       "description": "hybrid post-quantum key exchange omitted: bind curves \"secp384r1:prime256v1\" names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. P-384 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -713,7 +969,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-14-haproxy-ssl-max-ver-below-tls13",
+      "bom-ref": "crypto-19-haproxy-ssl-max-ver-below-tls13",
       "name": "ECDHE",
       "description": "bind \"no-tlsv13\" rules out TLS 1.3, and hybrid ML-KEM key exchange (X25519MLKEM768) is defined for TLS 1.3 only, so every session uses a classical, quantum-vulnerable key exchange exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -764,7 +1020,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-15-nginx-ssl-ecdh-curve-classical-only",
+      "bom-ref": "crypto-20-nginx-ssl-ecdh-curve-classical-only",
       "name": "P-256",
       "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"prime256v1\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. P-256 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -817,7 +1073,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-16-nginx-ssl-ecdh-curve-classical-only",
+      "bom-ref": "crypto-21-nginx-ssl-ecdh-curve-classical-only",
       "name": "X25519",
       "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"X25519:prime256v1:secp384r1\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. X25519 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -870,7 +1126,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-17-nginx-ssl-ecdh-curve-classical-only",
+      "bom-ref": "crypto-22-nginx-ssl-ecdh-curve-classical-only",
       "name": "P-256",
       "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"prime256v1\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. P-256 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -923,7 +1179,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-18-nginx-ssl-ecdh-curve-classical-only",
+      "bom-ref": "crypto-23-nginx-ssl-ecdh-curve-classical-only",
       "name": "P-384",
       "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"secp384r1:secp521r1\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. P-384 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -976,7 +1232,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-19-nginx-ssl-ecdh-curve-classical-only",
+      "bom-ref": "crypto-24-nginx-ssl-ecdh-curve-classical-only",
       "name": "X25519",
       "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"X25519\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. X25519 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -1029,7 +1285,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-20-nginx-ssl-ecdh-curve-classical-only",
+      "bom-ref": "crypto-25-nginx-ssl-ecdh-curve-classical-only",
       "name": "X25519",
       "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"X25519Kyber768Draft00:X25519\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. X25519 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later. The draft Kyber group named in the list is a pre-standard group, not X25519MLKEM768.",
       "evidence": {
@@ -1082,7 +1338,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-21-nginx-ssl-ecdh-curve-hybrid-removed",
+      "bom-ref": "crypto-26-nginx-ssl-ecdh-curve-hybrid-removed",
       "name": "X25519MLKEM768",
       "description": "hybrid post-quantum key exchange disabled: ssl_ecdh_curve \"DEFAULT:-X25519MLKEM768\" removes X25519MLKEM768. Recorded traffic is exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -1133,7 +1389,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-22-nginx-ssl-ecdh-curve-classical-only",
+      "bom-ref": "crypto-27-nginx-ssl-ecdh-curve-classical-only",
       "name": "X25519",
       "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"X25519:P-256:ffdhe2048\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. X25519 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -1186,7 +1442,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-23-nginx-ssl-ecdh-curve-classical-only",
+      "bom-ref": "crypto-28-nginx-ssl-ecdh-curve-classical-only",
       "name": "X25519",
       "description": "hybrid post-quantum key exchange omitted: ssl_ecdh_curve \"X25519:prime256v1\" replaces the OpenSSL default group list and names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. X25519 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -1239,7 +1495,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-24-openssh-kex-algorithms-classical-only",
+      "bom-ref": "crypto-29-openssh-kex-algorithms-classical-only",
       "name": "X25519",
       "description": "hybrid post-quantum key exchange omitted: KexAlgorithms \"curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256\" replaces the OpenSSH defaults and offers neither mlkem768x25519-sha256 nor sntrup761x25519-sha512. X25519 is classically secure but quantum-vulnerable (Shor); recorded sessions are exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -1292,7 +1548,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-25-openssh-kex-algorithms-classical-only",
+      "bom-ref": "crypto-30-openssh-kex-algorithms-classical-only",
       "name": "P-384",
       "description": "hybrid post-quantum key exchange omitted: KexAlgorithms \"ecdh-sha2-nistp384\" replaces the OpenSSH defaults and offers neither mlkem768x25519-sha256 nor sntrup761x25519-sha512. P-384 is classically secure but quantum-vulnerable (Shor); recorded sessions are exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -1345,7 +1601,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-26-openssh-kex-algorithms-classical-only",
+      "bom-ref": "crypto-31-openssh-kex-algorithms-classical-only",
       "name": "diffie-hellman-group14-sha256",
       "description": "hybrid post-quantum key exchange omitted: KexAlgorithms \"diffie-hellman-group14-sha256,diffie-hellman-group16-sha512\" replaces the OpenSSH defaults and offers neither mlkem768x25519-sha256 nor sntrup761x25519-sha512. diffie-hellman-group14-sha256 is quantum-vulnerable (Shor); recorded sessions are exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -1397,7 +1653,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-27-openssh-kex-algorithms-hybrid-removed",
+      "bom-ref": "crypto-32-openssh-kex-algorithms-hybrid-removed",
       "name": "mlkem768x25519-sha256",
       "description": "hybrid post-quantum key exchange disabled: KexAlgorithms \"-mlkem768x25519-sha256\" removes mlkem768x25519-sha256 from the OpenSSH defaults. Recorded sessions are exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -1448,7 +1704,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-28-openssh-kex-algorithms-hybrid-removed",
+      "bom-ref": "crypto-33-openssh-kex-algorithms-hybrid-removed",
       "name": "sntrup761x25519-sha512@openssh.com",
       "description": "hybrid post-quantum key exchange disabled: KexAlgorithms \"-curve25519-sha256,sntrup761x25519-sha512@openssh.com\" removes sntrup761x25519-sha512@openssh.com from the OpenSSH defaults. Recorded sessions are exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -1499,7 +1755,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-29-openssh-kex-algorithms-hybrid-removed",
+      "bom-ref": "crypto-34-openssh-kex-algorithms-hybrid-removed",
       "name": "*",
       "description": "hybrid post-quantum key exchange disabled: KexAlgorithms \"-*\" removes * from the OpenSSH defaults. Recorded sessions are exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -1550,7 +1806,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-30-openssh-kex-algorithms-classical-only",
+      "bom-ref": "crypto-35-openssh-kex-algorithms-classical-only",
       "name": "X25519",
       "description": "hybrid post-quantum key exchange omitted: KexAlgorithms \"curve25519-sha256\" replaces the OpenSSH defaults and offers neither mlkem768x25519-sha256 nor sntrup761x25519-sha512. X25519 is classically secure but quantum-vulnerable (Shor); recorded sessions are exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -1603,7 +1859,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-31-openssh-kex-algorithms-classical-only",
+      "bom-ref": "crypto-36-openssh-kex-algorithms-classical-only",
       "name": "P-256",
       "description": "hybrid post-quantum key exchange omitted: KexAlgorithms \"ecdh-sha2-*\" replaces the OpenSSH defaults and offers neither mlkem768x25519-sha256 nor sntrup761x25519-sha512. P-256 is classically secure but quantum-vulnerable (Shor); recorded sessions are exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -1656,7 +1912,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-32-openssh-kex-algorithms-classical-only",
+      "bom-ref": "crypto-37-openssh-kex-algorithms-classical-only",
       "name": "X25519",
       "description": "hybrid post-quantum key exchange omitted: KexAlgorithms \"curve25519-sha256\" replaces the OpenSSH defaults and offers neither mlkem768x25519-sha256 nor sntrup761x25519-sha512. X25519 is classically secure but quantum-vulnerable (Shor); recorded sessions are exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -1709,7 +1965,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-33-openssh-kex-algorithms-classical-only",
+      "bom-ref": "crypto-38-openssh-kex-algorithms-classical-only",
       "name": "diffie-hellman-group-exchange-sha256",
       "description": "hybrid post-quantum key exchange omitted: KexAlgorithms \"diffie-hellman-group-exchange-sha256\" replaces the OpenSSH defaults and offers neither mlkem768x25519-sha256 nor sntrup761x25519-sha512. diffie-hellman-group-exchange-sha256 is quantum-vulnerable (Shor); recorded sessions are exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -1756,6 +2012,362 @@
         {
           "name": "pqcscope:api",
           "value": "KexAlgorithms"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-39-ipsec-ike-proposals-classical-only",
+      "name": "modp2048",
+      "description": "IKE key exchange is classical only: ike \"aes256-sha256-modp2048,aes256gcm16-prfsha384-ecp384!\" names modp2048 and no ML-KEM additional key exchange. The IKE SA keys are classically secure but quantum-vulnerable (Shor); recorded tunnels are exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vpn/ipsec.conf",
+            "line": 5
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "ipsec-ike-proposals-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "vpn/ipsec.conf:5"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "ike"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-40-ipsec-ikev1-no-pq-key-exchange",
+      "name": "IKEv1",
+      "description": "keyexchange=ikev1 selects IKEv1, which has no post-quantum key exchange: RFC 9370 additional key exchanges are IKEv2 only.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vpn/ipsec.conf",
+            "line": 13
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "ipsec-ikev1-no-pq-key-exchange"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "vpn/ipsec.conf:13"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "keyexchange"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-41-openvpn-tls-groups-classical-only",
+      "name": "X25519",
+      "description": "hybrid post-quantum key exchange omitted: tls-groups \"X25519:secp384r1\" names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. X25519 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vpn/server.ovpn",
+            "line": 6
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.110",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "openvpn-tls-groups-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "vpn/server.ovpn:6"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "tls-groups"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-42-openvpn-tls-version-max-below-tls13",
+      "name": "ECDHE",
+      "description": "tls-version-max \"1.2\" rules out TLS 1.3, and hybrid ML-KEM key exchange (X25519MLKEM768) is defined for TLS 1.3 only, so every session uses a classical, quantum-vulnerable key exchange exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vpn/server.ovpn",
+            "line": 8
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "openvpn-tls-version-max-below-tls13"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "vpn/server.ovpn:8"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "tls-version-max"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-43-ipsec-ike-proposals-classical-only",
+      "name": "curve25519",
+      "description": "IKE key exchange is classical only: proposals \"aes256gcm16-prfsha384-curve25519\" names curve25519 and no ML-KEM additional key exchange. The IKE SA keys are classically secure but quantum-vulnerable (Shor); recorded tunnels are exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vpn/swanctl.conf",
+            "line": 5
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "ipsec-ike-proposals-classical-only"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "vpn/swanctl.conf:5"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "proposals"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-44-wireguard-private-key-committed",
+      "name": "X25519",
+      "description": "WireGuard private key committed (X25519). The key bytes are not included in this report.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vpn/wg0.conf",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.110",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "wireguard-private-key-committed"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hardcoded-key"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "vpn/wg0.conf:3"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "PrivateKey"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-45-wireguard-peer-no-preshared-key",
+      "name": "X25519",
+      "description": "WireGuard peer without PresharedKey: the handshake uses only Curve25519 (X25519), which is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vpn/wg0.conf",
+            "line": 8
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.110",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "wireguard-peer-no-preshared-key"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "vpn/wg0.conf:8"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "[Peer]"
         }
       ]
     },

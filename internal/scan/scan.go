@@ -24,10 +24,14 @@ import (
 	"github.com/radumarias/pqcscope-infra/internal/scan/ansible"
 	"github.com/radumarias/pqcscope-infra/internal/scan/apache"
 	"github.com/radumarias/pqcscope-infra/internal/scan/caddy"
+	"github.com/radumarias/pqcscope-infra/internal/scan/database"
 	"github.com/radumarias/pqcscope-infra/internal/scan/envoy"
 	"github.com/radumarias/pqcscope-infra/internal/scan/haproxy"
+	"github.com/radumarias/pqcscope-infra/internal/scan/ipsec"
 	"github.com/radumarias/pqcscope-infra/internal/scan/nginx"
+	"github.com/radumarias/pqcscope-infra/internal/scan/openvpn"
 	"github.com/radumarias/pqcscope-infra/internal/scan/sshd"
+	"github.com/radumarias/pqcscope-infra/internal/scan/wireguard"
 )
 
 // Limits applied to every scan.
@@ -223,6 +227,19 @@ func detect(kind fileKind, rel string, src []byte) (out []result.Result, recogni
 		if haproxy.Likely(src) {
 			out = append(out, haproxy.Analyze(rel, src)...)
 		}
+		// VPN and database configs share the same extensions.
+		if ipsec.Likely(src) {
+			out = append(out, ipsec.Analyze(rel, src)...)
+		}
+		if openvpn.Likely(src) {
+			out = append(out, openvpn.Analyze(rel, src)...)
+		}
+		if wireguard.Likely(src) {
+			out = append(out, wireguard.Analyze(rel, src)...)
+		}
+		if database.Likely(src) {
+			out = append(out, database.Analyze(rel, src)...)
+		}
 		return out, true
 	case kindHAProxy:
 		if haproxy.Likely(src) {
@@ -240,6 +257,10 @@ func detect(kind fileKind, rel string, src []byte) (out []result.Result, recogni
 	case kindYAML:
 		if envoy.Likely(src) {
 			out = append(out, envoy.Analyze(rel, src)...)
+			recognized = true
+		}
+		if bytes.Contains(src, []byte("disabledProtocols")) {
+			out = append(out, database.Analyze(rel, src)...)
 			recognized = true
 		}
 		if ansible.Likely(rel, src) {
@@ -306,6 +327,7 @@ const (
 var nginxExts = map[string]bool{
 	".conf": true, ".vhost": true, ".nginx": true, ".inc": true,
 	".j2": true, ".tpl": true, ".tmpl": true, ".template": true,
+	".ovpn": true, ".cnf": true, // OpenVPN, MySQL/MariaDB
 }
 
 var nginxDirs = map[string]bool{
@@ -333,7 +355,7 @@ func classify(rel string) fileKind {
 	if strings.HasPrefix(base, "caddyfile") || ext == ".caddyfile" || (strings.HasPrefix(base, "caddy") && ext == ".json") {
 		return kindCaddy
 	}
-	if strings.HasPrefix(base, "nginx") || nginxExts[ext] {
+	if strings.HasPrefix(base, "nginx") || nginxExts[ext] || base == "my.ini" {
 		return kindNginx
 	}
 	if ext == ".yaml" || ext == ".yml" || ext == ".json" {

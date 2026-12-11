@@ -92,10 +92,17 @@ func TestSARIFStructure(t *testing.T) {
 	if len(drules) != len(rules.All()) {
 		t.Fatalf("rules = %d, want %d", len(drules), len(rules.All()))
 	}
+	// Config rules are high, except the week 5 medium ones (IKEv1, WireGuard PSK).
+	sevOf := map[string]string{}
+	for _, r := range rules.All() {
+		sevOf[r.ID] = r.Severity
+	}
+	wantScore := map[string]string{"high": "8.0", "medium": "5.5"}
+	wantLevel := map[string]string{"high": "error", "medium": "warning"}
 	for _, r := range drules {
 		m := r.(map[string]any)
 		props := m["properties"].(map[string]any)
-		if props["security-severity"] != "8.0" {
+		if props["security-severity"] != wantScore[sevOf[m["id"].(string)]] {
 			t.Errorf("rule %v security-severity = %v", m["id"], props["security-severity"])
 		}
 		if !strings.Contains(m["help"].(map[string]any)["text"].(string), "http") {
@@ -112,7 +119,7 @@ func TestSARIFStructure(t *testing.T) {
 		if drules[idx].(map[string]any)["id"] != m["ruleId"] {
 			t.Errorf("ruleIndex %d does not point at %v", idx, m["ruleId"])
 		}
-		if m["level"] != "error" {
+		if m["level"] != wantLevel[sevOf[m["ruleId"].(string)]] {
 			t.Errorf("level = %v", m["level"])
 		}
 		loc := m["locations"].([]any)[0].(map[string]any)["physicalLocation"].(map[string]any)
