@@ -36,6 +36,58 @@
               }
             },
             {
+              "id": "cert-expired",
+              "name": "cert-expired",
+              "shortDescription": {
+                "text": "Certificate has expired"
+              },
+              "fullDescription": {
+                "text": "The certificate's not-after date has passed. An expired certificate in the tree is either dead material to remove or a sign that something still ships it. Operational, not a quantum finding."
+              },
+              "help": {
+                "text": "Sources: RFC 5280 section 4.1.2.5 (validity): https://www.rfc-editor.org/rfc/rfc5280#section-4.1.2.5"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "precision": "high",
+                "security-severity": "2.0",
+                "tags": [
+                  "security",
+                  "post-quantum",
+                  "inventory",
+                  "certificates"
+                ]
+              }
+            },
+            {
+              "id": "cert-expiring-soon",
+              "name": "cert-expiring-soon",
+              "shortDescription": {
+                "text": "Certificate expires within 30 days"
+              },
+              "fullDescription": {
+                "text": "The certificate's not-after date is within 30 days of the scan. Renewal is a chance to re-issue on a key that is not ECDSA P-256 and with a lifetime that ends before 2030."
+              },
+              "help": {
+                "text": "Sources: RFC 5280 section 4.1.2.5 (validity): https://www.rfc-editor.org/rfc/rfc5280#section-4.1.2.5"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "precision": "high",
+                "security-severity": "0.0",
+                "tags": [
+                  "security",
+                  "post-quantum",
+                  "inventory",
+                  "certificates"
+                ]
+              }
+            },
+            {
               "id": "cert-not-after-2030",
               "name": "cert-not-after-2030",
               "shortDescription": {
@@ -249,7 +301,7 @@
       "results": [
         {
           "ruleId": "cert-not-after-2035",
-          "ruleIndex": 2,
+          "ruleIndex": 4,
           "level": "error",
           "message": {
             "text": "Certificate valid until 2040-01-01, after 2035 when NIST IR 8547 disallows Ed25519. The algorithm is classically secure, quantum-vulnerable. Shorten the lifetime to end before 2031 and plan a post-quantum replacement. Source: https://csrc.nist.gov/pubs/ir/8547/ipd"
@@ -280,7 +332,7 @@
         },
         {
           "ruleId": "cert-quantum-vulnerable-leaf",
-          "ruleIndex": 5,
+          "ruleIndex": 7,
           "level": "warning",
           "message": {
             "text": "Leaf certificate (Ed25519, subject CN=ed25519-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile."
@@ -311,7 +363,7 @@
         },
         {
           "ruleId": "key-private-committed",
-          "ruleIndex": 6,
+          "ruleIndex": 8,
           "level": "error",
           "message": {
             "text": "Private key committed (Ed25519). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
@@ -342,7 +394,7 @@
         },
         {
           "ruleId": "cert-quantum-vulnerable-leaf",
-          "ruleIndex": 5,
+          "ruleIndex": 7,
           "level": "warning",
           "message": {
             "text": "Leaf certificate (ECDSA P-256, subject CN=p256-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/"
@@ -373,7 +425,7 @@
         },
         {
           "ruleId": "key-private-committed",
-          "ruleIndex": 6,
+          "ruleIndex": 8,
           "level": "error",
           "message": {
             "text": "Private key committed (ECDSA P-256). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
@@ -404,7 +456,7 @@
         },
         {
           "ruleId": "key-private-committed",
-          "ruleIndex": 6,
+          "ruleIndex": 8,
           "level": "error",
           "message": {
             "text": "Private key committed (unknown, passphrase protected). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
@@ -434,8 +486,132 @@
           }
         },
         {
+          "ruleId": "cert-expired",
+          "ruleIndex": 1,
+          "level": "note",
+          "message": {
+            "text": "Certificate expired on 2025-06-01. Remove the expired certificate from the repository, or renew it on a key that is not ECDSA P-256 and plan ML-DSA."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expired-rsa2048.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "0fc131aeafbef9a7cadd3c395a0f839b"
+          },
+          "properties": {
+            "algorithm": "RSA",
+            "category": "acceptable",
+            "oid": "1.2.840.113549.1.1.1",
+            "severity": "low",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-quantum-vulnerable-leaf",
+          "ruleIndex": 7,
+          "level": "warning",
+          "message": {
+            "text": "Leaf certificate (RSA-2048, subject CN=expired.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expired-rsa2048.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "cd7c51d5c4065fb3afa480472f2a7f80"
+          },
+          "properties": {
+            "algorithm": "RSA",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.113549.1.1.1",
+            "severity": "medium",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-expiring-soon",
+          "ruleIndex": 2,
+          "level": "note",
+          "message": {
+            "text": "Certificate expires on 2026-12-25, within 30 days. Renew it; use the renewal to move off ECDSA P-256 and keep the lifetime short of 2030."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expiring-soon-p384.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "cab03f46fd0e84d2c3e6eacc8ecf44fd"
+          },
+          "properties": {
+            "algorithm": "P-384",
+            "category": "acceptable",
+            "oid": "1.3.132.0.34",
+            "severity": "info",
+            "verdict": "acceptable"
+          }
+        },
+        {
+          "ruleId": "cert-quantum-vulnerable-leaf",
+          "ruleIndex": 7,
+          "level": "warning",
+          "message": {
+            "text": "Leaf certificate (ECDSA P-384, subject CN=expiring.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expiring-soon-p384.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "05daddbd6f5b82618de2237f18c9dbc9"
+          },
+          "properties": {
+            "algorithm": "P-384",
+            "category": "quantum-vulnerable",
+            "oid": "1.3.132.0.34",
+            "severity": "medium",
+            "verdict": "broken"
+          }
+        },
+        {
           "ruleId": "cert-pqc-present",
-          "ruleIndex": 3,
+          "ruleIndex": 5,
           "level": "note",
           "message": {
             "text": "Certificate uses ML-DSA-65, a NIST post-quantum algorithm. No algorithm migration needed."
@@ -466,7 +642,7 @@
         },
         {
           "ruleId": "cert-pqc-present",
-          "ruleIndex": 3,
+          "ruleIndex": 5,
           "level": "note",
           "message": {
             "text": "Public key uses ML-DSA-65, a NIST post-quantum algorithm. No algorithm migration needed."
@@ -497,7 +673,7 @@
         },
         {
           "ruleId": "cert-pqc-present",
-          "ruleIndex": 3,
+          "ruleIndex": 5,
           "level": "note",
           "message": {
             "text": "Public key uses ML-KEM-768, a NIST post-quantum algorithm. No algorithm migration needed."
@@ -559,7 +735,7 @@
         },
         {
           "ruleId": "cert-quantum-vulnerable-leaf",
-          "ruleIndex": 5,
+          "ruleIndex": 7,
           "level": "warning",
           "message": {
             "text": "Leaf certificate (ECDSA P-256, subject CN=p256-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/"
@@ -590,7 +766,7 @@
         },
         {
           "ruleId": "key-private-committed",
-          "ruleIndex": 6,
+          "ruleIndex": 8,
           "level": "error",
           "message": {
             "text": "Private key committed (ECDSA P-256). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
@@ -621,7 +797,7 @@
         },
         {
           "ruleId": "key-quantum-vulnerable-public",
-          "ruleIndex": 7,
+          "ruleIndex": 9,
           "level": "note",
           "message": {
             "text": "Public key (ECDSA P-256) is classically secure, quantum-vulnerable. Inventory it and plan a move to ML-DSA (signatures) or ML-KEM (key establishment)."
@@ -683,7 +859,7 @@
         },
         {
           "ruleId": "cert-not-after-2035",
-          "ruleIndex": 2,
+          "ruleIndex": 4,
           "level": "error",
           "message": {
             "text": "Certificate valid until 2036-12-31, after 2035 when NIST IR 8547 disallows P-256. The algorithm is classically secure, quantum-vulnerable. Shorten the lifetime to end before 2031 and plan a post-quantum replacement. Source: https://csrc.nist.gov/pubs/ir/8547/ipd"
@@ -714,7 +890,7 @@
         },
         {
           "ruleId": "cert-quantum-vulnerable-leaf",
-          "ruleIndex": 5,
+          "ruleIndex": 7,
           "level": "warning",
           "message": {
             "text": "Leaf certificate (ECDSA P-256, subject CN=selfsigned-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/"
@@ -773,7 +949,7 @@
         },
         {
           "ruleId": "cert-not-after-2030",
-          "ruleIndex": 1,
+          "ruleIndex": 3,
           "level": "warning",
           "message": {
             "text": "Certificate valid until 2032-01-01, after 2030 when NIST IR 8547 deprecates P-384. The algorithm is classically secure, quantum-vulnerable. Shorten the lifetime to end by 2030 or plan a post-quantum replacement. Source: https://csrc.nist.gov/pubs/ir/8547/ipd"
@@ -801,7 +977,7 @@
         },
         {
           "ruleId": "cert-quantum-vulnerable-leaf",
-          "ruleIndex": 5,
+          "ruleIndex": 7,
           "level": "warning",
           "message": {
             "text": "Leaf certificate (ECDSA P-384, subject CN=p384-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile."
@@ -829,7 +1005,7 @@
         },
         {
           "ruleId": "key-private-committed",
-          "ruleIndex": 6,
+          "ruleIndex": 8,
           "level": "error",
           "message": {
             "text": "Private key committed (ECDSA P-384). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
@@ -859,8 +1035,39 @@
           }
         },
         {
+          "ruleId": "cert-expiring-soon",
+          "ruleIndex": 2,
+          "level": "note",
+          "message": {
+            "text": "Certificate expires on 2027-01-01, within 30 days. Renew it; use the renewal to move off ECDSA P-256 and keep the lifetime short of 2030."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rsa1024-weak.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "2bfbd86508452dd8f8e6a2586e0d15b9"
+          },
+          "properties": {
+            "algorithm": "RSA",
+            "category": "acceptable",
+            "oid": "1.2.840.113549.1.1.1",
+            "severity": "info",
+            "verdict": "acceptable"
+          }
+        },
+        {
           "ruleId": "cert-quantum-vulnerable-leaf",
-          "ruleIndex": 5,
+          "ruleIndex": 7,
           "level": "warning",
           "message": {
             "text": "Leaf certificate (RSA-1024, subject CN=rsa1024-weak.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile."
@@ -891,7 +1098,7 @@
         },
         {
           "ruleId": "key-rsa-below-2048",
-          "ruleIndex": 8,
+          "ruleIndex": 10,
           "level": "error",
           "message": {
             "text": "Certificate has a 1024-bit RSA key, which is classically weak. Replace it with at least RSA-3072 as a bridge, and plan the move to ML-DSA."
@@ -922,7 +1129,7 @@
         },
         {
           "ruleId": "cert-not-after-2030",
-          "ruleIndex": 1,
+          "ruleIndex": 3,
           "level": "warning",
           "message": {
             "text": "Certificate valid until 2031-03-01, after 2030 when NIST IR 8547 deprecates RSA. The algorithm is classically secure, quantum-vulnerable. Shorten the lifetime to end by 2030 or plan a post-quantum replacement. Source: https://csrc.nist.gov/pubs/ir/8547/ipd"
@@ -953,7 +1160,7 @@
         },
         {
           "ruleId": "cert-quantum-vulnerable-leaf",
-          "ruleIndex": 5,
+          "ruleIndex": 7,
           "level": "warning",
           "message": {
             "text": "Leaf certificate (RSA-2048, subject CN=rsa2048-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile."
@@ -984,7 +1191,7 @@
         },
         {
           "ruleId": "key-private-committed",
-          "ruleIndex": 6,
+          "ruleIndex": 8,
           "level": "error",
           "message": {
             "text": "Private key committed (RSA-2048). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
@@ -1015,7 +1222,7 @@
         },
         {
           "ruleId": "key-private-committed",
-          "ruleIndex": 6,
+          "ruleIndex": 8,
           "level": "error",
           "message": {
             "text": "Private key committed (RSA-2048). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
@@ -1043,7 +1250,7 @@
         },
         {
           "ruleId": "key-quantum-vulnerable-public",
-          "ruleIndex": 7,
+          "ruleIndex": 9,
           "level": "note",
           "message": {
             "text": "Public key (RSA-2048) is classically secure, quantum-vulnerable. Inventory it and plan a move to ML-DSA (signatures) or ML-KEM (key establishment)."
@@ -1074,7 +1281,7 @@
         },
         {
           "ruleId": "cert-not-after-2035",
-          "ruleIndex": 2,
+          "ruleIndex": 4,
           "level": "error",
           "message": {
             "text": "Certificate valid until 2037-01-01, after 2035 when NIST IR 8547 disallows RSA. The algorithm is classically secure, quantum-vulnerable. Shorten the lifetime to end before 2031 and plan a post-quantum replacement. Source: https://csrc.nist.gov/pubs/ir/8547/ipd"
@@ -1105,7 +1312,7 @@
         },
         {
           "ruleId": "cert-quantum-vulnerable-ca",
-          "ruleIndex": 4,
+          "ruleIndex": 6,
           "level": "warning",
           "message": {
             "text": "CA certificate (RSA-3072, subject CN=pqcscope test RSA-3072 Root CA,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Plan a CA migration path to ML-DSA; keep it crypto-agile."
@@ -1136,7 +1343,7 @@
         },
         {
           "ruleId": "key-private-committed",
-          "ruleIndex": 6,
+          "ruleIndex": 8,
           "level": "error",
           "message": {
             "text": "Private key committed (Ed25519). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
@@ -1167,7 +1374,7 @@
         },
         {
           "ruleId": "key-quantum-vulnerable-public",
-          "ruleIndex": 7,
+          "ruleIndex": 9,
           "level": "note",
           "message": {
             "text": "Public key (Ed25519) is classically secure, quantum-vulnerable. Inventory it and plan a move to ML-DSA (signatures) or ML-KEM (key establishment)."
@@ -1198,7 +1405,7 @@
         },
         {
           "ruleId": "key-quantum-vulnerable-public",
-          "ruleIndex": 7,
+          "ruleIndex": 9,
           "level": "note",
           "message": {
             "text": "Public key (RSA-2048) is classically secure, quantum-vulnerable. Inventory it and plan a move to ML-DSA (signatures) or ML-KEM (key establishment)."

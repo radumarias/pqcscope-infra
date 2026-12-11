@@ -16,6 +16,7 @@ func TestKustomizeFallback(t *testing.T) {
 	}
 	expect(t, rep, []string{
 		"base/certificate.yaml:9 medium cert-manager-certificate-key-quantum-vulnerable RSA-2048",
+		"overlays/prod/kustomization.yaml:11 high cert-not-after-2035 ECDSA P-256",
 		"overlays/prod/kustomization.yaml:11 critical k8s-tls-secret-ecdsa-p256-ca ECDSA P-256",
 		"overlays/prod/kustomization.yaml:15 high ingress-nginx-ssl-protocols-no-tls13 TLS 1.2",
 		"overlays/prod/kustomization.yaml:16 high ingress-nginx-ssl-ecdh-curve-classical-only P-256",

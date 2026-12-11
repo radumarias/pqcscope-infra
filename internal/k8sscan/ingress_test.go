@@ -10,7 +10,10 @@ import (
 
 func TestGatewayAPIFixtures(t *testing.T) {
 	rep := scanDir(t, "gateway-api")
-	expect(t, rep, []string{"gateway.yaml:45 critical k8s-tls-secret-ecdsa-p256-ca ECDSA P-256"})
+	expect(t, rep, []string{
+		"gateway.yaml:45 high cert-not-after-2035 ECDSA P-256",
+		"gateway.yaml:45 critical k8s-tls-secret-ecdsa-p256-ca ECDSA P-256",
+	})
 	na := notAssessed(rep)
 	for _, want := range []string{
 		"gateway.yaml:17 Gateway infra/web uses the certificate in Secret web-cert",

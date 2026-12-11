@@ -111,7 +111,7 @@ func TestInventoryKindsAndAlgorithms(t *testing.T) {
 		}
 	}
 	c := r.Counts()
-	if c[KindCertificate] != 12 || c[KindPublicKey] != 6 || c[KindPrivateKey] != 8 || c[KindCRL] != 2 {
+	if c[KindCertificate] != 14 || c[KindPublicKey] != 6 || c[KindPrivateKey] != 8 || c[KindCRL] != 2 {
 		t.Errorf("counts = %v", c)
 	}
 }

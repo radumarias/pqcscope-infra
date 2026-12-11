@@ -94,6 +94,8 @@ Anything the Terraform scan could not judge (a variable with no default, a funct
 
 The AWS policy table is copied from the AWS documentation and every rule records its sources; see the rules page for the details and for what is not implemented.
 
+Certificates are also checked for expiry (expired: low, within 30 days: info) relative to the scan time; set `PQCSCOPE_INFRA_NOW` (RFC 3339) for a reproducible report.
+
 Planned later: Markdown in the format list, matching [pqcscope](https://github.com/radumarias/pqcscope).
 
 The walk is bounded, and the certificate scan uses the same limits as the config scan: files over 1 MiB, binary files, symlinks and special files are skipped, `.git`, `node_modules` and `.terraform` are not entered, and the walk stops at 200,000 files or 64 directory levels. Scanning this repository reports its own `testdata/` fixtures on purpose.

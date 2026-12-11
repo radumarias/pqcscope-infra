@@ -1396,6 +1396,214 @@
     {
       "type": "cryptographic-asset",
       "bom-ref": "crypto-cert-3-publickey",
+      "name": "Subject public key (RSA-2048)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/expired-rsa2048.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 2048,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-rsa-2048-1_2_840_113549_1_1_1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-3",
+      "name": "CN=expired.test.invalid,O=pqcscope test fixture",
+      "description": "Leaf certificate (RSA-2048, subject CN=expired.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/expired-rsa2048.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "18f0109f05f538b2",
+          "subjectName": "CN=expired.test.invalid,O=pqcscope test fixture",
+          "issuerName": "CN=expired.test.invalid,O=pqcscope test fixture",
+          "notValidBefore": "2024-01-01T00:00:00Z",
+          "notValidAfter": "2025-06-01T00:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "pem",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "baba9260f7acb694304c3cdf5e53faf225ee697d83c73a280f3eca2422a06b86"
+          },
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "crypto-cert-3-publickey"
+            },
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-sha256withrsaencryption-1_2_840_113549_1_1_11"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-expired"
+        },
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-quantum-vulnerable-leaf"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/expired-rsa2048.pem:1"
+        },
+        {
+          "name": "pqcscope:isCA",
+          "value": "false"
+        },
+        {
+          "name": "pqcscope:selfSigned",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-4-publickey",
+      "name": "Subject public key (ECDSA P-384)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/expiring-soon-p384.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 384,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-p-384-1_3_132_0_34"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-4",
+      "name": "CN=expiring.test.invalid,O=pqcscope test fixture",
+      "description": "Leaf certificate (ECDSA P-384, subject CN=expiring.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/expiring-soon-p384.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "18f0109f061bd2f2",
+          "subjectName": "CN=expiring.test.invalid,O=pqcscope test fixture",
+          "issuerName": "CN=expiring.test.invalid,O=pqcscope test fixture",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2026-12-25T00:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "pem",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "c501c86809a6599bd471a4ba60a9732c8569e7a748fc35cf773d44d303dee58c"
+          },
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "crypto-cert-4-publickey"
+            },
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-with-sha384-1_2_840_10045_4_3_3"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-expiring-soon"
+        },
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-quantum-vulnerable-leaf"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "certs/expiring-soon-p384.pem:1"
+        },
+        {
+          "name": "pqcscope:isCA",
+          "value": "false"
+        },
+        {
+          "name": "pqcscope:selfSigned",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-5-publickey",
       "name": "Subject public key (ML-DSA-65)",
       "evidence": {
         "occurrences": [
@@ -1420,7 +1628,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-3",
+      "bom-ref": "crypto-cert-5",
       "name": "CN=mldsa65-leaf.test.invalid",
       "description": "Certificate uses ML-DSA-65, a NIST post-quantum algorithm.",
       "evidence": {
@@ -1448,7 +1656,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "publicKey",
-              "ref": "crypto-cert-3-publickey"
+              "ref": "crypto-cert-5-publickey"
             },
             {
               "type": "algorithm",
@@ -1586,7 +1794,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-4-publickey",
+      "bom-ref": "crypto-cert-6-publickey",
       "name": "Subject public key (ECDSA P-256)",
       "evidence": {
         "occurrences": [
@@ -1612,7 +1820,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-4",
+      "bom-ref": "crypto-cert-6",
       "name": "CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture",
       "description": "ECDSA P-256 CA certificate (subject CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable.",
       "evidence": {
@@ -1646,7 +1854,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "publicKey",
-              "ref": "crypto-cert-4-publickey"
+              "ref": "crypto-cert-6-publickey"
             },
             {
               "type": "algorithm",
@@ -1692,7 +1900,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-5-publickey",
+      "bom-ref": "crypto-cert-7-publickey",
       "name": "Subject public key (ECDSA P-256)",
       "evidence": {
         "occurrences": [
@@ -1718,7 +1926,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-5",
+      "bom-ref": "crypto-cert-7",
       "name": "CN=p256-leaf.test.invalid,O=pqcscope test fixture",
       "description": "Leaf certificate (ECDSA P-256, subject CN=p256-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256.",
       "evidence": {
@@ -1752,7 +1960,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "publicKey",
-              "ref": "crypto-cert-5-publickey"
+              "ref": "crypto-cert-7-publickey"
             },
             {
               "type": "algorithm",
@@ -1900,7 +2108,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-6-publickey",
+      "bom-ref": "crypto-cert-8-publickey",
       "name": "Subject public key (ECDSA P-256)",
       "evidence": {
         "occurrences": [
@@ -1926,7 +2134,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-6",
+      "bom-ref": "crypto-cert-8",
       "name": "CN=pqcscope test P-256 Root CA,O=pqcscope test fixture",
       "description": "ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test P-256 Root CA,O=pqcscope test fixture). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable.",
       "evidence": {
@@ -1960,7 +2168,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "publicKey",
-              "ref": "crypto-cert-6-publickey"
+              "ref": "crypto-cert-8-publickey"
             },
             {
               "type": "algorithm",
@@ -2010,7 +2218,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-7-publickey",
+      "bom-ref": "crypto-cert-9-publickey",
       "name": "Subject public key (ECDSA P-256)",
       "evidence": {
         "occurrences": [
@@ -2036,7 +2244,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-7",
+      "bom-ref": "crypto-cert-9",
       "name": "CN=selfsigned-leaf.test.invalid,O=pqcscope test fixture",
       "description": "Leaf certificate (ECDSA P-256, subject CN=selfsigned-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256.",
       "evidence": {
@@ -2070,7 +2278,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "publicKey",
-              "ref": "crypto-cert-7-publickey"
+              "ref": "crypto-cert-9-publickey"
             },
             {
               "type": "algorithm",
@@ -2116,7 +2324,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-8-publickey",
+      "bom-ref": "crypto-cert-10-publickey",
       "name": "Subject public key (ECDSA P-256)",
       "evidence": {
         "occurrences": [
@@ -2141,7 +2349,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-8",
+      "bom-ref": "crypto-cert-10",
       "name": "CN=pqcscope test P-256 v1 Root",
       "description": "ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test P-256 v1 Root). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable.",
       "evidence": {
@@ -2168,7 +2376,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "publicKey",
-              "ref": "crypto-cert-8-publickey"
+              "ref": "crypto-cert-10-publickey"
             },
             {
               "type": "algorithm",
@@ -2214,7 +2422,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-9-publickey",
+      "bom-ref": "crypto-cert-11-publickey",
       "name": "Subject public key (ECDSA P-384)",
       "evidence": {
         "occurrences": [
@@ -2239,7 +2447,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-9",
+      "bom-ref": "crypto-cert-11",
       "name": "CN=p384-leaf.test.invalid,O=pqcscope test fixture",
       "description": "Certificate valid until 2032-01-01, after 2030 when NIST IR 8547 deprecates P-384. The algorithm is classically secure, quantum-vulnerable.",
       "evidence": {
@@ -2272,7 +2480,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "publicKey",
-              "ref": "crypto-cert-9-publickey"
+              "ref": "crypto-cert-11-publickey"
             },
             {
               "type": "algorithm",
@@ -2371,7 +2579,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-10-publickey",
+      "bom-ref": "crypto-cert-12-publickey",
       "name": "Subject public key (RSA-1024)",
       "evidence": {
         "occurrences": [
@@ -2397,7 +2605,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-10",
+      "bom-ref": "crypto-cert-12",
       "name": "CN=rsa1024-weak.test.invalid,O=pqcscope test fixture",
       "description": "Certificate has a 1024-bit RSA key, which is classically weak.",
       "evidence": {
@@ -2431,7 +2639,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "publicKey",
-              "ref": "crypto-cert-10-publickey"
+              "ref": "crypto-cert-12-publickey"
             },
             {
               "type": "algorithm",
@@ -2441,6 +2649,10 @@
         }
       },
       "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-expiring-soon"
+        },
         {
           "name": "pqcscope:rule",
           "value": "cert-quantum-vulnerable-leaf"
@@ -2481,7 +2693,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-11-publickey",
+      "bom-ref": "crypto-cert-13-publickey",
       "name": "Subject public key (RSA-2048)",
       "evidence": {
         "occurrences": [
@@ -2507,7 +2719,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-11",
+      "bom-ref": "crypto-cert-13",
       "name": "CN=rsa2048-leaf.test.invalid,O=pqcscope test fixture",
       "description": "Certificate valid until 2031-03-01, after 2030 when NIST IR 8547 deprecates RSA. The algorithm is classically secure, quantum-vulnerable.",
       "evidence": {
@@ -2541,7 +2753,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "publicKey",
-              "ref": "crypto-cert-11-publickey"
+              "ref": "crypto-cert-13-publickey"
             },
             {
               "type": "algorithm",
@@ -2741,7 +2953,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-12-publickey",
+      "bom-ref": "crypto-cert-14-publickey",
       "name": "Subject public key (RSA-3072)",
       "evidence": {
         "occurrences": [
@@ -2767,7 +2979,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-12",
+      "bom-ref": "crypto-cert-14",
       "name": "CN=pqcscope test RSA-3072 Root CA,O=pqcscope test fixture",
       "description": "Certificate valid until 2037-01-01, after 2035 when NIST IR 8547 disallows RSA. The algorithm is classically secure, quantum-vulnerable.",
       "evidence": {
@@ -2801,7 +3013,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "publicKey",
-              "ref": "crypto-cert-12-publickey"
+              "ref": "crypto-cert-14-publickey"
             },
             {
               "type": "algorithm",
@@ -3006,7 +3218,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-13-publickey",
+      "bom-ref": "crypto-cert-15-publickey",
       "name": "Subject public key (ECDSA P-256)",
       "evidence": {
         "occurrences": [
@@ -3032,7 +3244,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-13",
+      "bom-ref": "crypto-cert-15",
       "name": "CN=pqcscope test K8s P-256 Root CA,O=pqcscope test fixture",
       "description": "ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test K8s P-256 Root CA,O=pqcscope test fixture). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable.",
       "evidence": {
@@ -3066,7 +3278,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "publicKey",
-              "ref": "crypto-cert-13-publickey"
+              "ref": "crypto-cert-15-publickey"
             },
             {
               "type": "algorithm",
@@ -3116,7 +3328,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-14-publickey",
+      "bom-ref": "crypto-cert-16-publickey",
       "name": "Subject public key (ECDSA P-256)",
       "evidence": {
         "occurrences": [
@@ -3142,7 +3354,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-14",
+      "bom-ref": "crypto-cert-16",
       "name": "CN=pqcscope test K8s P-256 Root CA,O=pqcscope test fixture",
       "description": "ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test K8s P-256 Root CA,O=pqcscope test fixture). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable.",
       "evidence": {
@@ -3176,7 +3388,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "publicKey",
-              "ref": "crypto-cert-14-publickey"
+              "ref": "crypto-cert-16-publickey"
             },
             {
               "type": "algorithm",
@@ -3295,6 +3507,10 @@
       "evidence": {
         "occurrences": [
           {
+            "location": "certs/expiring-soon-p384.pem",
+            "line": 1
+          },
+          {
             "location": "certs/p384-leaf.cer"
           },
           {
@@ -3377,6 +3593,29 @@
       "cryptoProperties": {
         "assetType": "algorithm",
         "oid": "1.2.840.10045.4.3.2",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "executionEnvironment": "software-plain-ram",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-alg-ecdsa-with-sha384-1_2_840_10045_4_3_3",
+      "name": "ecdsa-with-SHA384",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/expiring-soon-p384.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.10045.4.3.3",
         "algorithmProperties": {
           "primitive": "signature",
           "algorithmFamily": "ECDSA",
@@ -3502,6 +3741,10 @@
       "evidence": {
         "occurrences": [
           {
+            "location": "certs/expired-rsa2048.pem",
+            "line": 1
+          },
+          {
             "location": "certs/rsa2048-leaf.pem",
             "line": 1
           },
@@ -3563,6 +3806,10 @@
       "evidence": {
         "occurrences": [
           {
+            "location": "certs/expired-rsa2048.pem",
+            "line": 1
+          },
+          {
             "location": "certs/rsa3072-root-ca.pem",
             "line": 1
           }
@@ -3604,7 +3851,7 @@
     {
       "ref": "crypto-cert-10-publickey",
       "dependsOn": [
-        "crypto-alg-rsa-1024-1_2_840_113549_1_1_1"
+        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
       ]
     },
     {
@@ -3617,20 +3864,20 @@
     {
       "ref": "crypto-cert-11-publickey",
       "dependsOn": [
-        "crypto-alg-rsa-2048-1_2_840_113549_1_1_1"
+        "crypto-alg-ecdsa-p-384-1_3_132_0_34"
       ]
     },
     {
       "ref": "crypto-cert-12",
       "dependsOn": [
-        "crypto-alg-sha256withrsaencryption-1_2_840_113549_1_1_11",
+        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
         "crypto-cert-12-publickey"
       ]
     },
     {
       "ref": "crypto-cert-12-publickey",
       "dependsOn": [
-        "crypto-alg-rsa-3072-1_2_840_113549_1_1_1"
+        "crypto-alg-rsa-1024-1_2_840_113549_1_1_1"
       ]
     },
     {
@@ -3643,18 +3890,44 @@
     {
       "ref": "crypto-cert-13-publickey",
       "dependsOn": [
-        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+        "crypto-alg-rsa-2048-1_2_840_113549_1_1_1"
       ]
     },
     {
       "ref": "crypto-cert-14",
       "dependsOn": [
-        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-alg-sha256withrsaencryption-1_2_840_113549_1_1_11",
         "crypto-cert-14-publickey"
       ]
     },
     {
       "ref": "crypto-cert-14-publickey",
+      "dependsOn": [
+        "crypto-alg-rsa-3072-1_2_840_113549_1_1_1"
+      ]
+    },
+    {
+      "ref": "crypto-cert-15",
+      "dependsOn": [
+        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-cert-15-publickey"
+      ]
+    },
+    {
+      "ref": "crypto-cert-15-publickey",
+      "dependsOn": [
+        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+      ]
+    },
+    {
+      "ref": "crypto-cert-16",
+      "dependsOn": [
+        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-cert-16-publickey"
+      ]
+    },
+    {
+      "ref": "crypto-cert-16-publickey",
       "dependsOn": [
         "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
       ]
@@ -3675,27 +3948,27 @@
     {
       "ref": "crypto-cert-3",
       "dependsOn": [
-        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-alg-sha256withrsaencryption-1_2_840_113549_1_1_11",
         "crypto-cert-3-publickey"
       ]
     },
     {
       "ref": "crypto-cert-3-publickey",
       "dependsOn": [
-        "crypto-alg-ml-dsa-65-2_16_840_1_101_3_4_3_18"
+        "crypto-alg-rsa-2048-1_2_840_113549_1_1_1"
       ]
     },
     {
       "ref": "crypto-cert-4",
       "dependsOn": [
-        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-alg-ecdsa-with-sha384-1_2_840_10045_4_3_3",
         "crypto-cert-4-publickey"
       ]
     },
     {
       "ref": "crypto-cert-4-publickey",
       "dependsOn": [
-        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+        "crypto-alg-ecdsa-p-384-1_3_132_0_34"
       ]
     },
     {
@@ -3708,7 +3981,7 @@
     {
       "ref": "crypto-cert-5-publickey",
       "dependsOn": [
-        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+        "crypto-alg-ml-dsa-65-2_16_840_1_101_3_4_3_18"
       ]
     },
     {
@@ -3760,7 +4033,7 @@
     {
       "ref": "crypto-cert-9-publickey",
       "dependsOn": [
-        "crypto-alg-ecdsa-p-384-1_3_132_0_34"
+        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
       ]
     },
     {

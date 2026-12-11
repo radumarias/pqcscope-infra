@@ -1,5 +1,5 @@
 pqcscope-infra: certificate and key inventory (other scanners not implemented yet)
-scanned 28 files: 12 certificates, 6 public keys, 8 private keys, 2 CRLs
+scanned 30 files: 14 certificates, 6 public keys, 8 private keys, 2 CRLs
 
 inventory:
   ed25519-leaf.pem:1  certificate  Ed25519  leaf  subject CN=ed25519-leaf.test.invalid,O=pqcscope test fixture  issuer CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture  not-after 2040-01-01
@@ -7,6 +7,8 @@ inventory:
   embedded/values.yaml:4  certificate  ECDSA P-256  leaf  subject CN=p256-leaf.test.invalid,O=pqcscope test fixture  issuer CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture  not-after 2027-06-30
   embedded/values.yaml:17  private-key  ECDSA P-256  (key bytes not shown)
   encrypted-pkcs8.key:1  private-key  unknown  (key bytes not shown)  passphrase protected
+  expired-rsa2048.pem:1  certificate  RSA-2048  self-signed  subject CN=expired.test.invalid,O=pqcscope test fixture  issuer CN=expired.test.invalid,O=pqcscope test fixture  not-after 2025-06-01
+  expiring-soon-p384.pem:1  certificate  ECDSA P-384  self-signed  subject CN=expiring.test.invalid,O=pqcscope test fixture  issuer CN=expiring.test.invalid,O=pqcscope test fixture  not-after 2026-12-25
   mldsa65-leaf.pem:1  certificate  ML-DSA-65  leaf  subject CN=mldsa65-leaf.test.invalid  issuer CN=pqcscope test synthetic issuer  not-after 2040-01-01
   mldsa65-public.pub:1  public-key  ML-DSA-65
   mlkem768-public.pub:1  public-key  ML-KEM-768
@@ -83,6 +85,12 @@ findings:
   [medium] embedded/values.yaml:4 cert-quantum-vulnerable-leaf
       Leaf certificate (ECDSA P-256, subject CN=p256-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256.
       fix: Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/
+  [medium] expired-rsa2048.pem:1 cert-quantum-vulnerable-leaf
+      Leaf certificate (RSA-2048, subject CN=expired.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable.
+      fix: Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile.
+  [medium] expiring-soon-p384.pem:1 cert-quantum-vulnerable-leaf
+      Leaf certificate (ECDSA P-384, subject CN=expiring.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable.
+      fix: Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile.
   [medium] p256-leaf.pem:1 cert-quantum-vulnerable-leaf
       Leaf certificate (ECDSA P-256, subject CN=p256-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256.
       fix: Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/
@@ -107,6 +115,9 @@ findings:
   [medium] rsa3072-root-ca.pem:1 cert-quantum-vulnerable-ca
       CA certificate (RSA-3072, subject CN=pqcscope test RSA-3072 Root CA,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable.
       fix: Plan a CA migration path to ML-DSA; keep it crypto-agile.
+  [low] expired-rsa2048.pem:1 cert-expired
+      Certificate expired on 2025-06-01.
+      fix: Remove the expired certificate from the repository, or renew it on a key that is not ECDSA P-256 and plan ML-DSA.
   [low] p256-public.pub:1 key-quantum-vulnerable-public
       Public key (ECDSA P-256) is classically secure, quantum-vulnerable.
       fix: Inventory it and plan a move to ML-DSA (signatures) or ML-KEM (key establishment).
@@ -119,6 +130,9 @@ findings:
   [low] ssh/id_rsa.pub:1 key-quantum-vulnerable-public
       Public key (RSA-2048) is classically secure, quantum-vulnerable.
       fix: Inventory it and plan a move to ML-DSA (signatures) or ML-KEM (key establishment).
+  [info] expiring-soon-p384.pem:1 cert-expiring-soon
+      Certificate expires on 2026-12-25, within 30 days.
+      fix: Renew it; use the renewal to move off ECDSA P-256 and keep the lifetime short of 2030.
   [info] mldsa65-leaf.pem:1 cert-pqc-present
       Certificate uses ML-DSA-65, a NIST post-quantum algorithm.
       fix: No algorithm migration needed.
@@ -128,9 +142,12 @@ findings:
   [info] mlkem768-public.pub:1 cert-pqc-present
       Public key uses ML-KEM-768, a NIST post-quantum algorithm.
       fix: No algorithm migration needed.
+  [info] rsa1024-weak.pem:1 cert-expiring-soon
+      Certificate expires on 2027-01-01, within 30 days.
+      fix: Renew it; use the renewal to move off ECDSA P-256 and keep the lifetime short of 2030.
 
 not assessed:
   embedded/truncated.pem:1  PEM block is truncated or malformed
   keystores/fixture.p12  keystore (.p12) not opened; it may hold private keys
 
-32 findings
+37 findings

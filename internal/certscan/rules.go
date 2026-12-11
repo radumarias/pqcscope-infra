@@ -199,6 +199,9 @@ func Evaluate(it Item) []Result {
 			"Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time.")
 	case KindCertificate:
 		evalCertificate(it, desc, add)
+		if c, ok := expiryCheck(it.NotAfter, Now()); ok && !it.NotAfter.IsZero() {
+			add(c.RuleID, c.Severity, c.Verdict, c.Category, c.Message, c.Recommendation)
+		}
 	case KindPublicKey:
 		if isClassical(it.Family) {
 			add(RuleQVPublicKey, "low", verdict.Broken, category.QuantumVulnerable,
@@ -256,17 +259,8 @@ func evalCertificate(it Item, desc string, add func(ruleID, sev string, v verdic
 			fmt.Sprintf("Leaf certificate (%s, subject %s) uses a key that is %s.%s", desc, it.Subject, qv, extra), rec)
 	}
 
-	if !it.NotAfter.IsZero() {
-		switch {
-		case !it.NotAfter.Before(notAfterAfter2035):
-			add(RuleNIST2035, "high", verdict.Broken, category.QuantumVulnerable,
-				fmt.Sprintf("Certificate valid until %s, after 2035 when NIST IR 8547 disallows %s. The algorithm is %s.", it.NotAfter.UTC().Format("2006-01-02"), it.Algorithm, qv),
-				"Shorten the lifetime to end before 2031 and plan a post-quantum replacement. Source: "+SourceNIST)
-		case !it.NotAfter.Before(notAfterAfter2030):
-			add(RuleNIST2030, "medium", verdict.Broken, category.QuantumVulnerable,
-				fmt.Sprintf("Certificate valid until %s, after 2030 when NIST IR 8547 deprecates %s. The algorithm is %s.", it.NotAfter.UTC().Format("2006-01-02"), it.Algorithm, qv),
-				"Shorten the lifetime to end by 2030 or plan a post-quantum replacement. Source: "+SourceNIST)
-		}
+	if c, ok := nistCheck(it.NotAfter, it.Algorithm); ok && !it.NotAfter.IsZero() {
+		add(c.RuleID, c.Severity, c.Verdict, c.Category, c.Message, c.Recommendation)
 	}
 }
 
