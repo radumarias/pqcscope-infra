@@ -89,6 +89,12 @@ func Analyze(file string, src []byte) []result.Result {
 		}
 		rule, algo, detail := classify(list)
 		if rule == "" {
+			if h := offeredHybrid(list); h != "" {
+				out = append(out, result.Result{RuleID: rules.RatingPQOn, Finding: finding.Finding{
+					File: file, Line: lineNo, Column: col, Algorithm: h, Primitive: "key-agree", API: "KexAlgorithms",
+					Verdict: verdict.Acceptable, Category: category.Acceptable,
+				}})
+			}
 			continue
 		}
 		r, _ := rules.ByID(rule)
@@ -186,6 +192,20 @@ func classify(list string) (rule, algo, detail string) {
 		return "", "", ""
 	}
 	return rules.SSHClassicalOnly, first, ""
+}
+
+// offeredHybrid returns the first hybrid name an explicit (not '-') list
+// offers, or "".
+func offeredHybrid(list string) string {
+	if strings.HasPrefix(list, "-") {
+		return ""
+	}
+	for _, p := range strings.Split(strings.TrimLeft(list, "+^"), ",") {
+		if p = strings.ToLower(strings.TrimSpace(p)); p != "" && matchesAny(p, hybridNames) {
+			return p
+		}
+	}
+	return ""
 }
 
 // matchesAny reports whether pattern (OpenSSH wildcards '*' and '?') names

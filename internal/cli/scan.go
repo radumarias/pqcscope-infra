@@ -88,6 +88,7 @@ func newScanCmd() *cobra.Command {
 					body = append(body, k8sscan.Summary(k8s)...)
 				}
 				body = append(body, certscan.Inventory(certs)...)
+				body = append(body, report.RatingsText(append(append([]scan.Rating(nil), stats.Ratings...), scan.RatingsFrom(results)...))...)
 			case "sarif":
 				extra := report.Extra{Rules: append(append(certscan.Rules(), tfscan.Rules()...), k8sscan.Rules()...)}
 				for _, sk := range certs.Skipped {

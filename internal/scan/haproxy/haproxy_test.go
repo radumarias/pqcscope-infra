@@ -12,6 +12,17 @@ import (
 	"github.com/radumarias/pqcscope-infra/internal/result"
 )
 
+// findingsOnly drops the I2 rating pseudo-results.
+func findingsOnly(rs []result.Result) []result.Result {
+	var out []result.Result
+	for _, r := range rs {
+		if !strings.HasPrefix(r.RuleID, "rating-") {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
 func summary(rs []result.Result) []string {
 	var out []string
 	for _, r := range rs {
@@ -22,6 +33,7 @@ func summary(rs []result.Result) []string {
 
 func check(t *testing.T, name string, rs []result.Result, want []string) {
 	t.Helper()
+	rs = findingsOnly(rs)
 	result.Sort(rs)
 	got := summary(rs)
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {

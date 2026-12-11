@@ -49,6 +49,10 @@ func (g Groups) Check() []result.Result {
 		}
 		msg = fmt.Sprintf("hybrid post-quantum key exchange omitted: %s %q names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. "+
 			"%s is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.%s", g.API, g.List, res.Algorithm, extra)
+	case tlsgroups.HybridOffered:
+		r := Build(rules.RatingPQOn, g.File, g.Line, g.Col, g.API, res.Group, "", "", "")
+		r.Verdict, r.Category = verdict.Acceptable, category.Acceptable
+		return []result.Result{r}
 	case tlsgroups.HybridRemoved:
 		rule = g.RemovedRule
 		msg = fmt.Sprintf("hybrid post-quantum key exchange disabled: %s %q removes %s. Recorded traffic is exposed to harvest-now-decrypt-later.", g.API, g.List, res.Group)
