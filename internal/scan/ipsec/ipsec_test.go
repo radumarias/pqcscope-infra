@@ -15,6 +15,8 @@ func TestClassicalOnly(t *testing.T) {
 		"default":                                           false,
 		"aes256-sha2;dh19":                                  true,
 		"aes256-sha2-mlkem768":                              false,
+		"aes256-sha512-modp3072-ke1_modp4096":               true,
+		"aes128-x25519-ke1_modp4096-ke3_mlkem768":           false,
 		"{{ ike }}":                                         false,
 	} {
 		if _, got := classicalOnly(in); got != want {

@@ -58,6 +58,7 @@ jobs:
         uses: ./
         with:
           path: testdata/terraform/lb
+
           format: sarif
           output: out/pqcscope-infra.sarif
 
@@ -67,6 +68,19 @@ jobs:
           set -euo pipefail
           grep -q '"version": "2.1.0"' out/pqcscope-infra.sarif
           grep -q 'aws-lb-listener-ssl-policy-unset' out/pqcscope-infra.sarif
+
+      - name: Run the Action with fail-on and text output
+        uses: ./
+        with:
+          path: testdata/nginx
+          format: text
+          output: nginx.txt
+          fail-on: critical
+          no-render: "true"
+
+      - name: Check the text report
+        shell: bash
+        run: grep -q "nginx-ssl-ecdh-curve-classical-only" nginx.txt
 
       # A path that would run a command if it were interpolated into the
       # script must reach the CLI as a literal argument (a missing path).
