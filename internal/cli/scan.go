@@ -17,6 +17,7 @@ import (
 	"github.com/radumarias/pqcscope-infra/internal/report/cbom"
 	"github.com/radumarias/pqcscope-infra/internal/result"
 	"github.com/radumarias/pqcscope-infra/internal/scan"
+	"github.com/radumarias/pqcscope-infra/internal/tfscan"
 	"github.com/radumarias/pqcscope-infra/internal/version"
 )
 
@@ -30,9 +31,10 @@ func newScanCmd() *cobra.Command {
 		Use:   "scan <path>",
 		Short: "Scan a path for quantum-vulnerable cryptography in infrastructure configs",
 		Long: "Scan a path for infrastructure configuration that disables or omits hybrid post-quantum key exchange, " +
-			"and for committed certificate and key material.\n\n" +
-			"Implemented so far: nginx ssl_ecdh_curve, OpenSSH KexAlgorithms, and the certificate and key inventory " +
-			"(including the ECDSA P-256 CA check). Other surfaces are not scanned yet.",
+			"for committed certificate and key material, and for quantum-vulnerable TLS settings in Terraform.\n\n" +
+			"Implemented so far: nginx ssl_ecdh_curve, OpenSSH KexAlgorithms, the certificate and key inventory " +
+			"(including the ECDSA P-256 CA check), and Terraform (.tf) for AWS load balancer listener ssl_policy, " +
+			"ACM key_algorithm and the hashicorp/tls provider. Other surfaces are not scanned yet.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if _, err := os.Stat(args[0]); err != nil {
@@ -56,6 +58,12 @@ func newScanCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			// Terraform findings use the same result type too.
+			tf, err := tfscan.Scan(args[0])
+			if err != nil {
+				return err
+			}
+			results = append(results, tf.Results...)
 			config := append([]result.Result(nil), results...)
 			results = append(results, certs.Results...)
 			result.Sort(results)
@@ -63,11 +71,18 @@ func newScanCmd() *cobra.Command {
 			var body []byte
 			switch f {
 			case "text":
-				body = append(report.TextWithCerts(results, stats, certs.FilesScanned), certscan.Inventory(certs)...)
+				body = report.TextWithCerts(results, stats, certs.FilesScanned)
+				if tf.FilesScanned > 0 || len(tf.NotAssessed) > 0 {
+					body = append(body, tfscan.Summary(tf)...)
+				}
+				body = append(body, certscan.Inventory(certs)...)
 			case "sarif":
-				extra := report.Extra{Rules: certscan.Rules()}
+				extra := report.Extra{Rules: append(certscan.Rules(), tfscan.Rules()...)}
 				for _, sk := range certs.Skipped {
 					extra.NotAssessed = append(extra.NotAssessed, report.NotAssessed{Path: sk.Path, Line: sk.Line, Reason: sk.Reason})
+				}
+				for _, na := range tf.NotAssessed {
+					extra.NotAssessed = append(extra.NotAssessed, report.NotAssessed{Path: na.Path, Line: na.Line, Reason: na.Reason})
 				}
 				body, err = report.SARIFWith(results, extra)
 				if err != nil {

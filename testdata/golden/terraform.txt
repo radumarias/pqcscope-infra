@@ -1,0 +1,94 @@
+pqcscope-infra: Terraform scan
+acm/certs.tf:6: [medium] aws-acm-certificate-key-quantum-vulnerable
+    aws_acm_certificate.rsa_2048 uses key_algorithm RSA_2048. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035.
+    fix: ACM supports only RSA and ECDSA keys, so there is no post-quantum certificate choice yet. Record the key for the 2030/2035 timeline, and make sure the load balancer's ssl_policy offers hybrid ML-KEM key exchange, which protects recorded traffic independent of the certificate key.
+acm/certs.tf:12: [medium] aws-acm-certificate-key-quantum-vulnerable
+    aws_acm_certificate.rsa_4096 uses key_algorithm RSA_4096. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035.
+    fix: ACM supports only RSA and ECDSA keys, so there is no post-quantum certificate choice yet. Record the key for the 2030/2035 timeline, and make sure the load balancer's ssl_policy offers hybrid ML-KEM key exchange, which protects recorded traffic independent of the certificate key.
+acm/certs.tf:18: [medium] aws-acm-certificate-key-quantum-vulnerable
+    aws_acm_certificate.ec_p256 uses key_algorithm EC_prime256v1. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Chrome encourages moving server keys off ECDSA P-256 and adopting X25519MLKEM768 for key exchange.
+    fix: ACM supports only RSA and ECDSA keys, so there is no post-quantum certificate choice yet. Record the key for the 2030/2035 timeline, and make sure the load balancer's ssl_policy offers hybrid ML-KEM key exchange, which protects recorded traffic independent of the certificate key.
+acm/certs.tf:24: [medium] aws-acm-certificate-key-quantum-vulnerable
+    aws_acm_certificate.ec_p384 uses key_algorithm EC_secp384r1. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035.
+    fix: ACM supports only RSA and ECDSA keys, so there is no post-quantum certificate choice yet. Record the key for the 2030/2035 timeline, and make sure the load balancer's ssl_policy offers hybrid ML-KEM key exchange, which protects recorded traffic independent of the certificate key.
+acm/certs.tf:31: [high] aws-acm-certificate-key-rsa-below-2048
+    aws_acm_certificate.rsa_1024 uses key_algorithm RSA_1024. ACM lists RSA_1024 for imported certificates only, and an RSA key under 2048 bits is classically weak as well as quantum-vulnerable.
+    fix: Use a certificate with an ECDSA or RSA 2048+ key today and plan a move to ML-DSA once ACM and clients support it; ACM offers only RSA and ECDSA keys at the moment.
+lb/listeners.tf:5: [high] aws-lb-listener-ssl-policy-unset
+    aws_lb_listener.default_policy has protocol HTTPS and sets no ssl_policy, so the provider default ELBSecurityPolicy-2016-08 applies. It offers classical key exchange groups only (secp256r1, secp384r1, secp521r1), which are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later.
+    fix: Set ssl_policy = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09" (or "ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09" for FIPS), which AWS documents as supporting X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 on TLS 1.3. AWS describes it as backward compatible: clients that only do TLS 1.3 or TLS 1.2 keep working.
+lb/listeners.tf:22: [high] aws-lb-listener-ssl-policy-classical
+    aws_lb_listener.explicit_2016_08 uses ELBSecurityPolicy-2016-08, which has no post-quantum key exchange (documented groups: secp256r1, secp384r1, secp521r1). Classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later.
+    fix: Set ssl_policy = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09" (or "ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09" for FIPS), which AWS documents as supporting X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 on TLS 1.3. AWS describes it as backward compatible: clients that only do TLS 1.3 or TLS 1.2 keep working.
+lb/listeners.tf:36: [high] aws-lb-listener-ssl-policy-classical
+    aws_lb_listener.tls13_no_pq uses ELBSecurityPolicy-TLS13-1-2-Res-2021-06, which has no post-quantum key exchange (documented groups: x25519, secp256r1, secp384r1, secp521r1). Classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later.
+    fix: Set ssl_policy = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09" (or "ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09" for FIPS), which AWS documents as supporting X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 on TLS 1.3. AWS describes it as backward compatible: clients that only do TLS 1.3 or TLS 1.2 keep working.
+lb/listeners.tf:50: [info] aws-lb-listener-ssl-policy-pq
+    aws_lb_listener.res_pq uses ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09, which offers hybrid ML-KEM key exchange on TLS 1.3 (documented groups: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, x25519, secp256r1, secp384r1, secp521r1).
+lb/listeners.tf:64: [info] aws-lb-listener-ssl-policy-pq
+    aws_alb_listener.res_fips_pq uses ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09, which offers hybrid ML-KEM key exchange on TLS 1.3 (documented groups: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, secp256r1, secp384r1, secp521r1).
+lb/listeners.tf:78: [high] aws-lb-listener-ssl-policy-classical
+    aws_lb_listener.fips_no_pq uses ELBSecurityPolicy-TLS13-1-2-FIPS-2023-04, which has no post-quantum key exchange (documented groups: secp256r1, secp384r1, secp521r1). Classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later.
+    fix: Set ssl_policy = "ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09", the FIPS policy AWS recommends, which AWS documents as supporting X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 on TLS 1.3. AWS describes it as backward compatible: clients that only do TLS 1.3 or TLS 1.2 keep working.
+lb/listeners.tf:92: [high] aws-lb-listener-ssl-policy-classical
+    aws_lb_listener.nlb_tls uses ELBSecurityPolicy-TLS-1-2-2017-01, which has no post-quantum key exchange (documented groups: secp256r1, secp384r1, secp521r1). Classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later.
+    fix: Set ssl_policy = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09" (or "ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09" for FIPS), which AWS documents as supporting X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 on TLS 1.3. AWS describes it as backward compatible: clients that only do TLS 1.3 or TLS 1.2 keep working.
+lb/listeners.tf:106: [high] aws-lb-listener-ssl-policy-classical
+    aws_lb_listener.rfc9151 uses ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP4-FIPS-2023-07, which has no post-quantum key exchange (documented groups: secp384r1, secp256r1, secp521r1). Classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later.
+    fix: AWS documents CNSA 2.0 interop policies (ML-KEM-1024) as the next step from RFC 9151: set ssl_policy = "ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07" or "ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP2-FIPS-PQ-2026-07"; validate client compatibility first.
+lb/listeners.tf:120: [info] aws-lb-listener-ssl-policy-pq
+    aws_lb_listener.backend_only_policy uses ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP3-FIPS-PQ-2026-07, which offers hybrid ML-KEM key exchange on TLS 1.3 (documented groups: MLKEM1024, secp384r1). AWS documents this policy as backend-only: it cannot be selected on a listener.
+lb/variables.tf:21: [high] aws-lb-listener-ssl-policy-classical
+    aws_lb_listener.from_var_default uses ELBSecurityPolicy-TLS13-1-3-2021-06 (from a variable default or local; callers can override it), which has no post-quantum key exchange (documented groups: x25519, secp256r1, secp384r1, secp521r1). Classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later.
+    fix: Set ssl_policy = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09" (or "ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09" for FIPS), which AWS documents as supporting X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 on TLS 1.3. AWS describes it as backward compatible: clients that only do TLS 1.3 or TLS 1.2 keep working.
+lb/variables.tf:28: [info] aws-lb-listener-ssl-policy-pq
+    aws_lb_listener.from_local uses ELBSecurityPolicy-TLS13-1-2-Ext1-PQ-2025-09 (from a variable default or local; callers can override it), which offers hybrid ML-KEM key exchange on TLS 1.3 (documented groups: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, x25519, secp256r1, secp384r1, secp521r1).
+module/alb.tf:23: [high] aws-lb-listener-ssl-policy-classical
+    module.alb listeners["ex-classical"] uses ELBSecurityPolicy-TLS13-1-2-Res-2021-06, which has no post-quantum key exchange (documented groups: x25519, secp256r1, secp384r1, secp521r1). Classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later.
+    fix: Set ssl_policy = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09" (or "ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09" for FIPS), which AWS documents as supporting X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 on TLS 1.3. AWS describes it as backward compatible: clients that only do TLS 1.3 or TLS 1.2 keep working.
+module/alb.tf:29: [info] aws-lb-listener-ssl-policy-pq
+    module.alb listeners["ex-pq"] uses ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09, which offers hybrid ML-KEM key exchange on TLS 1.3 (documented groups: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, x25519, secp256r1, secp384r1, secp521r1).
+tls/keys.tf:5: [medium] tls-private-key-quantum-vulnerable
+    tls_private_key.rsa4096 generates a key with algorithm RSA-4096. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035.
+    fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it.
+tls/keys.tf:11: [medium] tls-private-key-quantum-vulnerable
+    tls_private_key.rsa_default generates a key with algorithm RSA-2048. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035.
+    fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it.
+tls/keys.tf:15: [high] tls-private-key-rsa-below-2048
+    tls_private_key.rsa1024 generates an RSA key of 1024 bits. That is classically weak as well as quantum-vulnerable.
+    fix: Use at least 2048 bits today; plan the move to ML-DSA for certificates as TLS stacks and CAs support it.
+tls/keys.tf:21: [medium] tls-private-key-quantum-vulnerable
+    tls_private_key.ecdsa_default generates a key with algorithm ECDSA P-224. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. ecdsa_curve is unset, so the provider default P224 applies.
+    fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it.
+tls/keys.tf:25: [medium] tls-private-key-quantum-vulnerable
+    tls_private_key.ecdsa_p256 generates a key with algorithm ECDSA P-256. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035.
+    fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it.
+tls/keys.tf:30: [medium] tls-private-key-quantum-vulnerable
+    tls_private_key.ecdsa_p384 generates a key with algorithm ECDSA P-384. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035.
+    fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it.
+tls/keys.tf:35: [medium] tls-private-key-quantum-vulnerable
+    tls_private_key.ed25519 generates a key with algorithm Ed25519. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035.
+    fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it.
+tls/keys.tf:40: [critical] tls-self-signed-cert-ecdsa-p256-ca
+    tls_self_signed_cert.root_p256 is a self-signed root CA (is_ca_certificate = true) with an ECDSA P-256 key. Chrome intends to stop trusting CA keys that use ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, not broken, but quantum-vulnerable.
+    fix: Do not use an ECDSA P-256 CA key. Use a P-384 or RSA 3072+ CA key now, and plan the move to ML-DSA when your PKI supports it. Remember the key sits in Terraform state.
+tls/keys.tf:52: [medium] tls-cert-quantum-vulnerable
+    tls_self_signed_cert.root_p384 is a certificate bound to a key with algorithm ECDSA P-384. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035.
+    fix: The tls provider cannot produce post-quantum keys. Use these resources for development and test only, and plan ML-DSA once CAs and clients support it.
+tls/keys.tf:64: [medium] tls-cert-quantum-vulnerable
+    tls_self_signed_cert.leaf_p256 is a certificate bound to a key with algorithm ECDSA P-256. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035.
+    fix: The tls provider cannot produce post-quantum keys. Use these resources for development and test only, and plan ML-DSA once CAs and clients support it.
+tls/keys.tf:74: [medium] tls-cert-quantum-vulnerable
+    tls_cert_request.rsa is a certificate request bound to a key with algorithm RSA-4096. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035.
+    fix: The tls provider cannot produce post-quantum keys. Use these resources for development and test only, and plan ML-DSA once CAs and clients support it.
+29 findings (critical: 1, high: 10, medium: 13, info: 5)
+Terraform files scanned: 6
+Not assessed:
+  acm/certs.tf:48: aws_acm_certificate.from_unknown_var: key_algorithm is not a literal or a resolvable variable default or local
+  edge/broken.tf:2: not valid Terraform syntax, file skipped
+  edge/json.tf.json: Terraform JSON syntax (.tf.json) is not supported yet
+  lb/variables.tf:35: aws_lb_listener.var_without_default: ssl_policy is not a literal or a resolvable variable default or local
+  lb/variables.tf:42: aws_lb_listener.function_call: ssl_policy is not a literal or a resolvable variable default or local
+  lb/variables.tf:45: aws_lb_listener.unknown_protocol_no_policy: protocol is not resolvable, so whether the default ssl_policy applies is not known
+  tls/keys.tf:83: tls_cert_request.from_file: private_key_pem is not a tls_private_key in this directory, so its algorithm is not known
+  tls/keys.tf:91: tls_private_key.from_variable: algorithm is not a literal or a resolvable variable default or local

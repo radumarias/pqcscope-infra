@@ -62,7 +62,9 @@ func TestScanFixturesText(t *testing.T) {
 		"ssh/etc/ssh/sshd_config:4: HIGH [openssh-kex-algorithms-classical-only]",
 		// The fixture tree also holds committed certificates and keys, which
 		// the same scan reports (see scan_certs_test.go).
-		"51 findings (critical: 2, high: 32, medium: 10, low: 4, info: 3); 8 config files and 28 certificate/key files analyzed",
+		// testdata/terraform adds 29 Terraform findings.
+		"80 findings (critical: 3, high: 42, medium: 23, low: 4, info: 8); 8 config files and 28 certificate/key files analyzed",
+		"Terraform files scanned: 6",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q:\n%s", want, out)

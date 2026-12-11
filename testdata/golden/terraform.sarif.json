@@ -1,0 +1,1306 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "pqcscope-infra",
+          "version": "0.0.0-dev",
+          "informationUri": "https://github.com/radumarias/pqcscope-infra",
+          "rules": [
+            {
+              "id": "aws-acm-certificate-key-quantum-vulnerable",
+              "name": "aws-acm-certificate-key-quantum-vulnerable",
+              "shortDescription": {
+                "text": "ACM certificate key algorithm is quantum-vulnerable"
+              },
+              "fullDescription": {
+                "text": "aws_acm_certificate.key_algorithm names an RSA or ECDSA key. ACM supports only RSA and ECDSA keys, so there is no post-quantum choice today; the finding inventories the key for the NIST IR 8547 timeline (deprecated after 2030, disallowed after 2035). RSA and ECDSA are classically secure, not broken."
+              },
+              "help": {
+                "text": "aws_acm_certificate.key_algorithm names an RSA or ECDSA key. ACM supports only RSA and ECDSA keys, so there is no post-quantum choice today; the finding inventories the key for the NIST IR 8547 timeline (deprecated after 2030, disallowed after 2035). RSA and ECDSA are classically secure, not broken."
+              },
+              "helpUri": "https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate.html#algorithms",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "priority": "signatures",
+                "security-severity": "5.5",
+                "sources": [
+                  "https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate.html#algorithms",
+                  "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/acm_certificate",
+                  "NIST IR 8547 (final, 27 Oct 2026): RSA, ECDSA and EdDSA deprecated after 2030, disallowed after 2035; quantum-vulnerable key establishment likewise"
+                ],
+                "surface": "terraform-aws"
+              }
+            },
+            {
+              "id": "aws-acm-certificate-key-rsa-below-2048",
+              "name": "aws-acm-certificate-key-rsa-below-2048",
+              "shortDescription": {
+                "text": "ACM certificate uses an RSA key under 2048 bits"
+              },
+              "fullDescription": {
+                "text": "aws_acm_certificate.key_algorithm is RSA_1024. ACM lists RSA_1024 as available for imported certificates only; the key is also quantum-vulnerable."
+              },
+              "help": {
+                "text": "aws_acm_certificate.key_algorithm is RSA_1024. ACM lists RSA_1024 as available for imported certificates only; the key is also quantum-vulnerable."
+              },
+              "helpUri": "https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate.html#algorithms",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "priority": "signatures",
+                "security-severity": "8.0",
+                "sources": [
+                  "https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate.html#algorithms",
+                  "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/acm_certificate"
+                ],
+                "surface": "terraform-aws"
+              }
+            },
+            {
+              "id": "aws-lb-listener-ssl-policy-classical",
+              "name": "aws-lb-listener-ssl-policy-classical",
+              "shortDescription": {
+                "text": "Load balancer listener uses a security policy with no post-quantum key exchange"
+              },
+              "fullDescription": {
+                "text": "The listener's ssl_policy is a documented ELBSecurityPolicy-* policy whose key exchange groups are classical only (x25519, secp256r1, secp384r1, secp521r1). AWS documents that only policies with PQ in the name offer hybrid ML-KEM groups (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024). The classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later."
+              },
+              "help": {
+                "text": "The listener's ssl_policy is a documented ELBSecurityPolicy-* policy whose key exchange groups are classical only (x25519, secp256r1, secp384r1, secp521r1). AWS documents that only policies with PQ in the name offer hybrid ML-KEM groups (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024). The classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later."
+              },
+              "helpUri": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "priority": "hndl",
+                "security-severity": "8.0",
+                "sources": [
+                  "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html",
+                  "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/describe-ssl-policies.html",
+                  "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener",
+                  "NIST IR 8547 (final, 27 Oct 2026): RSA, ECDSA and EdDSA deprecated after 2030, disallowed after 2035; quantum-vulnerable key establishment likewise"
+                ],
+                "surface": "terraform-aws"
+              }
+            },
+            {
+              "id": "aws-lb-listener-ssl-policy-pq",
+              "name": "aws-lb-listener-ssl-policy-pq",
+              "shortDescription": {
+                "text": "Load balancer listener uses a post-quantum (hybrid ML-KEM) security policy"
+              },
+              "fullDescription": {
+                "text": "The listener's ssl_policy offers hybrid ML-KEM key exchange on TLS 1.3 according to AWS's documented group tables. Inventory only: clients must support ML-KEM to use it, and TLS 1.2 connections still use a classical group."
+              },
+              "help": {
+                "text": "The listener's ssl_policy offers hybrid ML-KEM key exchange on TLS 1.3 according to AWS's documented group tables. Inventory only: clients must support ML-KEM to use it, and TLS 1.2 connections still use a classical group."
+              },
+              "helpUri": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "priority": "inventory",
+                "security-severity": "0.0",
+                "sources": [
+                  "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html",
+                  "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/describe-ssl-policies.html"
+                ],
+                "surface": "terraform-aws"
+              }
+            },
+            {
+              "id": "aws-lb-listener-ssl-policy-unset",
+              "name": "aws-lb-listener-ssl-policy-unset",
+              "shortDescription": {
+                "text": "HTTPS/TLS listener sets no ssl_policy, so the provider default (no post-quantum key exchange) applies"
+              },
+              "fullDescription": {
+                "text": "An aws_lb_listener with protocol HTTPS or TLS and no ssl_policy gets the provider default ELBSecurityPolicy-2016-08, which offers classical groups only. (AWS documents the console default as a PQ policy, but the AWS CLI, CloudFormation and the CDK default to ELBSecurityPolicy-2016-08, and so does the provider.)"
+              },
+              "help": {
+                "text": "An aws_lb_listener with protocol HTTPS or TLS and no ssl_policy gets the provider default ELBSecurityPolicy-2016-08, which offers classical groups only. (AWS documents the console default as a PQ policy, but the AWS CLI, CloudFormation and the CDK default to ELBSecurityPolicy-2016-08, and so does the provider.)"
+              },
+              "helpUri": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "priority": "hndl",
+                "security-severity": "8.0",
+                "sources": [
+                  "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener",
+                  "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html",
+                  "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/describe-ssl-policies.html",
+                  "NIST IR 8547 (final, 27 Oct 2026): RSA, ECDSA and EdDSA deprecated after 2030, disallowed after 2035; quantum-vulnerable key establishment likewise"
+                ],
+                "surface": "terraform-aws"
+              }
+            },
+            {
+              "id": "tls-cert-quantum-vulnerable",
+              "name": "tls-cert-quantum-vulnerable",
+              "shortDescription": {
+                "text": "tls_self_signed_cert or tls_cert_request is bound to a quantum-vulnerable key"
+              },
+              "fullDescription": {
+                "text": "The certificate or request's private_key_pem refers to a tls_private_key with a classical algorithm (RSA, ECDSA or ED25519). The resulting certificate or CSR is a quantum-vulnerable signature asset. A self-signed CA with ECDSA P-256 gets the critical Chrome-distrust rule instead."
+              },
+              "help": {
+                "text": "The certificate or request's private_key_pem refers to a tls_private_key with a classical algorithm (RSA, ECDSA or ED25519). The resulting certificate or CSR is a quantum-vulnerable signature asset. A self-signed CA with ECDSA P-256 gets the critical Chrome-distrust rule instead."
+              },
+              "helpUri": "https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/self_signed_cert",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "priority": "signatures",
+                "security-severity": "5.5",
+                "sources": [
+                  "https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/self_signed_cert",
+                  "https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/cert_request",
+                  "NIST IR 8547 (final, 27 Oct 2026): RSA, ECDSA and EdDSA deprecated after 2030, disallowed after 2035; quantum-vulnerable key establishment likewise"
+                ],
+                "surface": "terraform-tls"
+              }
+            },
+            {
+              "id": "tls-private-key-quantum-vulnerable",
+              "name": "tls-private-key-quantum-vulnerable",
+              "shortDescription": {
+                "text": "tls_private_key generates a quantum-vulnerable key"
+              },
+              "fullDescription": {
+                "text": "The hashicorp/tls provider only generates RSA, ECDSA and ED25519 keys. All three are classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates them after 2030 and disallows them after 2035. The ECDSA curve defaults to P224 when ecdsa_curve is unset."
+              },
+              "help": {
+                "text": "The hashicorp/tls provider only generates RSA, ECDSA and ED25519 keys. All three are classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates them after 2030 and disallows them after 2035. The ECDSA curve defaults to P224 when ecdsa_curve is unset."
+              },
+              "helpUri": "https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/private_key",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "priority": "signatures",
+                "security-severity": "5.5",
+                "sources": [
+                  "https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/private_key",
+                  "NIST IR 8547 (final, 27 Oct 2026): RSA, ECDSA and EdDSA deprecated after 2030, disallowed after 2035; quantum-vulnerable key establishment likewise"
+                ],
+                "surface": "terraform-tls"
+              }
+            },
+            {
+              "id": "tls-private-key-rsa-below-2048",
+              "name": "tls-private-key-rsa-below-2048",
+              "shortDescription": {
+                "text": "tls_private_key generates an RSA key under 2048 bits"
+              },
+              "fullDescription": {
+                "text": "rsa_bits is below 2048. The key is classically weak as well as quantum-vulnerable."
+              },
+              "help": {
+                "text": "rsa_bits is below 2048. The key is classically weak as well as quantum-vulnerable."
+              },
+              "helpUri": "https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/private_key",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "priority": "signatures",
+                "security-severity": "8.0",
+                "sources": [
+                  "https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/private_key"
+                ],
+                "surface": "terraform-tls"
+              }
+            },
+            {
+              "id": "tls-self-signed-cert-ecdsa-p256-ca",
+              "name": "tls-self-signed-cert-ecdsa-p256-ca",
+              "shortDescription": {
+                "text": "tls_self_signed_cert is a root CA with an ECDSA P-256 key"
+              },
+              "fullDescription": {
+                "text": "A self-signed certificate with is_ca_certificate = true whose private_key_pem is a tls_private_key with algorithm ECDSA and ecdsa_curve P256. Chrome intends to stop trusting CA keys that use ECDSA P-256 (secp256r1) as of 15 March 2027. P-256 is classically secure, not broken, but quantum-vulnerable."
+              },
+              "help": {
+                "text": "A self-signed certificate with is_ca_certificate = true whose private_key_pem is a tls_private_key with algorithm ECDSA and ecdsa_curve P256. Chrome intends to stop trusting CA keys that use ECDSA P-256 (secp256r1) as of 15 March 2027. P-256 is classically secure, not broken, but quantum-vulnerable."
+              },
+              "helpUri": "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "priority": "ecdsa-p256",
+                "security-severity": "9.5",
+                "sources": [
+                  "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+                  "https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/self_signed_cert",
+                  "NIST IR 8547 (final, 27 Oct 2026): RSA, ECDSA and EdDSA deprecated after 2030, disallowed after 2035; quantum-vulnerable key establishment likewise"
+                ],
+                "surface": "terraform-tls"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "aws-acm-certificate-key-quantum-vulnerable",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "aws_acm_certificate.rsa_2048 uses key_algorithm RSA_2048. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: ACM supports only RSA and ECDSA keys, so there is no post-quantum certificate choice yet. Record the key for the 2030/2035 timeline, and make sure the load balancer's ssl_policy offers hybrid ML-KEM key exchange, which protects recorded traffic independent of the certificate key."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acm/certs.tf"
+                },
+                "region": {
+                  "startLine": 6,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "9061ac964648e662a6028f72d7c0eb1e"
+          },
+          "properties": {
+            "algorithm": "RSA-2048",
+            "api": "aws_acm_certificate.rsa_2048 key_algorithm",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "aws-acm-certificate-key-quantum-vulnerable",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "aws_acm_certificate.rsa_4096 uses key_algorithm RSA_4096. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: ACM supports only RSA and ECDSA keys, so there is no post-quantum certificate choice yet. Record the key for the 2030/2035 timeline, and make sure the load balancer's ssl_policy offers hybrid ML-KEM key exchange, which protects recorded traffic independent of the certificate key."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acm/certs.tf"
+                },
+                "region": {
+                  "startLine": 12,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "64f7f9ca910023f96ff528d10d6beb2d"
+          },
+          "properties": {
+            "algorithm": "RSA-4096",
+            "api": "aws_acm_certificate.rsa_4096 key_algorithm",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "aws-acm-certificate-key-quantum-vulnerable",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "aws_acm_certificate.ec_p256 uses key_algorithm EC_prime256v1. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Chrome encourages moving server keys off ECDSA P-256 and adopting X25519MLKEM768 for key exchange. Fix: ACM supports only RSA and ECDSA keys, so there is no post-quantum certificate choice yet. Record the key for the 2030/2035 timeline, and make sure the load balancer's ssl_policy offers hybrid ML-KEM key exchange, which protects recorded traffic independent of the certificate key."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acm/certs.tf"
+                },
+                "region": {
+                  "startLine": 18,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "3c966f1c2184d195db4bee57fe20895d"
+          },
+          "properties": {
+            "algorithm": "ECDSA P-256",
+            "api": "aws_acm_certificate.ec_p256 key_algorithm",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "aws-acm-certificate-key-quantum-vulnerable",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "aws_acm_certificate.ec_p384 uses key_algorithm EC_secp384r1. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: ACM supports only RSA and ECDSA keys, so there is no post-quantum certificate choice yet. Record the key for the 2030/2035 timeline, and make sure the load balancer's ssl_policy offers hybrid ML-KEM key exchange, which protects recorded traffic independent of the certificate key."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acm/certs.tf"
+                },
+                "region": {
+                  "startLine": 24,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "c321e33317c6a93ff5953ce908abd936"
+          },
+          "properties": {
+            "algorithm": "ECDSA P-384",
+            "api": "aws_acm_certificate.ec_p384 key_algorithm",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "aws-acm-certificate-key-rsa-below-2048",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "aws_acm_certificate.rsa_1024 uses key_algorithm RSA_1024. ACM lists RSA_1024 for imported certificates only, and an RSA key under 2048 bits is classically weak as well as quantum-vulnerable. Fix: Use a certificate with an ECDSA or RSA 2048+ key today and plan a move to ML-DSA once ACM and clients support it; ACM offers only RSA and ECDSA keys at the moment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acm/certs.tf"
+                },
+                "region": {
+                  "startLine": 31,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "b10fb0cc613265bf379b0f152c13694e"
+          },
+          "properties": {
+            "algorithm": "RSA-1024",
+            "api": "aws_acm_certificate.rsa_1024 key_algorithm",
+            "category": "classical-weak",
+            "priority": "signatures",
+            "verdict": "weak"
+          }
+        },
+        {
+          "ruleId": "aws-lb-listener-ssl-policy-unset",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "aws_lb_listener.default_policy has protocol HTTPS and sets no ssl_policy, so the provider default ELBSecurityPolicy-2016-08 applies. It offers classical key exchange groups only (secp256r1, secp384r1, secp521r1), which are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later. Fix: Set ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\" (or \"ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09\" for FIPS), which AWS documents as supporting X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 on TLS 1.3. AWS describes it as backward compatible: clients that only do TLS 1.3 or TLS 1.2 keep working."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lb/listeners.tf"
+                },
+                "region": {
+                  "startLine": 5,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "5a806928bb6c6f371294c80ca5bb3f9b"
+          },
+          "properties": {
+            "algorithm": "secp256r1, secp384r1, secp521r1",
+            "api": "aws_lb_listener.default_policy ssl_policy",
+            "category": "hybrid-disabled",
+            "priority": "hndl",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "aws-lb-listener-ssl-policy-classical",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "aws_lb_listener.explicit_2016_08 uses ELBSecurityPolicy-2016-08, which has no post-quantum key exchange (documented groups: secp256r1, secp384r1, secp521r1). Classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later. Fix: Set ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\" (or \"ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09\" for FIPS), which AWS documents as supporting X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 on TLS 1.3. AWS describes it as backward compatible: clients that only do TLS 1.3 or TLS 1.2 keep working."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lb/listeners.tf"
+                },
+                "region": {
+                  "startLine": 22,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "5b7bb525a3e2b6681730769c6ae8eedd"
+          },
+          "properties": {
+            "algorithm": "secp256r1, secp384r1, secp521r1",
+            "api": "aws_lb_listener.explicit_2016_08 ssl_policy",
+            "category": "hybrid-disabled",
+            "priority": "hndl",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "aws-lb-listener-ssl-policy-classical",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "aws_lb_listener.tls13_no_pq uses ELBSecurityPolicy-TLS13-1-2-Res-2021-06, which has no post-quantum key exchange (documented groups: x25519, secp256r1, secp384r1, secp521r1). Classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later. Fix: Set ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\" (or \"ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09\" for FIPS), which AWS documents as supporting X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 on TLS 1.3. AWS describes it as backward compatible: clients that only do TLS 1.3 or TLS 1.2 keep working."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lb/listeners.tf"
+                },
+                "region": {
+                  "startLine": 36,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "c99e46eb248790742a0e993324217fbe"
+          },
+          "properties": {
+            "algorithm": "x25519, secp256r1, secp384r1, secp521r1",
+            "api": "aws_lb_listener.tls13_no_pq ssl_policy",
+            "category": "hybrid-disabled",
+            "priority": "hndl",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "aws-lb-listener-ssl-policy-pq",
+          "ruleIndex": 3,
+          "level": "note",
+          "message": {
+            "text": "aws_lb_listener.res_pq uses ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09, which offers hybrid ML-KEM key exchange on TLS 1.3 (documented groups: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, x25519, secp256r1, secp384r1, secp521r1)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lb/listeners.tf"
+                },
+                "region": {
+                  "startLine": 50,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "3933687ed97631b41b622ad1352fa4c0"
+          },
+          "properties": {
+            "algorithm": "ML-KEM hybrid groups",
+            "api": "aws_lb_listener.res_pq ssl_policy",
+            "category": "acceptable",
+            "priority": "inventory",
+            "verdict": "acceptable"
+          }
+        },
+        {
+          "ruleId": "aws-lb-listener-ssl-policy-pq",
+          "ruleIndex": 3,
+          "level": "note",
+          "message": {
+            "text": "aws_alb_listener.res_fips_pq uses ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09, which offers hybrid ML-KEM key exchange on TLS 1.3 (documented groups: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, secp256r1, secp384r1, secp521r1)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lb/listeners.tf"
+                },
+                "region": {
+                  "startLine": 64,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "d5a75e707ae4c9bbaba5de87a7cc5e12"
+          },
+          "properties": {
+            "algorithm": "ML-KEM hybrid groups",
+            "api": "aws_alb_listener.res_fips_pq ssl_policy",
+            "category": "acceptable",
+            "priority": "inventory",
+            "verdict": "acceptable"
+          }
+        },
+        {
+          "ruleId": "aws-lb-listener-ssl-policy-classical",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "aws_lb_listener.fips_no_pq uses ELBSecurityPolicy-TLS13-1-2-FIPS-2023-04, which has no post-quantum key exchange (documented groups: secp256r1, secp384r1, secp521r1). Classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later. Fix: Set ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09\", the FIPS policy AWS recommends, which AWS documents as supporting X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 on TLS 1.3. AWS describes it as backward compatible: clients that only do TLS 1.3 or TLS 1.2 keep working."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lb/listeners.tf"
+                },
+                "region": {
+                  "startLine": 78,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "f218d8939c49fecbca9180094e3c477e"
+          },
+          "properties": {
+            "algorithm": "secp256r1, secp384r1, secp521r1",
+            "api": "aws_lb_listener.fips_no_pq ssl_policy",
+            "category": "hybrid-disabled",
+            "priority": "hndl",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "aws-lb-listener-ssl-policy-classical",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "aws_lb_listener.nlb_tls uses ELBSecurityPolicy-TLS-1-2-2017-01, which has no post-quantum key exchange (documented groups: secp256r1, secp384r1, secp521r1). Classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later. Fix: Set ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\" (or \"ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09\" for FIPS), which AWS documents as supporting X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 on TLS 1.3. AWS describes it as backward compatible: clients that only do TLS 1.3 or TLS 1.2 keep working."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lb/listeners.tf"
+                },
+                "region": {
+                  "startLine": 92,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "534e39b79ef2904279d6441d68769ad9"
+          },
+          "properties": {
+            "algorithm": "secp256r1, secp384r1, secp521r1",
+            "api": "aws_lb_listener.nlb_tls ssl_policy",
+            "category": "hybrid-disabled",
+            "priority": "hndl",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "aws-lb-listener-ssl-policy-classical",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "aws_lb_listener.rfc9151 uses ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP4-FIPS-2023-07, which has no post-quantum key exchange (documented groups: secp384r1, secp256r1, secp521r1). Classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later. Fix: AWS documents CNSA 2.0 interop policies (ML-KEM-1024) as the next step from RFC 9151: set ssl_policy = \"ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07\" or \"ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP2-FIPS-PQ-2026-07\"; validate client compatibility first."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lb/listeners.tf"
+                },
+                "region": {
+                  "startLine": 106,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "0d72a22b4bd28d16400de220ca34d8d6"
+          },
+          "properties": {
+            "algorithm": "secp384r1, secp256r1, secp521r1",
+            "api": "aws_lb_listener.rfc9151 ssl_policy",
+            "category": "hybrid-disabled",
+            "priority": "hndl",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "aws-lb-listener-ssl-policy-pq",
+          "ruleIndex": 3,
+          "level": "note",
+          "message": {
+            "text": "aws_lb_listener.backend_only_policy uses ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP3-FIPS-PQ-2026-07, which offers hybrid ML-KEM key exchange on TLS 1.3 (documented groups: MLKEM1024, secp384r1). AWS documents this policy as backend-only: it cannot be selected on a listener."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lb/listeners.tf"
+                },
+                "region": {
+                  "startLine": 120,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "34db012e0596ef6a5a8e13aa7ee9f65f"
+          },
+          "properties": {
+            "algorithm": "ML-KEM hybrid groups",
+            "api": "aws_lb_listener.backend_only_policy ssl_policy",
+            "category": "acceptable",
+            "priority": "inventory",
+            "verdict": "acceptable"
+          }
+        },
+        {
+          "ruleId": "aws-lb-listener-ssl-policy-classical",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "aws_lb_listener.from_var_default uses ELBSecurityPolicy-TLS13-1-3-2021-06 (from a variable default or local; callers can override it), which has no post-quantum key exchange (documented groups: x25519, secp256r1, secp384r1, secp521r1). Classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later. Fix: Set ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\" (or \"ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09\" for FIPS), which AWS documents as supporting X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 on TLS 1.3. AWS describes it as backward compatible: clients that only do TLS 1.3 or TLS 1.2 keep working."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lb/variables.tf"
+                },
+                "region": {
+                  "startLine": 21,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "f84720a50cda8c4ceff23a57dbabc88e"
+          },
+          "properties": {
+            "algorithm": "x25519, secp256r1, secp384r1, secp521r1",
+            "api": "aws_lb_listener.from_var_default ssl_policy",
+            "category": "hybrid-disabled",
+            "priority": "hndl",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "aws-lb-listener-ssl-policy-pq",
+          "ruleIndex": 3,
+          "level": "note",
+          "message": {
+            "text": "aws_lb_listener.from_local uses ELBSecurityPolicy-TLS13-1-2-Ext1-PQ-2025-09 (from a variable default or local; callers can override it), which offers hybrid ML-KEM key exchange on TLS 1.3 (documented groups: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, x25519, secp256r1, secp384r1, secp521r1)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lb/variables.tf"
+                },
+                "region": {
+                  "startLine": 28,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "76a74d3e037b3155d52ba3910bdf49cb"
+          },
+          "properties": {
+            "algorithm": "ML-KEM hybrid groups",
+            "api": "aws_lb_listener.from_local ssl_policy",
+            "category": "acceptable",
+            "priority": "inventory",
+            "verdict": "acceptable"
+          }
+        },
+        {
+          "ruleId": "aws-lb-listener-ssl-policy-classical",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "module.alb listeners[\"ex-classical\"] uses ELBSecurityPolicy-TLS13-1-2-Res-2021-06, which has no post-quantum key exchange (documented groups: x25519, secp256r1, secp384r1, secp521r1). Classical groups are classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later. Fix: Set ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\" (or \"ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09\" for FIPS), which AWS documents as supporting X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 on TLS 1.3. AWS describes it as backward compatible: clients that only do TLS 1.3 or TLS 1.2 keep working."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "module/alb.tf"
+                },
+                "region": {
+                  "startLine": 23,
+                  "startColumn": 25
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "ac6dc5b6013f427d6120fae638c67df5"
+          },
+          "properties": {
+            "algorithm": "x25519, secp256r1, secp384r1, secp521r1",
+            "api": "module.alb listeners[\"ex-classical\"] ssl_policy",
+            "category": "hybrid-disabled",
+            "priority": "hndl",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "aws-lb-listener-ssl-policy-pq",
+          "ruleIndex": 3,
+          "level": "note",
+          "message": {
+            "text": "module.alb listeners[\"ex-pq\"] uses ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09, which offers hybrid ML-KEM key exchange on TLS 1.3 (documented groups: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, x25519, secp256r1, secp384r1, secp521r1)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "module/alb.tf"
+                },
+                "region": {
+                  "startLine": 29,
+                  "startColumn": 25
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "a47d83b2112d3b67fd57550caecec84f"
+          },
+          "properties": {
+            "algorithm": "ML-KEM hybrid groups",
+            "api": "module.alb listeners[\"ex-pq\"] ssl_policy",
+            "category": "acceptable",
+            "priority": "inventory",
+            "verdict": "acceptable"
+          }
+        },
+        {
+          "ruleId": "tls-private-key-quantum-vulnerable",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "tls_private_key.rsa4096 generates a key with algorithm RSA-4096. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls/keys.tf"
+                },
+                "region": {
+                  "startLine": 5,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "80c5a8d860f521ad4abe2b754aa183b8"
+          },
+          "properties": {
+            "algorithm": "RSA-4096",
+            "api": "tls_private_key.rsa4096 algorithm",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "tls-private-key-quantum-vulnerable",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "tls_private_key.rsa_default generates a key with algorithm RSA-2048. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls/keys.tf"
+                },
+                "region": {
+                  "startLine": 11,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "50fd1ac598e710a50c85cbdd67ab4012"
+          },
+          "properties": {
+            "algorithm": "RSA-2048",
+            "api": "tls_private_key.rsa_default algorithm",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "tls-private-key-rsa-below-2048",
+          "ruleIndex": 7,
+          "level": "error",
+          "message": {
+            "text": "tls_private_key.rsa1024 generates an RSA key of 1024 bits. That is classically weak as well as quantum-vulnerable. Fix: Use at least 2048 bits today; plan the move to ML-DSA for certificates as TLS stacks and CAs support it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls/keys.tf"
+                },
+                "region": {
+                  "startLine": 15,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "ea384d0d9e92bc46ca9e3a4963822304"
+          },
+          "properties": {
+            "algorithm": "RSA-1024",
+            "api": "tls_private_key.rsa1024 algorithm",
+            "category": "classical-weak",
+            "priority": "signatures",
+            "verdict": "weak"
+          }
+        },
+        {
+          "ruleId": "tls-private-key-quantum-vulnerable",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "tls_private_key.ecdsa_default generates a key with algorithm ECDSA P-224. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. ecdsa_curve is unset, so the provider default P224 applies. Fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls/keys.tf"
+                },
+                "region": {
+                  "startLine": 21,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "876031a49f26de44034a07deeaf1c282"
+          },
+          "properties": {
+            "algorithm": "ECDSA P-224",
+            "api": "tls_private_key.ecdsa_default algorithm",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "tls-private-key-quantum-vulnerable",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "tls_private_key.ecdsa_p256 generates a key with algorithm ECDSA P-256. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls/keys.tf"
+                },
+                "region": {
+                  "startLine": 25,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "e53dc4404bdd2dbc06be33fa3f606a9d"
+          },
+          "properties": {
+            "algorithm": "ECDSA P-256",
+            "api": "tls_private_key.ecdsa_p256 algorithm",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "tls-private-key-quantum-vulnerable",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "tls_private_key.ecdsa_p384 generates a key with algorithm ECDSA P-384. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls/keys.tf"
+                },
+                "region": {
+                  "startLine": 30,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "423251802285d07852d50c7ba5ef3fb3"
+          },
+          "properties": {
+            "algorithm": "ECDSA P-384",
+            "api": "tls_private_key.ecdsa_p384 algorithm",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "tls-private-key-quantum-vulnerable",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "tls_private_key.ed25519 generates a key with algorithm Ed25519. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls/keys.tf"
+                },
+                "region": {
+                  "startLine": 35,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "77477d529f81e742abf0460b84292ea3"
+          },
+          "properties": {
+            "algorithm": "Ed25519",
+            "api": "tls_private_key.ed25519 algorithm",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "tls-self-signed-cert-ecdsa-p256-ca",
+          "ruleIndex": 8,
+          "level": "error",
+          "message": {
+            "text": "tls_self_signed_cert.root_p256 is a self-signed root CA (is_ca_certificate = true) with an ECDSA P-256 key. Chrome intends to stop trusting CA keys that use ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, not broken, but quantum-vulnerable. Fix: Do not use an ECDSA P-256 CA key. Use a P-384 or RSA 3072+ CA key now, and plan the move to ML-DSA when your PKI supports it. Remember the key sits in Terraform state."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls/keys.tf"
+                },
+                "region": {
+                  "startLine": 40,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "010180bd4065243cc2635d91950dd512"
+          },
+          "properties": {
+            "algorithm": "ECDSA P-256",
+            "api": "tls_self_signed_cert.root_p256 private_key_pem",
+            "category": "quantum-vulnerable",
+            "priority": "ecdsa-p256",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "tls-cert-quantum-vulnerable",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "tls_self_signed_cert.root_p384 is a certificate bound to a key with algorithm ECDSA P-384. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot produce post-quantum keys. Use these resources for development and test only, and plan ML-DSA once CAs and clients support it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls/keys.tf"
+                },
+                "region": {
+                  "startLine": 52,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "b989d9af8a658bda6adb81debf327046"
+          },
+          "properties": {
+            "algorithm": "ECDSA P-384",
+            "api": "tls_self_signed_cert.root_p384 private_key_pem",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "tls-cert-quantum-vulnerable",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "tls_self_signed_cert.leaf_p256 is a certificate bound to a key with algorithm ECDSA P-256. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot produce post-quantum keys. Use these resources for development and test only, and plan ML-DSA once CAs and clients support it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls/keys.tf"
+                },
+                "region": {
+                  "startLine": 64,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "358d78ac756fd81cf93b9f0f268305f6"
+          },
+          "properties": {
+            "algorithm": "ECDSA P-256",
+            "api": "tls_self_signed_cert.leaf_p256 private_key_pem",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "tls-cert-quantum-vulnerable",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "tls_cert_request.rsa is a certificate request bound to a key with algorithm RSA-4096. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot produce post-quantum keys. Use these resources for development and test only, and plan ML-DSA once CAs and clients support it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls/keys.tf"
+                },
+                "region": {
+                  "startLine": 74,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "028616d24959db3eded6ccac2ccc1b34"
+          },
+          "properties": {
+            "algorithm": "RSA-4096",
+            "api": "tls_cert_request.rsa private_key_pem",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": [
+            {
+              "level": "note",
+              "message": {
+                "text": "Not assessed: aws_acm_certificate.from_unknown_var: key_algorithm is not a literal or a resolvable variable default or local"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "acm/certs.tf"
+                    },
+                    "region": {
+                      "startLine": 48
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "level": "note",
+              "message": {
+                "text": "Not assessed: not valid Terraform syntax, file skipped"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "edge/broken.tf"
+                    },
+                    "region": {
+                      "startLine": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "level": "note",
+              "message": {
+                "text": "Not assessed: Terraform JSON syntax (.tf.json) is not supported yet"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "edge/json.tf.json"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "level": "note",
+              "message": {
+                "text": "Not assessed: aws_lb_listener.var_without_default: ssl_policy is not a literal or a resolvable variable default or local"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "lb/variables.tf"
+                    },
+                    "region": {
+                      "startLine": 35
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "level": "note",
+              "message": {
+                "text": "Not assessed: aws_lb_listener.function_call: ssl_policy is not a literal or a resolvable variable default or local"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "lb/variables.tf"
+                    },
+                    "region": {
+                      "startLine": 42
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "level": "note",
+              "message": {
+                "text": "Not assessed: aws_lb_listener.unknown_protocol_no_policy: protocol is not resolvable, so whether the default ssl_policy applies is not known"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "lb/variables.tf"
+                    },
+                    "region": {
+                      "startLine": 45
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "level": "note",
+              "message": {
+                "text": "Not assessed: tls_cert_request.from_file: private_key_pem is not a tls_private_key in this directory, so its algorithm is not known"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "tls/keys.tf"
+                    },
+                    "region": {
+                      "startLine": 83
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "level": "note",
+              "message": {
+                "text": "Not assessed: tls_private_key.from_variable: algorithm is not a literal or a resolvable variable default or local"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "tls/keys.tf"
+                    },
+                    "region": {
+                      "startLine": 91
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
