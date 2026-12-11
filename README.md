@@ -4,7 +4,7 @@
 
 pqcscope-infra is the infrastructure sibling of [pqcscope](https://github.com/radumarias/pqcscope). It inventories quantum-vulnerable cryptography in DevOps artefacts: Terraform, Ansible, Helm, Kubernetes manifests, Nginx/HAProxy and other reverse-proxy configs, VPN/IPsec and SSH settings, and committed certificates and keys. It does not scan application source, and it does not probe live endpoints.
 
-It is a single static Go binary and an official GitHub Action (stub). Detection is rule-based static analysis with no LLM in the scan path. One scan emits a CycloneDX 1.7 CBOM (an OID on every algorithm component that has one), SARIF 2.1.0, or a plain-text report.
+It is a single static Go binary and an official GitHub Action. Detection is rule-based static analysis with no LLM in the scan path. One scan emits a CycloneDX 1.7 CBOM (an OID on every algorithm component that has one), SARIF 2.1.0, or a plain-text report.
 
 Licensed under Apache-2.0. The module path is `github.com/radumarias/pqcscope-infra`. It targets Go 1.24 or later.
 
@@ -101,6 +101,29 @@ Planned later: Markdown in the format list, matching [pqcscope](https://github.c
 
 The walk is bounded, and the certificate scan uses the same limits as the config scan: files over 1 MiB, binary files, symlinks and special files are skipped, `.git`, `node_modules` and `.terraform` are not entered, and the walk stops at 200,000 files or 64 directory levels. Scanning this repository reports its own `testdata/` fixtures on purpose.
 
+## GitHub Action
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@v4
+  - uses: radumarias/pqcscope-infra@v0.1.0
+    with:
+      path: .
+      format: sarif            # text, sarif or cbom
+      output: pqcscope-infra.sarif
+      fail-on: ""              # info, low, medium, high or critical; empty never fails
+      no-render: "false"       # "true" skips helm template / kustomize build
+  - uses: github/codeql-action/upload-sarif@v3
+    if: always()
+    with:
+      sarif_file: pqcscope-infra.sarif
+```
+
+The Action builds the CLI from the pinned tag with Go. Inputs are validated and passed through the environment, never interpolated into a shell. Pin a tag or a commit SHA.
+
 ## Six-week plan
 
 Plan of record to the first public tag, starting in the week of 7 December 2026 (Europe/Bucharest). Precision target: 90% on the labelled fixture set.
@@ -110,7 +133,7 @@ Plan of record to the first public tag, starting in the week of 7 December 2026 
 3. **Week 3 — Kubernetes, Helm, cert-manager (started).** Ingress TLS, committed TLS secrets, cert-manager Certificate and Issuer are implemented, with Helm templates read without Helm (see [the rules page](docs/kubernetes-rules.md)). `helm template` is used when Helm is on PATH.
 4. **Week 4 — HAProxy, Apache, Caddy, Envoy, Ansible (done).** Directive-aware rules and playbooks that emit those configs; see [the rules page](docs/server-rules.md).
 5. **Week 5 — VPN, WireGuard note, databases, Azure and Google Terraform (done).** See [VPN and database rules](docs/vpn-database-rules.md) and [Azure and Google rules](docs/terraform-azure-google-rules.md). Flag unverified vendor APIs as research; do not invent snippets.
-6. **Week 6 — precision, Action, docs, v0.1 tag.** Triage false positives, publish the GitHub Action, tag v0.1. Do not slip application-source rules into this tag.
+6. **Week 6 — precision, Action, docs, v0.1 tag (done: v0.1.0, see [CHANGELOG](CHANGELOG.md) and [precision triage](docs/precision.md)).** Triage false positives, publish the GitHub Action, tag v0.1. Do not slip application-source rules into this tag.
 
 ## Develop
 

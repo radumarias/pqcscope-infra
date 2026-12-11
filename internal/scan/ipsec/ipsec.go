@@ -8,7 +8,8 @@
 // A proposal is a dash-separated list of algorithms; proposals are comma
 // separated. An IKE proposal list is reported only when every proposal names
 // a recognised classical Diffie-Hellman group and none names an ML-KEM (or
-// other post-quantum) key exchange. ESP proposals are not reported: the IKE
+// other post-quantum) key exchange. An additional key exchange (ke1_ ... ke7_)
+// counts only by its algorithm: ke1_modp4096 is classical. ESP proposals are not reported: the IKE
 // SA protects the CHILD_SA keys, so the IKE proposal is what matters.
 package ipsec
 
@@ -31,7 +32,7 @@ func Likely(src []byte) bool {
 
 var (
 	classicalKE = regexp.MustCompile("^(modp\\d+s?\\d*|ecp\\d+(bp)?|curve25519|x25519|curve448|x448|dh\\d+|ffdhe\\d+)$")
-	pqKE        = regexp.MustCompile("(mlkem|kyber|frodo|bike|hqc|ke[1-7]_)")
+	pqKE        = regexp.MustCompile("(mlkem|kyber|frodo|bike|hqc)")
 )
 
 const ikeFix = "Add an ML-KEM additional key exchange to the IKE proposal (strongSwan 6.0+: for example aes256gcm16-prfsha384-x25519-ke1_mlkem768) and keep a classical group for interoperability. " +

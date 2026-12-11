@@ -1,10 +1,10 @@
 # Copyright 2026 Radu Marias
 # SPDX-License-Identifier: Apache-2.0
 #
-# Official GitHub Action stub for pqcscope-infra (Apache-2.0).
-# The scan command covers nginx, OpenSSH, committed certificates and keys, and
-# Terraform so far; this Action builds the CLI and runs it so the wiring can be
-# filled in during week 6.
+# Official GitHub Action for pqcscope-infra (Apache-2.0). It builds the CLI
+# from this repository at the ref you pin (for example @v0.1.0) and scans the
+# given path. Upload the SARIF with github/codeql-action/upload-sarif to see
+# findings in code scanning, or gate the job with fail-on.
 #
 # Inputs never reach a shell as code: they are passed to the run steps through
 # env and read as quoted variables, and format, path and output are validated
@@ -28,6 +28,14 @@ inputs:
     description: Output file path
     required: false
     default: "pqcscope-infra.sarif"
+  fail-on:
+    description: Fail the step when a finding at or above this severity is reported (info, low, medium, high or critical; empty never fails)
+    required: false
+    default: ""
+  no-render:
+    description: Set to "true" to skip helm template and kustomize build even when the tools are on PATH
+    required: false
+    default: "false"
   go-version:
     description: Go toolchain used to build pqcscope-infra from this Action repository
     required: false
@@ -42,6 +50,8 @@ runs:
         PQCSCOPE_INFRA_FORMAT: ${{ inputs.format }}
         PQCSCOPE_INFRA_OUTPUT: ${{ inputs.output }}
         PQCSCOPE_INFRA_GO_VERSION: ${{ inputs.go-version }}
+        PQCSCOPE_INFRA_FAIL_ON: ${{ inputs.fail-on }}
+        PQCSCOPE_INFRA_NO_RENDER_INPUT: ${{ inputs.no-render }}
       run: |
         set -euo pipefail
         fail() { printf '::error title=pqcscope-infra::%s\n' "$1"; exit 1; }
@@ -55,6 +65,14 @@ runs:
         case "$PQCSCOPE_INFRA_OUTPUT" in -*) fail "output must not start with '-'" ;; esac
         case "$PQCSCOPE_INFRA_PATH$PQCSCOPE_INFRA_OUTPUT" in
           *$'\n'*|*$'\r'*) fail "path and output must be a single line" ;;
+        esac
+        case "$PQCSCOPE_INFRA_FAIL_ON" in
+          ""|info|low|medium|high|critical) ;;
+          *) fail "fail-on must be empty, info, low, medium, high or critical" ;;
+        esac
+        case "$PQCSCOPE_INFRA_NO_RENDER_INPUT" in
+          true|false) ;;
+          *) fail "no-render must be true or false" ;;
         esac
         [[ "$PQCSCOPE_INFRA_GO_VERSION" =~ ^(stable|oldstable|[0-9]+(\.[0-9]+){0,2}(\.x)?)$ ]] || fail "go-version must be stable, oldstable or look like 1.24, 1.24.3 or 1.24.x"
 
@@ -80,9 +98,11 @@ runs:
         PQCSCOPE_INFRA_PATH: ${{ inputs.path }}
         PQCSCOPE_INFRA_FORMAT: ${{ inputs.format }}
         PQCSCOPE_INFRA_OUTPUT: ${{ inputs.output }}
+        PQCSCOPE_INFRA_FAIL_ON: ${{ inputs.fail-on }}
+        PQCSCOPE_INFRA_NO_RENDER_INPUT: ${{ inputs.no-render }}
       run: |
         set -euo pipefail
-        "$RUNNER_TEMP/pqcscope-infra-bin/pqcscope-infra" scan \
-          --format "$PQCSCOPE_INFRA_FORMAT" \
-          --output "$PQCSCOPE_INFRA_OUTPUT" \
-          -- "$PQCSCOPE_INFRA_PATH"
+        args=(scan --format "$PQCSCOPE_INFRA_FORMAT" --output "$PQCSCOPE_INFRA_OUTPUT")
+        if [ -n "$PQCSCOPE_INFRA_FAIL_ON" ]; then args+=(--fail-on "$PQCSCOPE_INFRA_FAIL_ON"); fi
+        if [ "$PQCSCOPE_INFRA_NO_RENDER_INPUT" = "true" ]; then args+=(--no-render); fi
+        "$RUNNER_TEMP/pqcscope-infra-bin/pqcscope-infra" "${args[@]}" -- "$PQCSCOPE_INFRA_PATH"
