@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- I2: group-list ratings (pq-on, pq-available, classical-only) and stack-version pinning for go.mod and container base images ([docs/ratings.md](docs/ratings.md)).
+- I4: offline pcap and pcapng reading of TLS and SSH handshakes; never connects anywhere ([docs/pcap.md](docs/pcap.md)).
+
 ## v0.1.0 (11 December 2026)
 
 This is the first tagged release. pqcscope-infra is a static, rule-based scanner for quantum-vulnerable cryptography in infrastructure configs. It emits text, SARIF 2.1.0 and a CycloneDX 1.7 CBOM.
