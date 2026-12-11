@@ -45,9 +45,9 @@ A configuration that leaves out or turns off hybrid post-quantum key exchange (f
 | Databases | PostgreSQL, MySQL/MariaDB, Redis/Valkey and MongoDB TLS group and protocol settings |
 | SSH | `sshd_config` / `ssh_config` `KexAlgorithms`, host key algorithms, and committed host keys |
 
-Out of scope: application source (that is [pqcscope](https://github.com/radumarias/pqcscope)), applying changes to a cluster, and invented vendor APIs. Live TLS or SSH probing is opt-in and post-v0.1: it runs only against targets you list or confirm, never by default (roadmap item I1).
+Out of scope: application source (that is [pqcscope](https://github.com/radumarias/pqcscope)), applying changes to a cluster, and invented vendor APIs. Live TLS or SSH probing is opt-in and post-v0.1: the separate `probe` command runs only against targets you list or confirm, never by default, and `scan` itself never connects anywhere (see [I1](docs/probe.md)).
 
-Also post-v0.1: group-list ratings and stack pinning ([I2](docs/ratings.md)) and offline pcap reading of TLS and SSH handshakes, which connects to nothing ([I4](docs/pcap.md)).
+Also post-v0.1: group-list ratings and stack pinning ([I2](docs/ratings.md)) and offline pcap reading of TLS and SSH handshakes, which connects to nothing ([I4](docs/pcap.md)). `scan --emit-targets FILE` writes probe-target candidates from nginx and sshd configs for review ([I1](docs/probe.md)).
 
 ## Install
 

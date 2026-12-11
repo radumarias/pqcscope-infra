@@ -4,6 +4,7 @@
 
 - I2: group-list ratings (pq-on, pq-available, classical-only) and stack-version pinning for go.mod and container base images ([docs/ratings.md](docs/ratings.md)).
 - I4: offline pcap and pcapng reading of TLS and SSH handshakes; never connects anywhere ([docs/pcap.md](docs/pcap.md)).
+- I1: opt-in live probing (`pqcscope-infra probe`) of explicit or confirmed TLS and SSH targets, rated classical, pq-offered, pq-preferred or pq-required, and `scan --emit-targets` probe-target candidates from nginx and sshd ([docs/probe.md](docs/probe.md)).
 
 ## v0.1.0 (11 December 2026)
 

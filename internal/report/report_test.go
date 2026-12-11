@@ -97,8 +97,8 @@ func TestSARIFStructure(t *testing.T) {
 	for _, r := range rules.All() {
 		sevOf[r.ID] = r.Severity
 	}
-	wantScore := map[string]string{"high": "8.0", "medium": "5.5"}
-	wantLevel := map[string]string{"high": "error", "medium": "warning"}
+	wantScore := map[string]string{"high": "8.0", "medium": "5.5", "low": "2.0"}
+	wantLevel := map[string]string{"high": "error", "medium": "warning", "low": "note"}
 	for _, r := range drules {
 		m := r.(map[string]any)
 		props := m["properties"].(map[string]any)

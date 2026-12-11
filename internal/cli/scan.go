@@ -18,6 +18,7 @@ import (
 	"github.com/radumarias/pqcscope-infra/internal/report/cbom"
 	"github.com/radumarias/pqcscope-infra/internal/result"
 	"github.com/radumarias/pqcscope-infra/internal/scan"
+	"github.com/radumarias/pqcscope-infra/internal/targets"
 	"github.com/radumarias/pqcscope-infra/internal/tfscan"
 	"github.com/radumarias/pqcscope-infra/internal/version"
 )
@@ -28,6 +29,7 @@ func newScanCmd() *cobra.Command {
 		output   string
 		failOn   string
 		noRender bool
+		emit     string
 	)
 	cmd := &cobra.Command{
 		Use:   "scan <path>",
@@ -89,6 +91,7 @@ func newScanCmd() *cobra.Command {
 				}
 				body = append(body, certscan.Inventory(certs)...)
 				body = append(body, report.RatingsText(append(append([]scan.Rating(nil), stats.Ratings...), scan.RatingsFrom(results)...))...)
+				body = append(body, targets.Summary(stats.Candidates, emit)...)
 			case "sarif":
 				extra := report.Extra{Rules: append(append(certscan.Rules(), tfscan.Rules()...), k8sscan.Rules()...)}
 				for _, sk := range certs.Skipped {
@@ -110,6 +113,17 @@ func newScanCmd() *cobra.Command {
 					return err
 				}
 			}
+			if emit != "" {
+				// Candidates are written to their own file and never affect
+				// the report's findings or --fail-on.
+				cb, err := targets.MarshalCandidates(stats.Candidates)
+				if err != nil {
+					return err
+				}
+				if err := writeOutput(nil, emit, cb); err != nil {
+					return err
+				}
+			}
 			if err := writeOutput(cmd.OutOrStdout(), output, body); err != nil {
 				return err
 			}
@@ -122,6 +136,7 @@ func newScanCmd() *cobra.Command {
 	cmd.Flags().StringVar(&format, "format", "text", "Output format: text, sarif, or cbom (CycloneDX 1.7 JSON)")
 	cmd.Flags().StringVar(&output, "output", "", "Write the report to this file (default: stdout)")
 	cmd.Flags().BoolVar(&noRender, "no-render", false, "Do not run helm template, kustomize build or kubectl kustomize; read charts and overlays with the built-in parser (also PQCSCOPE_INFRA_NO_RENDER=1)")
+	cmd.Flags().StringVar(&emit, "emit-targets", "", "Also write probe-target candidates (YAML) to this file. Nothing is probed; see docs/probe.md")
 	cmd.Flags().StringVar(&failOn, "fail-on", "", "Exit with status 2 if any finding is at or above this severity (info, low, medium, high, critical)")
 	return cmd
 }
