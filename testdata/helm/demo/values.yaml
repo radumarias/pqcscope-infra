@@ -1,0 +1,14 @@
+# pqcscope-infra test fixture chart values.
+certificate:
+  enabled: true
+  algorithm: ECDSA
+  size: 256
+  isCA: true
+ingress:
+  enabled: true
+  ciphers: "AES128-SHA256:AES256-SHA256"
+# ingress-nginx subchart settings, as in the ingress-nginx chart's values.
+ingress-nginx:
+  controller:
+    config:
+      ssl-ecdh-curve: "secp384r1:prime256v1"

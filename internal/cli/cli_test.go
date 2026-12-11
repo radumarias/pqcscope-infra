@@ -62,9 +62,13 @@ func TestScanFixturesText(t *testing.T) {
 		"ssh/etc/ssh/sshd_config:4: HIGH [openssh-kex-algorithms-classical-only]",
 		// The fixture tree also holds committed certificates and keys, which
 		// the same scan reports (see scan_certs_test.go).
-		// testdata/terraform adds 29 Terraform findings.
-		"80 findings (critical: 3, high: 42, medium: 23, low: 4, info: 8); 8 config files and 28 certificate/key files analyzed",
+		// testdata/terraform adds 29 Terraform findings, and testdata/kubernetes,
+		// testdata/cert-manager and testdata/helm add 17 more. The chart's
+		// _helpers.tpl counts as a config file because the nginx detector
+		// reads *.tpl.
+		"97 findings (critical: 6, high: 47, medium: 32, low: 4, info: 8); 9 config files and 28 certificate/key files analyzed",
 		"Terraform files scanned: 6",
+		"Kubernetes, Helm and cert-manager files scanned: 10",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q:\n%s", want, out)

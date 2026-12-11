@@ -1,0 +1,54 @@
+# pqcscope-infra test fixture. The keys and certificates here were generated for
+# these tests only and protect nothing.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: legacy
+  namespace: web
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-ciphers: "AES128-GCM-SHA256:AES256-GCM-SHA384:AES256-SHA"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [app.test.invalid]
+      secretName: app-tls
+  rules:
+    - host: app.test.invalid
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: forward-secret
+  namespace: web
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-ciphers: "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256"
+spec:
+  tls:
+    - hosts: [fs.test.invalid]
+      secretName: secret-from-elsewhere
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shim
+  namespace: web
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    cert-manager.io/private-key-algorithm: ECDSA
+    cert-manager.io/private-key-size: "384"
+spec:
+  tls:
+    - hosts: [shim.test.invalid]
+      secretName: shim-tls
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shim-defaults
+  namespace: web
+  annotations:
+    cert-manager.io/issuer: internal-ca
+spec:
+  tls:
+    - hosts: [defaults.test.invalid]
+      secretName: defaults-tls

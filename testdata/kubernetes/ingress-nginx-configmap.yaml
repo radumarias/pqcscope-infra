@@ -1,0 +1,11 @@
+# pqcscope-infra test fixture. The keys and certificates here were generated for
+# these tests only and protect nothing.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingress-nginx-controller
+  namespace: ingress-nginx
+data:
+  ssl-ecdh-curve: "X25519:prime256v1:secp384r1"
+  ssl-protocols: "TLSv1.2"
+  ssl-ciphers: "AES256-SHA:AES128-SHA"

@@ -13,6 +13,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/radumarias/pqcscope-infra/internal/certscan"
+	"github.com/radumarias/pqcscope-infra/internal/k8sscan"
 	"github.com/radumarias/pqcscope-infra/internal/report"
 	"github.com/radumarias/pqcscope-infra/internal/report/cbom"
 	"github.com/radumarias/pqcscope-infra/internal/result"
@@ -34,7 +35,8 @@ func newScanCmd() *cobra.Command {
 			"for committed certificate and key material, and for quantum-vulnerable TLS settings in Terraform.\n\n" +
 			"Implemented so far: nginx ssl_ecdh_curve, OpenSSH KexAlgorithms, the certificate and key inventory " +
 			"(including the ECDSA P-256 CA check), and Terraform (.tf) for AWS load balancer listener ssl_policy, " +
-			"ACM key_algorithm and the hashicorp/tls provider. Other surfaces are not scanned yet.",
+			"ACM key_algorithm and the hashicorp/tls provider, and Kubernetes manifests, Helm charts and cert-manager resources (TLS Secrets, " +
+			"ingress-nginx TLS settings, cert-manager private keys). Other surfaces are not scanned yet.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if _, err := os.Stat(args[0]); err != nil {
@@ -64,6 +66,12 @@ func newScanCmd() *cobra.Command {
 				return err
 			}
 			results = append(results, tf.Results...)
+			// Kubernetes, Helm and cert-manager findings too.
+			k8s, err := k8sscan.Scan(args[0])
+			if err != nil {
+				return err
+			}
+			results = append(results, k8s.Results...)
 			config := append([]result.Result(nil), results...)
 			results = append(results, certs.Results...)
 			result.Sort(results)
@@ -75,13 +83,19 @@ func newScanCmd() *cobra.Command {
 				if tf.FilesScanned > 0 || len(tf.NotAssessed) > 0 {
 					body = append(body, tfscan.Summary(tf)...)
 				}
+				if k8s.FilesScanned > 0 || len(k8s.NotAssessed) > 0 {
+					body = append(body, k8sscan.Summary(k8s)...)
+				}
 				body = append(body, certscan.Inventory(certs)...)
 			case "sarif":
-				extra := report.Extra{Rules: append(certscan.Rules(), tfscan.Rules()...)}
+				extra := report.Extra{Rules: append(append(certscan.Rules(), tfscan.Rules()...), k8sscan.Rules()...)}
 				for _, sk := range certs.Skipped {
 					extra.NotAssessed = append(extra.NotAssessed, report.NotAssessed{Path: sk.Path, Line: sk.Line, Reason: sk.Reason})
 				}
 				for _, na := range tf.NotAssessed {
+					extra.NotAssessed = append(extra.NotAssessed, report.NotAssessed{Path: na.Path, Line: na.Line, Reason: na.Reason})
+				}
+				for _, na := range k8s.NotAssessed {
 					extra.NotAssessed = append(extra.NotAssessed, report.NotAssessed{Path: na.Path, Line: na.Line, Reason: na.Reason})
 				}
 				body, err = report.SARIFWith(results, extra)

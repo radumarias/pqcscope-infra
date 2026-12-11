@@ -1,0 +1,4 @@
+apiVersion: v2
+name: demo
+description: pqcscope-infra test fixture chart
+version: 0.1.0

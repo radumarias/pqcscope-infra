@@ -1,0 +1,26 @@
+{{- if .Values.certificate.enabled }}
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "demo.fullname" . }}-ca
+spec:
+  isCA: {{ .Values.certificate.isCA }}
+  secretName: {{ include "demo.fullname" . }}-ca
+  privateKey:
+    algorithm: {{ .Values.certificate.algorithm }}
+    size: {{ .Values.certificate.size }}
+  issuerRef:
+    name: {{ .Values.issuerName | default "selfsigned" }}
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "demo.fullname" . }}-leaf
+spec:
+  secretName: {{ include "demo.fullname" . }}-leaf
+  privateKey:
+    algorithm: {{ .Values.leaf.algorithm }}
+  issuerRef:
+    name: {{ include "demo.fullname" . }}-ca
+{{- end }}
