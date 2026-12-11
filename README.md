@@ -77,7 +77,7 @@ pqcscope-infra version
 | --- | --- |
 | `--format` | `text` (default), `sarif` or `cbom` (CycloneDX 1.7 JSON) |
 | `--output` | Write the report to this file instead of stdout |
-| `--no-render` | Do not run `helm template` (or other renderers); read charts with the built-in values filling. Also `P`CSCOPE_INFRA_NO_RENDER=1` |
+| `--no-render` | Do not run `helm template`, `kustomize build` or `kubectl kustomize`; read charts and overlays with the built-in parser. Also `PQCSCOPE_INFRA_NO_RENDER=1` |
 | `--fail-on` | Exit 2 if any finding is at or above this severity (`info`, `low`, `medium`, `high`, `critical`); the report is still written |
 
 Anything the Terraform scan could not judge (a variable with no default, a function call, a `.tf.json` file) is listed under **Not assessed** in text output and as SARIF `toolExecutionNotifications`.
