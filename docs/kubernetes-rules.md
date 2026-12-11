@@ -38,7 +38,7 @@ A directory with `Chart.yaml` is a chart.
 
 When `helm` is on PATH, the scanner runs `helm template pqcscope .` in the chart directory, with the chart's own `values.yaml` and any dependencies already in `charts/`. Each rendered document is attributed to its template through helm's `# Source:` comment. Findings from rendered documents carry the template path but no line number, because rendered lines do not match template lines. The scanner never runs `helm dependency build` (it would fetch from the network); a chart whose dependencies are missing fails to render.
 
-If helm is missing, if rendering fails (the reason is listed as not assessed against `Chart.yaml`), or with `--no-render` or `P`CSCOPE_INFRA_NO_RENDER=1`, the templates are read without Helm:
+If helm is missing, if rendering fails (the reason is listed as not assessed against `Chart.yaml`), or with `--no-render` or `PQCSCOPE_INFRA_NO_RENDER=1`, the templates are read without Helm:
 
 - `{{ .Values.a.b }}` is filled in from the chart's `values.yaml`. A `| default "x"` pipe is used when the value is missing, and `| quote` is honoured.
 - A line that holds only a template action (`{{- if … }}`, `{{- end }}`) is dropped, so every conditional branch is read. Identical findings from both branches are reported once.
@@ -58,7 +58,6 @@ Things the scanner sees but cannot judge are listed under **Not assessed (Kubern
 ## Not implemented yet
 
 - Helm `--set` overrides, extra values files and fetching chart dependencies
-- Kustomize overlays and patches
 - Gateway API, Istio, Linkerd, Traefik and other ingress controllers' TLS settings
 - Validity dates of certificates in TLS Secrets (the certificate inventory covers PEM files)
 - cert-manager `CertificateRequest`, `Issuer` ACME account keys, Vault and Venafi issuers
@@ -68,7 +67,7 @@ Things the scanner sees but cannot judge are listed under **Not assessed (Kubern
 
 A directory with `kustomization.yaml` (or `kustomization.yml`) is an overlay.
 
-When `kustomize build`, or else `kubectl kustomize`, is on PATH (and rendering is not turned off with `--no-render` or `P`CSCOPE_INFRA_NO_RENDER=1`), the scanner renders each overlay. Rendered objects are reported against the kustomization file with no line number. A finding for an object that a file in the tree already reports (same rule, kind, name, algorithm and severity) is not repeated, so a base that an overlay leaves alone is reported once. If the build fails, for example because a remote resource cannot be fetched, the reason is listed as not assessed and the built-in parser takes over.
+When `kustomize build`, or else `kubectl kustomize`, is on PATH (and rendering is not turned off with `--no-render` or `PQCSCOPE_INFRA_NO_RENDER=1`), the scanner renders each overlay. Rendered objects are reported against the kustomization file with no line number. A finding for an object that a file in the tree already reports (same rule, kind, name, algorithm and severity) is not repeated, so a base that an overlay leaves alone is reported once. If the build fails, for example because a remote resource cannot be fetched, the reason is listed as not assessed and the built-in parser takes over.
 
 Without a renderer, the built-in parser reads:
 
