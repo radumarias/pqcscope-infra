@@ -27,8 +27,20 @@ type sarifLog struct {
 }
 
 type sarifRun struct {
-	Tool    sarifTool     `json:"tool"`
-	Results []sarifResult `json:"results"`
+	Tool        sarifTool         `json:"tool"`
+	Results     []sarifResult     `json:"results"`
+	Invocations []sarifInvocation `json:"invocations,omitempty"`
+}
+
+type sarifInvocation struct {
+	ExecutionSuccessful bool                `json:"executionSuccessful"`
+	Notifications       []sarifNotification `json:"toolExecutionNotifications,omitempty"`
+}
+
+type sarifNotification struct {
+	Level     string          `json:"level"`
+	Message   sarifText       `json:"message"`
+	Locations []sarifLocation `json:"locations,omitempty"`
 }
 
 type sarifTool struct {
@@ -67,6 +79,7 @@ type sarifResult struct {
 	Message             sarifText         `json:"message"`
 	Locations           []sarifLocation   `json:"locations"`
 	PartialFingerprints map[string]string `json:"partialFingerprints"`
+	Properties          map[string]any    `json:"properties"`
 }
 
 type sarifLocation struct {
@@ -88,9 +101,31 @@ type sarifRegion struct {
 	StartColumn int `json:"startColumn,omitempty"`
 }
 
+// NotAssessed is material a scanner saw but could not assess. It is written as
+// a SARIF toolExecutionNotification so a clean report is not mistaken for a
+// complete one.
+type NotAssessed struct {
+	Path   string
+	Line   int // 0 if unknown
+	Reason string
+}
+
+// Extra carries what the nginx/sshd scan does not know about: the rules of the
+// other detectors (for example the certificate rules) and what they could not
+// assess.
+type Extra struct {
+	Rules       []rules.Rule
+	NotAssessed []NotAssessed
+}
+
 // SARIF renders results as a SARIF 2.1.0 log. Output is deterministic.
-func SARIF(rs []result.Result) ([]byte, error) {
-	all := rules.All()
+func SARIF(rs []result.Result) ([]byte, error) { return SARIFWith(rs, Extra{}) }
+
+// SARIFWith renders results from every detector as one SARIF 2.1.0 log. The
+// rules in extra follow the built-in ones, and results are matched to rules by
+// id, so findings from all detectors share one rule table.
+func SARIFWith(rs []result.Result, extra Extra) ([]byte, error) {
+	all := append(rules.All(), extra.Rules...)
 	index := map[string]int{}
 	drules := make([]sarifRule, 0, len(all))
 	for i, r := range all {
@@ -119,6 +154,13 @@ func SARIF(rs []result.Result) ([]byte, error) {
 			PartialFingerprints: map[string]string{
 				"pqcscopeInfra/v1": fingerprint(r),
 			},
+			Properties: map[string]any{
+				"severity":  r.Severity,
+				"algorithm": r.Algorithm,
+				"oid":       r.OID,
+				"category":  string(r.Category),
+				"verdict":   string(r.Verdict),
+			},
 		}
 		loc := sarifPhysical{ArtifactLocation: sarifArtifact{URI: (&url.URL{Path: r.File}).EscapedPath(), URIBaseID: "%SRCROOT%"}}
 		if r.Line > 0 {
@@ -127,13 +169,29 @@ func SARIF(rs []result.Result) ([]byte, error) {
 		res.Locations = []sarifLocation{{PhysicalLocation: loc}}
 		results = append(results, res)
 	}
+	run := sarifRun{
+		Tool:    sarifTool{Driver: sarifDriver{Name: "pqcscope-infra", Version: version.Version, InformationURI: infoURI, Rules: drules}},
+		Results: results,
+	}
+	if len(extra.NotAssessed) > 0 {
+		notes := make([]sarifNotification, 0, len(extra.NotAssessed))
+		for _, n := range extra.NotAssessed {
+			loc := sarifPhysical{ArtifactLocation: sarifArtifact{URI: (&url.URL{Path: n.Path}).EscapedPath(), URIBaseID: "%SRCROOT%"}}
+			if n.Line > 0 {
+				loc.Region = &sarifRegion{StartLine: n.Line}
+			}
+			notes = append(notes, sarifNotification{
+				Level:     "note",
+				Message:   sarifText{"Not assessed: " + n.Reason},
+				Locations: []sarifLocation{{PhysicalLocation: loc}},
+			})
+		}
+		run.Invocations = []sarifInvocation{{ExecutionSuccessful: true, Notifications: notes}}
+	}
 	log := sarifLog{
 		Schema:  sarifSchema,
 		Version: "2.1.0",
-		Runs: []sarifRun{{
-			Tool:    sarifTool{Driver: sarifDriver{Name: "pqcscope-infra", Version: version.Version, InformationURI: infoURI, Rules: drules}},
-			Results: results,
-		}},
+		Runs:    []sarifRun{run},
 	}
 	b, err := json.MarshalIndent(log, "", "  ")
 	if err != nil {

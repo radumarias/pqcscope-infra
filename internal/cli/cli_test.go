@@ -60,7 +60,9 @@ func TestScanFixturesText(t *testing.T) {
 	for _, want := range []string{
 		"nginx/positive.conf:5: HIGH [nginx-ssl-ecdh-curve-classical-only]",
 		"ssh/etc/ssh/sshd_config:4: HIGH [openssh-kex-algorithms-classical-only]",
-		"19 findings (high: 19); 8 files analyzed",
+		// The fixture tree also holds committed certificates and keys, which
+		// the same scan reports (see scan_certs_test.go).
+		"51 findings (critical: 2, high: 32, medium: 10, low: 4, info: 3); 8 config files and 28 certificate/key files analyzed",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q:\n%s", want, out)
@@ -98,8 +100,13 @@ func TestScanFailOn(t *testing.T) {
 	if !errors.As(err, &ee) || ee.Code != 2 {
 		t.Fatalf("want ExitError code 2, got %v", err)
 	}
-	if _, err := run(t, "scan", fixtures, "--fail-on", "critical"); err != nil {
-		t.Fatalf("critical gate should pass: %v", err)
+	// The config fixtures alone top out at high; the certificate fixtures add
+	// critical findings (self-signed P-256 roots).
+	if _, err := run(t, "scan", fixtures+"/nginx", "--fail-on", "critical"); err != nil {
+		t.Fatalf("critical gate should pass on the nginx fixtures: %v", err)
+	}
+	if _, err := run(t, "scan", fixtures, "--fail-on", "critical"); err == nil {
+		t.Fatal("critical gate should fail: the fixtures hold a self-signed P-256 root CA")
 	}
 	if _, err := run(t, "scan", t.TempDir(), "--fail-on", "info"); err != nil {
 		t.Fatalf("no findings should pass: %v", err)
@@ -121,15 +128,11 @@ func TestScanFailOnStillWritesReport(t *testing.T) {
 	}
 }
 
-func TestScanUnknownAndUnimplementedFormats(t *testing.T) {
+func TestScanUnknownFormat(t *testing.T) {
 	t.Parallel()
-	dir := t.TempDir()
-	if _, err := run(t, "scan", dir, "--format", "xml"); err == nil {
-		t.Fatal("expected error for unknown format")
-	}
-	_, err := run(t, "scan", dir, "--format", "cbom")
-	if err == nil || !strings.Contains(err.Error(), "not implemented") {
-		t.Fatalf("cbom should report not implemented, got %v", err)
+	_, err := run(t, "scan", t.TempDir(), "--format", "xml")
+	if err == nil || !strings.Contains(err.Error(), "want text, sarif, or cbom") {
+		t.Fatalf("expected an unknown-format error, got %v", err)
 	}
 }
 

@@ -12,9 +12,12 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/radumarias/pqcscope-infra/internal/certscan"
 	"github.com/radumarias/pqcscope-infra/internal/report"
+	"github.com/radumarias/pqcscope-infra/internal/report/cbom"
 	"github.com/radumarias/pqcscope-infra/internal/result"
 	"github.com/radumarias/pqcscope-infra/internal/scan"
+	"github.com/radumarias/pqcscope-infra/internal/version"
 )
 
 func newScanCmd() *cobra.Command {
@@ -26,8 +29,10 @@ func newScanCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "scan <path>",
 		Short: "Scan a path for quantum-vulnerable cryptography in infrastructure configs",
-		Long: "Scan a path for infrastructure configuration that disables or omits hybrid post-quantum key exchange.\n\n" +
-			"Implemented so far: nginx ssl_ecdh_curve and OpenSSH KexAlgorithms. Other surfaces are not scanned yet.",
+		Long: "Scan a path for infrastructure configuration that disables or omits hybrid post-quantum key exchange, " +
+			"and for committed certificate and key material.\n\n" +
+			"Implemented so far: nginx ssl_ecdh_curve, OpenSSH KexAlgorithms, and the certificate and key inventory " +
+			"(including the ECDSA P-256 CA check). Other surfaces are not scanned yet.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if _, err := os.Stat(args[0]); err != nil {
@@ -45,13 +50,31 @@ func newScanCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			// Certificate findings share the result type, severity gate and
+			// report writers with the config detectors.
+			certs, err := certscan.Scan(args[0])
+			if err != nil {
+				return err
+			}
+			config := append([]result.Result(nil), results...)
+			results = append(results, certs.Results...)
+			result.Sort(results)
 
 			var body []byte
 			switch f {
 			case "text":
-				body = report.Text(results, stats)
+				body = append(report.TextWithCerts(results, stats, certs.FilesScanned), certscan.Inventory(certs)...)
 			case "sarif":
-				body, err = report.SARIF(results)
+				extra := report.Extra{Rules: certscan.Rules()}
+				for _, sk := range certs.Skipped {
+					extra.NotAssessed = append(extra.NotAssessed, report.NotAssessed{Path: sk.Path, Line: sk.Line, Reason: sk.Reason})
+				}
+				body, err = report.SARIFWith(results, extra)
+				if err != nil {
+					return err
+				}
+			case "cbom":
+				body, err = cbom.Render(cbom.Meta{ToolName: "pqcscope-infra", ToolVersion: version.Version, Target: args[0]}, config, certs)
 				if err != nil {
 					return err
 				}
@@ -65,23 +88,23 @@ func newScanCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&format, "format", "text", "Output format: text or sarif (cbom is not implemented yet)")
+	cmd.Flags().StringVar(&format, "format", "text", "Output format: text, sarif, or cbom (CycloneDX 1.7 JSON)")
 	cmd.Flags().StringVar(&output, "output", "", "Write the report to this file (default: stdout)")
 	cmd.Flags().StringVar(&failOn, "fail-on", "", "Exit with status 2 if any finding is at or above this severity (info, low, medium, high, critical)")
 	return cmd
 }
 
-// normalizeFormat maps accepted spellings to "text" or "sarif".
+// normalizeFormat maps accepted spellings to "text", "sarif" or "cbom".
 func normalizeFormat(format string) (string, error) {
 	switch strings.ToLower(strings.TrimSpace(format)) {
 	case "text", "txt", "md":
 		return "text", nil
 	case "sarif":
 		return "sarif", nil
-	case "cbom":
-		return "", fmt.Errorf("--format cbom is not implemented yet")
+	case "cbom", "cyclonedx":
+		return "cbom", nil
 	default:
-		return "", fmt.Errorf("unknown --format %q (want text or sarif)", format)
+		return "", fmt.Errorf("unknown --format %q (want text, sarif, or cbom)", format)
 	}
 }
 

@@ -1,0 +1,1275 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "pqcscope-infra",
+          "version": "0.0.0-dev",
+          "informationUri": "https://github.com/radumarias/pqcscope-infra",
+          "rules": [
+            {
+              "id": "cert-ecdsa-p256-ca",
+              "name": "cert-ecdsa-p256-ca",
+              "shortDescription": {
+                "text": "ECDSA P-256 CA certificate"
+              },
+              "fullDescription": {
+                "text": "A CA certificate whose key is ECDSA P-256. Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, with no confirmed classical break, but quantum-vulnerable. Self-signed (root) CAs are critical; other CA certificates are high."
+              },
+              "help": {
+                "text": "Sources: https://blog.google/security/keeping-https-connections-safe-in-chrome/; NIST IR 8547: RSA, ECDSA and EdDSA deprecated after 2030 and disallowed after 2035"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "precision": "high",
+                "security-severity": "9.5",
+                "tags": [
+                  "security",
+                  "post-quantum",
+                  "ecdsa-p256",
+                  "certificates"
+                ]
+              }
+            },
+            {
+              "id": "cert-not-after-2030",
+              "name": "cert-not-after-2030",
+              "shortDescription": {
+                "text": "RSA, ECDSA or EdDSA certificate valid past 2030"
+              },
+              "fullDescription": {
+                "text": "The certificate's not-after date is after 2030, when NIST IR 8547 deprecates RSA, ECDSA and EdDSA. The algorithms are classically secure but quantum-vulnerable."
+              },
+              "help": {
+                "text": "Sources: https://csrc.nist.gov/pubs/ir/8547/ipd; NIST IR 8547: RSA, ECDSA and EdDSA deprecated after 2030 and disallowed after 2035"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "precision": "high",
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "post-quantum",
+                  "signatures",
+                  "certificates"
+                ]
+              }
+            },
+            {
+              "id": "cert-not-after-2035",
+              "name": "cert-not-after-2035",
+              "shortDescription": {
+                "text": "RSA, ECDSA or EdDSA certificate valid past 2035"
+              },
+              "fullDescription": {
+                "text": "The certificate's not-after date is after 2035, when NIST IR 8547 disallows RSA, ECDSA and EdDSA. The algorithms are classically secure but quantum-vulnerable."
+              },
+              "help": {
+                "text": "Sources: https://csrc.nist.gov/pubs/ir/8547/ipd; NIST IR 8547: RSA, ECDSA and EdDSA deprecated after 2030 and disallowed after 2035"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "precision": "high",
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "post-quantum",
+                  "signatures",
+                  "certificates"
+                ]
+              }
+            },
+            {
+              "id": "cert-pqc-present",
+              "name": "cert-pqc-present",
+              "shortDescription": {
+                "text": "Post-quantum certificate or key present"
+              },
+              "fullDescription": {
+                "text": "An ML-DSA or ML-KEM certificate or key. Recorded for the inventory; no migration is needed for the algorithm itself."
+              },
+              "help": {
+                "text": "Sources: https://csrc.nist.gov/pubs/fips/204/final"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "precision": "high",
+                "security-severity": "0.0",
+                "tags": [
+                  "security",
+                  "post-quantum",
+                  "inventory",
+                  "certificates"
+                ]
+              }
+            },
+            {
+              "id": "cert-quantum-vulnerable-ca",
+              "name": "cert-quantum-vulnerable-ca",
+              "shortDescription": {
+                "text": "CA certificate uses a quantum-vulnerable key (not P-256)"
+              },
+              "fullDescription": {
+                "text": "A CA certificate with an RSA, ECDSA (other than P-256) or EdDSA key. The key is classically secure but quantum-vulnerable (Shor)."
+              },
+              "help": {
+                "text": "Sources: https://csrc.nist.gov/pubs/ir/8547/ipd; NIST IR 8547: RSA, ECDSA and EdDSA deprecated after 2030 and disallowed after 2035"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "precision": "high",
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "post-quantum",
+                  "signatures",
+                  "certificates"
+                ]
+              }
+            },
+            {
+              "id": "cert-quantum-vulnerable-leaf",
+              "name": "cert-quantum-vulnerable-leaf",
+              "shortDescription": {
+                "text": "Leaf certificate uses a quantum-vulnerable key"
+              },
+              "fullDescription": {
+                "text": "A non-CA certificate with an RSA, ECDSA or EdDSA key. The key is classically secure but quantum-vulnerable (Shor). Chrome encourages moving server keys off ECDSA P-256."
+              },
+              "help": {
+                "text": "Sources: https://csrc.nist.gov/pubs/ir/8547/ipd; https://blog.google/security/keeping-https-connections-safe-in-chrome/; NIST IR 8547: RSA, ECDSA and EdDSA deprecated after 2030 and disallowed after 2035"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "precision": "high",
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "post-quantum",
+                  "signatures",
+                  "certificates"
+                ]
+              }
+            },
+            {
+              "id": "key-private-committed",
+              "name": "key-private-committed",
+              "shortDescription": {
+                "text": "Private key committed to the repository"
+              },
+              "fullDescription": {
+                "text": "A private key is stored in the scanned tree. Anyone with read access has it, and it cannot be un-leaked by deleting the file. The key bytes are never written to a report."
+              },
+              "help": {
+                "text": "Sources: "
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "precision": "high",
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "post-quantum",
+                  "hardcoded-key",
+                  "certificates"
+                ]
+              }
+            },
+            {
+              "id": "key-quantum-vulnerable-public",
+              "name": "key-quantum-vulnerable-public",
+              "shortDescription": {
+                "text": "Public key is quantum-vulnerable"
+              },
+              "fullDescription": {
+                "text": "A committed RSA, ECDSA or EdDSA public key. It is classically secure but quantum-vulnerable (Shor)."
+              },
+              "help": {
+                "text": "Sources: https://csrc.nist.gov/pubs/ir/8547/ipd; NIST IR 8547: RSA, ECDSA and EdDSA deprecated after 2030 and disallowed after 2035"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "precision": "high",
+                "security-severity": "2.0",
+                "tags": [
+                  "security",
+                  "post-quantum",
+                  "inventory",
+                  "certificates"
+                ]
+              }
+            },
+            {
+              "id": "key-rsa-below-2048",
+              "name": "key-rsa-below-2048",
+              "shortDescription": {
+                "text": "RSA key shorter than 2048 bits"
+              },
+              "fullDescription": {
+                "text": "An RSA key below 2048 bits is classically weak, before any quantum concern."
+              },
+              "help": {
+                "text": "Sources: https://csrc.nist.gov/pubs/ir/8547/ipd"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "precision": "high",
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "post-quantum",
+                  "signatures",
+                  "certificates"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "cert-not-after-2035",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "Certificate valid until 2040-01-01, after 2035 when NIST IR 8547 disallows Ed25519. The algorithm is classically secure, quantum-vulnerable. Shorten the lifetime to end before 2031 and plan a post-quantum replacement. Source: https://csrc.nist.gov/pubs/ir/8547/ipd"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ed25519-leaf.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "494ea33cd3da919804f1be28e855bac4"
+          },
+          "properties": {
+            "algorithm": "Ed25519",
+            "category": "quantum-vulnerable",
+            "oid": "1.3.101.112",
+            "severity": "high",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-quantum-vulnerable-leaf",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "Leaf certificate (Ed25519, subject CN=ed25519-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ed25519-leaf.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "7e9ea7a02edf8165211c4e44600e8ff5"
+          },
+          "properties": {
+            "algorithm": "Ed25519",
+            "category": "quantum-vulnerable",
+            "oid": "1.3.101.112",
+            "severity": "medium",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "key-private-committed",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "Private key committed (Ed25519). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ed25519-private.key",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "7b433fe5f5a7e5f4131daca55b9ccad8"
+          },
+          "properties": {
+            "algorithm": "Ed25519",
+            "category": "hardcoded-key",
+            "oid": "1.3.101.112",
+            "severity": "high",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-quantum-vulnerable-leaf",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "Leaf certificate (ECDSA P-256, subject CN=p256-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "embedded/values.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "c33a14590039b7329dd3bda6ed6fb33e"
+          },
+          "properties": {
+            "algorithm": "P-256",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.10045.3.1.7",
+            "severity": "medium",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "key-private-committed",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "Private key committed (ECDSA P-256). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "embedded/values.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "9b01f99f25698a5bfd29385bb2bf18c4"
+          },
+          "properties": {
+            "algorithm": "P-256",
+            "category": "hardcoded-key",
+            "oid": "1.2.840.10045.3.1.7",
+            "severity": "high",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "key-private-committed",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "Private key committed (unknown, passphrase protected). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "encrypted-pkcs8.key",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "57d1b4ec74c82b35f4e6fe4129fea314"
+          },
+          "properties": {
+            "algorithm": "unknown",
+            "category": "hardcoded-key",
+            "oid": "",
+            "severity": "high",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-pqc-present",
+          "ruleIndex": 3,
+          "level": "note",
+          "message": {
+            "text": "Certificate uses ML-DSA-65, a NIST post-quantum algorithm. No algorithm migration needed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "mldsa65-leaf.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "26c7a1d1aad166b8dc1e586204199b34"
+          },
+          "properties": {
+            "algorithm": "ML-DSA-65",
+            "category": "acceptable",
+            "oid": "2.16.840.1.101.3.4.3.18",
+            "severity": "info",
+            "verdict": "acceptable"
+          }
+        },
+        {
+          "ruleId": "cert-pqc-present",
+          "ruleIndex": 3,
+          "level": "note",
+          "message": {
+            "text": "Public key uses ML-DSA-65, a NIST post-quantum algorithm. No algorithm migration needed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "mldsa65-public.pub",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "95aab0245f30e5d5300d3168948db64d"
+          },
+          "properties": {
+            "algorithm": "ML-DSA-65",
+            "category": "acceptable",
+            "oid": "2.16.840.1.101.3.4.3.18",
+            "severity": "info",
+            "verdict": "acceptable"
+          }
+        },
+        {
+          "ruleId": "cert-pqc-present",
+          "ruleIndex": 3,
+          "level": "note",
+          "message": {
+            "text": "Public key uses ML-KEM-768, a NIST post-quantum algorithm. No algorithm migration needed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "mlkem768-public.pub",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "2f2e9a0ad1f71d9a361d1db26f8104c8"
+          },
+          "properties": {
+            "algorithm": "ML-KEM-768",
+            "category": "acceptable",
+            "oid": "2.16.840.1.101.3.4.4.2",
+            "severity": "info",
+            "verdict": "acceptable"
+          }
+        },
+        {
+          "ruleId": "cert-ecdsa-p256-ca",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "ECDSA P-256 CA certificate (subject CN=pqcscope test P-256 Intermediate CA,O=pqcscope test fixture). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable. Re-issue the CA under a different key type before 2027-03-15 and plan ML-DSA certificates. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "p256-intermediate-ca.crt",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "b7e6a99e129d0f128f85384059cde3fa"
+          },
+          "properties": {
+            "algorithm": "P-256",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.10045.3.1.7",
+            "severity": "high",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-quantum-vulnerable-leaf",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "Leaf certificate (ECDSA P-256, subject CN=p256-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "p256-leaf.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "b3bbfdf2addd06547ef075aa78812cc2"
+          },
+          "properties": {
+            "algorithm": "P-256",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.10045.3.1.7",
+            "severity": "medium",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "key-private-committed",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "Private key committed (ECDSA P-256). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "p256-private.key",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "f6ed27bc96caadd9ceb85821818c96e8"
+          },
+          "properties": {
+            "algorithm": "P-256",
+            "category": "hardcoded-key",
+            "oid": "1.2.840.10045.3.1.7",
+            "severity": "high",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "key-quantum-vulnerable-public",
+          "ruleIndex": 7,
+          "level": "note",
+          "message": {
+            "text": "Public key (ECDSA P-256) is classically secure, quantum-vulnerable. Inventory it and plan a move to ML-DSA (signatures) or ML-KEM (key establishment)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "p256-public.pub",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "e9d7a7c78499f7983ff5ee37164936e6"
+          },
+          "properties": {
+            "algorithm": "P-256",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.10045.3.1.7",
+            "severity": "low",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-ecdsa-p256-ca",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test P-256 Root CA,O=pqcscope test fixture). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable. Re-issue the CA under a different key type before 2027-03-15 and plan ML-DSA certificates. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "p256-root-ca.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "be5d60c555a699d82b676679e2ea1cf1"
+          },
+          "properties": {
+            "algorithm": "P-256",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.10045.3.1.7",
+            "severity": "critical",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-not-after-2035",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "Certificate valid until 2036-12-31, after 2035 when NIST IR 8547 disallows P-256. The algorithm is classically secure, quantum-vulnerable. Shorten the lifetime to end before 2031 and plan a post-quantum replacement. Source: https://csrc.nist.gov/pubs/ir/8547/ipd"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "p256-root-ca.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "398898bcc1819f46be3008e734eac7ac"
+          },
+          "properties": {
+            "algorithm": "P-256",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.10045.3.1.7",
+            "severity": "high",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-quantum-vulnerable-leaf",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "Leaf certificate (ECDSA P-256, subject CN=selfsigned-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Chrome encourages site operators to move server keys off ECDSA P-256. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "p256-selfsigned-leaf.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "979df9d4c90839b6dcd0dd7d3afe1101"
+          },
+          "properties": {
+            "algorithm": "P-256",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.10045.3.1.7",
+            "severity": "medium",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-ecdsa-p256-ca",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test P-256 v1 Root). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable. Re-issue the CA under a different key type before 2027-03-15 and plan ML-DSA certificates. Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "p256-v1-root.der",
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "da5c99944d62d50670ee6930dff9997d"
+          },
+          "properties": {
+            "algorithm": "P-256",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.10045.3.1.7",
+            "severity": "critical",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-not-after-2030",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "Certificate valid until 2032-01-01, after 2030 when NIST IR 8547 deprecates P-384. The algorithm is classically secure, quantum-vulnerable. Shorten the lifetime to end by 2030 or plan a post-quantum replacement. Source: https://csrc.nist.gov/pubs/ir/8547/ipd"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "p384-leaf.cer",
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "740719b5c075596b434e105db285b957"
+          },
+          "properties": {
+            "algorithm": "P-384",
+            "category": "quantum-vulnerable",
+            "oid": "1.3.132.0.34",
+            "severity": "medium",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-quantum-vulnerable-leaf",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "Leaf certificate (ECDSA P-384, subject CN=p384-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "p384-leaf.cer",
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "c126660db378b2739a713a3fadf3ce6b"
+          },
+          "properties": {
+            "algorithm": "P-384",
+            "category": "quantum-vulnerable",
+            "oid": "1.3.132.0.34",
+            "severity": "medium",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "key-private-committed",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "Private key committed (ECDSA P-384). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "p384-sec1-private.key",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "d0e6490435fa94e2244ead03d99a9f8e"
+          },
+          "properties": {
+            "algorithm": "P-384",
+            "category": "hardcoded-key",
+            "oid": "1.3.132.0.34",
+            "severity": "high",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-quantum-vulnerable-leaf",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "Leaf certificate (RSA-1024, subject CN=rsa1024-weak.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rsa1024-weak.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "453aa272ac758e850ad9becc5fcb1411"
+          },
+          "properties": {
+            "algorithm": "RSA",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.113549.1.1.1",
+            "severity": "medium",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "key-rsa-below-2048",
+          "ruleIndex": 8,
+          "level": "error",
+          "message": {
+            "text": "Certificate has a 1024-bit RSA key, which is classically weak. Replace it with at least RSA-3072 as a bridge, and plan the move to ML-DSA."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rsa1024-weak.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "fd0d74526089f2c55b6900004074b100"
+          },
+          "properties": {
+            "algorithm": "RSA",
+            "category": "classical-weak",
+            "oid": "1.2.840.113549.1.1.1",
+            "severity": "high",
+            "verdict": "weak"
+          }
+        },
+        {
+          "ruleId": "cert-not-after-2030",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "Certificate valid until 2031-03-01, after 2030 when NIST IR 8547 deprecates RSA. The algorithm is classically secure, quantum-vulnerable. Shorten the lifetime to end by 2030 or plan a post-quantum replacement. Source: https://csrc.nist.gov/pubs/ir/8547/ipd"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rsa2048-leaf.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "437edaafbdf9b152a44c7f5d2eb78873"
+          },
+          "properties": {
+            "algorithm": "RSA",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.113549.1.1.1",
+            "severity": "medium",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-quantum-vulnerable-leaf",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "Leaf certificate (RSA-2048, subject CN=rsa2048-leaf.test.invalid,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Plan a move to ML-DSA certificates and hybrid key exchange; keep issuance crypto-agile."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rsa2048-leaf.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "dbb717b79d89e63ca64c0f8b7446415d"
+          },
+          "properties": {
+            "algorithm": "RSA",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.113549.1.1.1",
+            "severity": "medium",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "key-private-committed",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "Private key committed (RSA-2048). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rsa2048-pkcs1-private.key",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "3c7e24099391fbbb0ed67049e2037fc0"
+          },
+          "properties": {
+            "algorithm": "RSA",
+            "category": "hardcoded-key",
+            "oid": "1.2.840.113549.1.1.1",
+            "severity": "high",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "key-private-committed",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "Private key committed (RSA-2048). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rsa2048-private.der",
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "2c901e6febc82b6dd6284049bdc1c2bd"
+          },
+          "properties": {
+            "algorithm": "RSA",
+            "category": "hardcoded-key",
+            "oid": "1.2.840.113549.1.1.1",
+            "severity": "high",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "key-quantum-vulnerable-public",
+          "ruleIndex": 7,
+          "level": "note",
+          "message": {
+            "text": "Public key (RSA-2048) is classically secure, quantum-vulnerable. Inventory it and plan a move to ML-DSA (signatures) or ML-KEM (key establishment)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rsa2048-public.pub",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "56a585a0ff65282155ef9c5cc2919cc3"
+          },
+          "properties": {
+            "algorithm": "RSA",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.113549.1.1.1",
+            "severity": "low",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-not-after-2035",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "Certificate valid until 2037-01-01, after 2035 when NIST IR 8547 disallows RSA. The algorithm is classically secure, quantum-vulnerable. Shorten the lifetime to end before 2031 and plan a post-quantum replacement. Source: https://csrc.nist.gov/pubs/ir/8547/ipd"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rsa3072-root-ca.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "8e10076ff037b541e97840e102aaf3c4"
+          },
+          "properties": {
+            "algorithm": "RSA",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.113549.1.1.1",
+            "severity": "high",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "cert-quantum-vulnerable-ca",
+          "ruleIndex": 4,
+          "level": "warning",
+          "message": {
+            "text": "CA certificate (RSA-3072, subject CN=pqcscope test RSA-3072 Root CA,O=pqcscope test fixture) uses a key that is classically secure, quantum-vulnerable. Plan a CA migration path to ML-DSA; keep it crypto-agile."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rsa3072-root-ca.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "6f1052adcd564b335a647b23c59416a6"
+          },
+          "properties": {
+            "algorithm": "RSA",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.113549.1.1.1",
+            "severity": "medium",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "key-private-committed",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "Private key committed (Ed25519). The key bytes are not included in this report. Treat the key as compromised: revoke or rotate it, remove it from the repository and its history, and load it from a secret store at deploy time."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ssh/id_ed25519",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "837962a084a4f57f3814d596d12e7b0d"
+          },
+          "properties": {
+            "algorithm": "Ed25519",
+            "category": "hardcoded-key",
+            "oid": "1.3.101.112",
+            "severity": "high",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "key-quantum-vulnerable-public",
+          "ruleIndex": 7,
+          "level": "note",
+          "message": {
+            "text": "Public key (Ed25519) is classically secure, quantum-vulnerable. Inventory it and plan a move to ML-DSA (signatures) or ML-KEM (key establishment)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ssh/id_ed25519.pub",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "78ec292e4ccdba49e7a662ed96abf343"
+          },
+          "properties": {
+            "algorithm": "Ed25519",
+            "category": "quantum-vulnerable",
+            "oid": "1.3.101.112",
+            "severity": "low",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "key-quantum-vulnerable-public",
+          "ruleIndex": 7,
+          "level": "note",
+          "message": {
+            "text": "Public key (RSA-2048) is classically secure, quantum-vulnerable. Inventory it and plan a move to ML-DSA (signatures) or ML-KEM (key establishment)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ssh/id_rsa.pub",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "76f0a8031c542efa6cb38a71959f864b"
+          },
+          "properties": {
+            "algorithm": "RSA",
+            "category": "quantum-vulnerable",
+            "oid": "1.2.840.113549.1.1.1",
+            "severity": "low",
+            "verdict": "broken"
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": [
+            {
+              "level": "note",
+              "message": {
+                "text": "Not assessed: PEM block is truncated or malformed"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "embedded/truncated.pem",
+                      "uriBaseId": "%SRCROOT%"
+                    },
+                    "region": {
+                      "startLine": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "level": "note",
+              "message": {
+                "text": "Not assessed: keystore (.p12) not opened; it may hold private keys"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "keystores/fixture.p12",
+                      "uriBaseId": "%SRCROOT%"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

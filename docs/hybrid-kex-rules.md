@@ -44,7 +44,7 @@ Sources: OpenSSH release notes [9.0](https://www.openssh.com/txt/release-9.0) (`
 - nginx `include` is not followed. Each file is judged on its own, and `ssl_conf_command Groups …` is not parsed yet.
 - OpenSSH `Match` blocks, `Include`, and `-o KexAlgorithms=…` command-line use are not evaluated. Each `KexAlgorithms` line is judged alone, so a later line that overrides an earlier one is not modelled.
 - Files are picked by name: `*.conf`, `*.j2`, `*.tpl`, `*.tmpl`, `*.template`, `nginx*`, extensionless files under `nginx`, `conf.d`, `sites-available`, `sites-enabled` or `snippets`, and `sshd_config*`, `ssh_config*` and `*.conf` under `sshd_config.d` or `ssh_config.d`. nginx text inside Kubernetes ConfigMaps, Helm values or Dockerfiles is not scanned yet.
-- A hybrid list is not reported as an inventory (info) entry yet. That arrives with the CBOM writer.
+- A correctly configured hybrid list is not reported as an inventory (info) entry yet. The CBOM lists findings, not every configured algorithm.
 
 ## Tests
 

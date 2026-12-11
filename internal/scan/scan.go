@@ -53,6 +53,10 @@ var skipDirs = map[string]bool{
 	".git": true, "node_modules": true, ".terraform": true,
 }
 
+// SkipDir reports whether a directory with this base name is never entered.
+// The certificate scanner shares it so both walks cover the same tree.
+func SkipDir(name string) bool { return skipDirs[name] }
+
 // Scan scans root, which may be a directory or a single file. File paths in
 // the results are relative to root (to its parent for a single file) and use
 // forward slashes.
