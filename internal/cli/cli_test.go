@@ -68,7 +68,7 @@ func TestScanFixturesText(t *testing.T) {
 		// reads *.tpl.
 		"97 findings (critical: 6, high: 47, medium: 32, low: 4, info: 8); 9 config files and 28 certificate/key files analyzed",
 		"Terraform files scanned: 6",
-		"Kubernetes, Helm and cert-manager files scanned: 10",
+		"Kubernetes, Helm and cert-manager files scanned: 12",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q:\n%s", want, out)

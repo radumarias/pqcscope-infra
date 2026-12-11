@@ -34,7 +34,11 @@ Every rule records its sources in `internal/k8sscan/rules.go`, and they appear i
 
 ## Helm charts
 
-A directory with `Chart.yaml` is a chart, and the files under its `templates/` are read without running Helm:
+A directory with `Chart.yaml` is a chart.
+
+When `helm` is on PATH, the scanner runs `helm template pqcscope .` in the chart directory, with the chart's own `values.yaml` and any dependencies already in `charts/`. Each rendered document is attributed to its template through helm's `# Source:` comment. Findings from rendered documents carry the template path but no line number, because rendered lines do not match template lines. The scanner never runs `helm dependency build` (it would fetch from the network); a chart whose dependencies are missing fails to render.
+
+If helm is missing, if rendering fails (the reason is listed as not assessed against `Chart.yaml`), or with `--no-render` or `P`CSCOPE_INFRA_NO_RENDER=1`, the templates are read without Helm:
 
 - `{{ .Values.a.b }}` is filled in from the chart's `values.yaml`. A `| default "x"` pipe is used when the value is missing, and `| quote` is honoured.
 - A line that holds only a template action (`{{- if … }}`, `{{- end }}`) is dropped, so every conditional branch is read. Identical findings from both branches are reported once.
@@ -53,7 +57,7 @@ Things the scanner sees but cannot judge are listed under **Not assessed (Kubern
 
 ## Not implemented yet
 
-- Running `helm template` when Helm is on PATH, chart dependencies and `--set` overrides
+- Helm `--set` overrides, extra values files and fetching chart dependencies
 - Kustomize overlays and patches
 - Gateway API, Istio, Linkerd, Traefik and other ingress controllers' TLS settings
 - Validity dates of certificates in TLS Secrets (the certificate inventory covers PEM files)

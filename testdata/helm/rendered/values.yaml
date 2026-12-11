@@ -1,0 +1,4 @@
+# pqcscope-infra test fixture chart values.
+tls:
+  algorithm: ecdsa
+  size: 256
