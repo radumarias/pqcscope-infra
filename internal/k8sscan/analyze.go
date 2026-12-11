@@ -58,6 +58,9 @@ func (a *analyzer) run() {
 	}
 	for _, o := range a.objects {
 		a.cur = resultMeta{id: o.kind + "/" + o.name, rendered: o.rendered}
+		if a.ingressControllers(o) {
+			continue
+		}
 		switch {
 		case o.kind == "Secret" && o.apiVersion == "v1" && scalar(get(o.node, "type")) == "kubernetes.io/tls":
 			a.tlsSecret(o)
@@ -345,6 +348,13 @@ var staticRSACipher = regexp.MustCompile("^(TLS_RSA_WITH_[A-Z0-9_]+|(AES|CAMELLI
 // ciphers reports a list whose every cipher uses static RSA key exchange.
 // Keywords, removals and anything not recognised keep it silent.
 func (a *analyzer) ciphers(file string, line int, who, list string) {
+	a.ciphersRule(file, line, RuleNginxCiphersRSA, who, list,
+		"Use ECDHE ciphers (or drop the setting to use the ingress-nginx default list) and make sure TLS 1.3 is enabled for hybrid ML-KEM key exchange.")
+}
+
+// ciphersRule reports, under rule, a list whose every cipher uses static RSA
+// key exchange.
+func (a *analyzer) ciphersRule(file string, line int, rule, who, list, fix string) {
 	if strings.Contains(list, Unresolved) || tlsgroups.IsTemplate(list) {
 		return
 	}
@@ -357,9 +367,9 @@ func (a *analyzer) ciphers(file string, line int, who, list string) {
 			return
 		}
 	}
-	a.add(file, line, RuleNginxCiphersRSA, "", verdict.Broken, category.QuantumVulnerable, "RSA key transport", "key-agree", who, oid.RSA,
+	a.add(file, line, rule, "", verdict.Broken, category.QuantumVulnerable, "RSA key transport", "key-agree", who, oid.RSA,
 		fmt.Sprintf("%s %q lists only static RSA key exchange ciphers. TLS 1.2 sessions get no forward secrecy and an RSA key that is quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later.", who, list),
-		"Use ECDHE ciphers (or drop the setting to use the ingress-nginx default list) and make sure TLS 1.3 is enabled for hybrid ML-KEM key exchange.")
+		fix)
 }
 
 func (a *analyzer) certificate(o object) {
