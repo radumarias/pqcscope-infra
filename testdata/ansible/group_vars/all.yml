@@ -1,0 +1,11 @@
+# FLAG: ansible-tls-groups-classical-only
+nginx_ssl_ecdh_curve: "X25519:prime256v1"
+haproxy_ssl_default_bind_curves:
+  - X25519MLKEM768
+  - X25519
+# FLAG: ansible-ssh-kex-classical-only
+ssh_kex:
+  - curve25519-sha256@libssh.org
+  - diffie-hellman-group-exchange-sha256
+openssl_privatekey_curve: secp384r1
+templated_tls_groups: "{{ default_groups }}"

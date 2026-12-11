@@ -1,0 +1,63 @@
+// Copyright 2026 Radu Marias
+// SPDX-License-Identifier: Apache-2.0
+
+package envoy
+
+import (
+	"fmt"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/radumarias/pqcscope-infra/internal/result"
+)
+
+func summary(rs []result.Result) []string {
+	var out []string
+	for _, r := range rs {
+		out = append(out, fmt.Sprintf("%d %s %s", r.Line, r.RuleID, r.Algorithm))
+	}
+	return out
+}
+
+func check(t *testing.T, name string, rs []result.Result, want []string) {
+	t.Helper()
+	result.Sort(rs)
+	got := summary(rs)
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("%s:\ngot  %q\nwant %q", name, got, want)
+	}
+	for _, r := range rs {
+		if err := r.Finding.Validate(); err != nil {
+			t.Errorf("%s: %v", name, err)
+		}
+		if !strings.Contains(r.Recommendation, "https://") {
+			t.Errorf("%s: recommendation lacks a source", name)
+		}
+		if strings.Contains(strings.ToLower(r.Message), "classically broken") {
+			t.Errorf("%s: wording", name)
+		}
+	}
+}
+
+func TestFixtures(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		file string
+		want []string
+	}{
+		{"envoy/envoy.yaml", []string{"12 envoy-ecdh-curves-classical-only X25519", "14 envoy-tls-max-version-below-tls13 ECDHE"}},
+	} {
+		src, err := os.ReadFile("../../../testdata/" + c.file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		src = []byte(strings.ReplaceAll(string(src), "\r\n", "\n"))
+		check(t, c.file, Analyze(c.file, src), c.want)
+	}
+}
+
+func TestCamelCaseJSON(t *testing.T) {
+	src := "{\"commonTlsContext\": {\"tlsParams\": {\"ecdhCurves\": [\"P-256\"], \"tlsMaximumProtocolVersion\": \"TLSv1_3\"}}}"
+	check(t, "json", Analyze("e.json", []byte(src)), []string{"1 envoy-ecdh-curves-classical-only P-256"})
+}
