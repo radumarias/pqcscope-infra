@@ -47,7 +47,7 @@ A configuration that leaves out or turns off hybrid post-quantum key exchange (f
 
 Out of scope: application source (that is [pqcscope](https://github.com/radumarias/pqcscope)), applying changes to a cluster, and invented vendor APIs. Live TLS or SSH probing is opt-in and post-v0.1: it runs only against targets you list or confirm, never by default (roadmap item I1).
 
-Also post-v0.1: group-list ratings and stack pinning ([I2](docs/ratings.md)) and offline pcap reading (I4).
+Also post-v0.1: group-list ratings and stack pinning ([I2](docs/ratings.md)) and offline pcap reading of TLS and SSH handshakes, which connects to nothing ([I4](docs/pcap.md)).
 
 ## Install
 

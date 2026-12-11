@@ -20,6 +20,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/radumarias/pqcscope-infra/internal/pcap"
 	"github.com/radumarias/pqcscope-infra/internal/result"
 	"github.com/radumarias/pqcscope-infra/internal/scan/ansible"
 	"github.com/radumarias/pqcscope-infra/internal/scan/apache"
@@ -38,8 +39,11 @@ import (
 // Limits applied to every scan.
 const (
 	MaxFileSize = 1 << 20 // 1 MiB
-	MaxFiles    = 200000
-	MaxDepth    = 64
+	// MaxCaptureSize bounds packet captures (.pcap, .pcapng, .cap), which
+	// are read offline only (I4).
+	MaxCaptureSize = 64 << 20 // 64 MiB
+	MaxFiles       = 200000
+	MaxDepth       = 64
 )
 
 // Variables so tests can lower them; production code never changes them.
@@ -52,7 +56,7 @@ var (
 type Stats struct {
 	FilesSeen     int  // regular files visited
 	FilesAnalyzed int  // files handed to a detector
-	TooLarge      int  // skipped: above MaxFileSize
+	TooLarge      int  // skipped: above MaxFileSize (MaxCaptureSize for captures)
 	Binary        int  // skipped: contains a NUL byte
 	Unreadable    int  // skipped: read error
 	TooDeep       int  // directories not entered: deeper than MaxDepth
@@ -179,11 +183,15 @@ func analyzeFile(disk, rel string, fi fs.FileInfo, stats *Stats) []result.Result
 	if kind == none {
 		return nil
 	}
-	if fi.Size() > MaxFileSize {
+	limit := int64(MaxFileSize)
+	if kind == kindPcap {
+		limit = MaxCaptureSize
+	}
+	if fi.Size() > limit {
 		stats.TooLarge++
 		return nil
 	}
-	src, err := readBounded(disk)
+	src, err := readBounded(disk, limit)
 	if err != nil {
 		if errors.Is(err, errTooLarge) {
 			stats.TooLarge++
@@ -192,7 +200,7 @@ func analyzeFile(disk, rel string, fi fs.FileInfo, stats *Stats) []result.Result
 		}
 		return nil
 	}
-	if bytes.IndexByte(src[:min(len(src), 8192)], 0) >= 0 {
+	if kind != kindPcap && bytes.IndexByte(src[:min(len(src), 8192)], 0) >= 0 {
 		stats.Binary++
 		return nil
 	}
@@ -217,6 +225,12 @@ func Analyze(rel string, src []byte) []result.Result {
 // and for YAML and JSON only when a detector recognised the contents.
 func detect(kind fileKind, rel string, src []byte) (out []result.Result, recognized bool) {
 	switch kind {
+	case kindPcap:
+		// Offline only: the capture is parsed, nothing is connected to.
+		if !pcap.IsCapture(src) {
+			return nil, false
+		}
+		return pcap.Analyze(rel, src), true
 	case kindSSH:
 		if sshd.Likely(src) {
 			out = sshd.Analyze(rel, src)
@@ -309,17 +323,17 @@ func inChart(charts map[string]bool, rel string) bool {
 
 var errTooLarge = errors.New("file too large")
 
-func readBounded(p string) ([]byte, error) {
+func readBounded(p string, limit int64) ([]byte, error) {
 	f, err := os.Open(p)
 	if err != nil {
 		return nil, err
 	}
 	defer f.Close()
-	b, err := io.ReadAll(io.LimitReader(f, MaxFileSize+1))
+	b, err := io.ReadAll(io.LimitReader(f, limit+1))
 	if err != nil {
 		return nil, err
 	}
-	if len(b) > MaxFileSize {
+	if int64(len(b)) > limit {
 		return nil, errTooLarge
 	}
 	return b, nil
@@ -336,6 +350,7 @@ const (
 	kindYAML       // .yaml, .yml, .json: Envoy, Ansible
 	kindGoMod      // go.mod: stack pinning
 	kindDockerfile // Dockerfile, Containerfile: stack pinning
+	kindPcap       // .pcap, .pcapng, .cap: offline handshake capture (I4)
 )
 
 var nginxExts = map[string]bool{
@@ -362,6 +377,9 @@ func classify(rel string) fileKind {
 	}
 	if (parent == "sshd_config.d" || parent == "ssh_config.d") && ext == ".conf" {
 		return kindSSH
+	}
+	if ext == ".pcap" || ext == ".pcapng" || ext == ".cap" {
+		return kindPcap
 	}
 	if stack.IsGoMod(base) {
 		return kindGoMod
