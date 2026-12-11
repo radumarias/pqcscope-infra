@@ -18,7 +18,7 @@ func NewRoot() *cobra.Command {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
-	cmd.AddCommand(newScanCmd(), newVersionCmd())
+	cmd.AddCommand(newScanCmd(), newProbeCmd(), newVersionCmd())
 	return cmd
 }
 

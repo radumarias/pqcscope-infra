@@ -34,6 +34,7 @@ import (
 	"github.com/radumarias/pqcscope-infra/internal/scan/sshd"
 	"github.com/radumarias/pqcscope-infra/internal/scan/stack"
 	"github.com/radumarias/pqcscope-infra/internal/scan/wireguard"
+	"github.com/radumarias/pqcscope-infra/internal/targets"
 )
 
 // Limits applied to every scan.
@@ -65,6 +66,9 @@ type Stats struct {
 	// Ratings holds the pq-on and pq-available ratings (I2). Classical-only
 	// ratings mirror findings; see RatingsFrom.
 	Ratings []Rating
+	// Candidates holds probe-target candidates (I1, --emit-targets). They
+	// are not findings and never feed --fail-on.
+	Candidates []targets.Candidate
 }
 
 var skipDirs = map[string]bool{
@@ -90,6 +94,7 @@ func Scan(root string) ([]result.Result, Stats, error) {
 	if info.Mode().IsRegular() {
 		out = analyzeFile(root, filepath.Base(root), info, &stats)
 		out, stats.Ratings = splitRatings(out)
+		stats.Candidates = targets.Finalize(stats.Candidates, out)
 		result.Sort(out)
 		return out, stats, nil
 	}
@@ -169,6 +174,7 @@ func Scan(root string) ([]result.Result, Stats, error) {
 	})
 	out, stats.Ratings = splitRatings(out)
 	SortRatings(stats.Ratings)
+	stats.Candidates = targets.Finalize(stats.Candidates, out)
 	if walkErr != nil && !errors.Is(walkErr, errStop) {
 		return out, stats, walkErr
 	}
@@ -205,6 +211,7 @@ func analyzeFile(disk, rel string, fi fs.FileInfo, stats *Stats) []result.Result
 		return nil
 	}
 	out, recognized := detect(kind, rel, src)
+	stats.Candidates = append(stats.Candidates, candidates(kind, rel, src)...)
 	if recognized {
 		stats.FilesAnalyzed++
 	}
@@ -407,4 +414,18 @@ func classify(rel string) fileKind {
 		}
 	}
 	return none
+}
+
+// candidates runs the probe-target extractors (I1) for kind. Extraction is
+// path- and text-only and never resolves or contacts a host.
+func candidates(kind fileKind, rel string, src []byte) []targets.Candidate {
+	switch kind {
+	case kindSSH:
+		return sshd.Targets(rel, src)
+	case kindNginx:
+		if bytes.Contains(src, []byte("listen")) && bytes.Contains(src, []byte("server")) {
+			return nginx.Targets(rel, src)
+		}
+	}
+	return nil
 }

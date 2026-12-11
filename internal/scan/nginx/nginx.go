@@ -81,6 +81,11 @@ func parse(src []byte, emit func(statement)) {
 			cur.terminator = term
 			emit(cur)
 		}
+		if term == '}' {
+			// A closing brace is reported as its own statement so callers
+			// can track block nesting (probe-target extraction).
+			emit(statement{name: "}", line: line, col: col, terminator: '}'})
+		}
 		cur = statement{}
 	}
 	n := len(src)
