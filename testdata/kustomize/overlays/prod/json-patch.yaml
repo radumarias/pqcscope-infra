@@ -1,0 +1,3 @@
+- op: replace
+  path: /spec/privateKey/size
+  value: 4096

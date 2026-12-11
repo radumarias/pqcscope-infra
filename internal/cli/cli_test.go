@@ -63,12 +63,13 @@ func TestScanFixturesText(t *testing.T) {
 		// The fixture tree also holds committed certificates and keys, which
 		// the same scan reports (see scan_certs_test.go).
 		// testdata/terraform adds 29 Terraform findings, and testdata/kubernetes,
-		// testdata/cert-manager and testdata/helm add 17 more. The chart's
+		// testdata/cert-manager, testdata/helm and testdata/kustomize add more, and
+		// testdata/kustomize/overlays/prod/certs/ca.crt is one more certificate file. The chart's
 		// _helpers.tpl counts as a config file because the nginx detector
 		// reads *.tpl.
-		"97 findings (critical: 6, high: 47, medium: 32, low: 4, info: 8); 9 config files and 28 certificate/key files analyzed",
+		"104 findings (critical: 8, high: 50, medium: 34, low: 4, info: 8); 9 config files and 29 certificate/key files analyzed",
 		"Terraform files scanned: 6",
-		"Kubernetes, Helm and cert-manager files scanned: 12",
+		"Kubernetes, Helm and cert-manager files scanned: 16",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q:\n%s", want, out)

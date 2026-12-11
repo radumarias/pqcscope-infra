@@ -68,9 +68,10 @@ func runTool(dir, name string, args ...string) ([]byte, error) {
 	errOut := &limitedBuffer{max: 4096}
 	cmd.Stdout, cmd.Stderr = out, errOut
 	if err := cmd.Run(); err != nil {
+		// The last line is the error; earlier ones are often warnings.
 		msg := strings.TrimSpace(errOut.buf.String())
-		if i := strings.IndexByte(msg, '\n'); i >= 0 {
-			msg = msg[:i]
+		if i := strings.LastIndexByte(msg, '\n'); i >= 0 {
+			msg = strings.TrimSpace(msg[i+1:])
 		}
 		if msg == "" {
 			msg = err.Error()

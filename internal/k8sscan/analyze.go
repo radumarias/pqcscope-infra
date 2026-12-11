@@ -36,6 +36,8 @@ type analyzer struct {
 	rep     *Report
 	objects []object
 	values  []valuesSrc
+	meta    []resultMeta      // parallel to rep.Results
+	cur     resultMeta        // the object being analysed
 	issuers map[string]object // "Issuer/ns/name" or "ClusterIssuer//name"
 	secrets map[string]object // "ns/name" and "/name"
 }
@@ -55,6 +57,7 @@ func (a *analyzer) run() {
 		}
 	}
 	for _, o := range a.objects {
+		a.cur = resultMeta{id: o.kind + "/" + o.name, rendered: o.rendered}
 		switch {
 		case o.kind == "Secret" && o.apiVersion == "v1" && scalar(get(o.node, "type")) == "kubernetes.io/tls":
 			a.tlsSecret(o)
@@ -70,9 +73,15 @@ func (a *analyzer) run() {
 			a.caIssuer(o)
 		}
 	}
+	a.cur = resultMeta{}
 	for _, v := range a.values {
 		a.helmValues(v)
 	}
+}
+
+type resultMeta struct {
+	id       string
+	rendered bool
 }
 
 func isCertManager(o object) bool { return strings.HasPrefix(o.apiVersion, "cert-manager.io/") }
@@ -91,6 +100,7 @@ func (a *analyzer) add(file string, line int, ruleID, sev string, v verdict.Verd
 	if sev == "" {
 		sev = r.Severity
 	}
+	a.meta = append(a.meta, a.cur)
 	a.rep.Results = append(a.rep.Results, result.Result{
 		RuleID: ruleID,
 		Finding: finding.Finding{
