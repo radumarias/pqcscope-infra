@@ -45,6 +45,14 @@ func Text(rep *Report) []byte {
 		fmt.Fprintf(&b, " (%s)", strings.Join(parts, ", "))
 	}
 	b.WriteString("\n")
+	b.Write(Summary(rep))
+	return b.Bytes()
+}
+
+// Summary renders the Terraform file count and the Not assessed list. The
+// combined scan appends it to the shared text report.
+func Summary(rep *Report) []byte {
+	var b bytes.Buffer
 	fmt.Fprintf(&b, "Terraform files scanned: %d\n", rep.FilesScanned)
 	if len(rep.NotAssessed) > 0 {
 		b.WriteString("Not assessed:\n")

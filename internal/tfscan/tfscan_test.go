@@ -44,7 +44,8 @@ func golden(t *testing.T, name string, got []byte) {
 	if err != nil {
 		t.Fatalf("%v (run go test ./internal/tfscan -update)", err)
 	}
-	if !bytes.Equal(want, got) {
+	// Git may check the golden files out with CRLF line endings on Windows.
+	if !bytes.Equal(bytes.ReplaceAll(want, []byte("\r\n"), []byte("\n")), got) {
 		t.Fatalf("%s differs from the golden file; run go test ./internal/tfscan -update and review the diff\n--- got ---\n%s", name, got)
 	}
 }

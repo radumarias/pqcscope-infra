@@ -5,6 +5,7 @@ go 1.24
 require (
 	github.com/hashicorp/hcl/v2 v2.24.0
 	github.com/radumarias/pqcscope-common v0.0.0-20261206170115-485ca4542324
+	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/spf13/cobra v1.10.1
 	github.com/zclconf/go-cty v1.16.3
 )

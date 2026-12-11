@@ -1,10 +1,10 @@
 # pqcscope-infra
 
-**Status: pre-alpha.** The `scan` command scans Terraform for AWS load balancer TLS policies, ACM key algorithms and the `hashicorp/tls` provider, and writes text or SARIF. Every other surface is not implemented yet, and `--format cbom` is not implemented for Terraform findings. Do not use this in production CI.
+**Status: pre-alpha.** `scan` detects configs that turn off hybrid post-quantum key exchange in two places so far: nginx `ssl_ecdh_curve` and OpenSSH `KexAlgorithms` (see [docs/hybrid-kex-rules.md](docs/hybrid-kex-rules.md)). It also inventories committed certificates and keys and flags ECDSA P-256 CA certificates ahead of Chrome's 15 March 2027 cutoff (see [docs/cert-rules.md](docs/cert-rules.md)), and scans Terraform for AWS load balancer TLS policies, ACM key algorithms and the `hashicorp/tls` provider (see [docs/terraform-aws-rules.md](docs/terraform-aws-rules.md)). It writes a text report, SARIF 2.1.0 or a CycloneDX 1.7 CBOM. Markdown and every other surface are not implemented yet, so a clean scan does not mean a repo is clean. Do not use this in production CI.
 
 pqcscope-infra is the infrastructure sibling of [pqcscope](https://github.com/radumarias/pqcscope). It inventories quantum-vulnerable cryptography in DevOps artefacts: Terraform, Ansible, Helm, Kubernetes manifests, Nginx/HAProxy and other reverse-proxy configs, VPN/IPsec and SSH settings, and committed certificates and keys. It does not scan application source, and it does not probe live endpoints.
 
-It is a single static Go binary and an official GitHub Action (stub, wiring comes in week 6). Detection is rule-based static analysis with no LLM in the scan path. One scan will emit a CycloneDX 1.7 CBOM with an OID on every algorithm component (not implemented yet for Terraform findings), SARIF 2.1.0, and a plain-text report.
+It is a single static Go binary and an official GitHub Action (stub). Detection is rule-based static analysis with no LLM in the scan path. One scan emits a CycloneDX 1.7 CBOM (an OID on every algorithm component that has one), SARIF 2.1.0, or a plain-text report.
 
 Licensed under Apache-2.0. The module path is `github.com/radumarias/pqcscope-infra`. It targets Go 1.24 or later.
 
@@ -36,7 +36,7 @@ A configuration that leaves out or turns off hybrid post-quantum key exchange (f
 
 | Surface | What will be parsed |
 | --- | --- |
-| Terraform | AWS load-balancer TLS policies, ACM and the `tls` provider (implemented, see [rules](docs/terraform-aws-rules.md)); Azure and Google TLS settings once attribute names are verified |
+| Terraform | AWS load-balancer TLS policies, ACM and `tls_private_key`, Azure and Google TLS settings once attribute names are verified |
 | Ansible | Playbooks, roles, and templates that write nginx, sshd, certificates, or keys |
 | Reverse proxies | Nginx, HAProxy, and later Envoy, Apache httpd, and Caddy — especially classical-only curve lists |
 | Kubernetes / Helm | Ingress TLS, cert-manager issuers, committed `kubernetes.io/tls` secrets, chart values and templates |
@@ -64,22 +64,22 @@ go build -o pqcscope-infra ./cmd/pqcscope-infra
 
 ## Usage
 
-`scan` takes a path (a directory or one file) and reads the surfaces that are implemented. Today that is Terraform (`.tf`); see [Terraform AWS and tls provider rules](docs/terraform-aws-rules.md).
+`scan` walks a directory (or one file), reports nginx `ssl_ecdh_curve` and OpenSSH `KexAlgorithms` settings that omit or remove a hybrid post-quantum key exchange, reports committed certificate and key material (`cert-ecdsa-p256-ca` and the other rules in [docs/cert-rules.md](docs/cert-rules.md)), reports quantum-vulnerable TLS settings in Terraform (`.tf`; see [Terraform AWS and tls provider rules](docs/terraform-aws-rules.md)), and exits 0. With `--fail-on high` it exits 2 when a finding is at or above that severity. `--format cbom` writes a CycloneDX 1.7 CBOM covering the nginx, sshd, Terraform and certificate findings plus the certificate and key inventory (see [docs/cert-rules.md](docs/cert-rules.md#output)). The text summary counts config files and certificate/key files separately, so a tree with only certificates does not read "0 files analyzed".
 
 ```bash
 pqcscope-infra scan .
 pqcscope-infra scan . --format sarif --output pqcscope-infra.sarif
-pqcscope-infra scan . --fail-on high   # exit 2 on a high or critical finding
+pqcscope-infra scan . --fail-on high
 pqcscope-infra version
 ```
 
 | Flag | Description |
 | --- | --- |
-| `--format` | `text` or `sarif` (default `text`). `cbom` is accepted by the plan but not implemented for Terraform findings yet: it exits 1 with an error. |
+| `--format` | `text` (default), `sarif` or `cbom` (CycloneDX 1.7 JSON) |
 | `--output` | Write the report to this file instead of stdout |
-| `--fail-on` | Exit with status 2 if any finding is at or above this severity (`info`, `low`, `medium`, `high`, `critical`) |
+| `--fail-on` | Exit 2 if any finding is at or above this severity (`info`, `low`, `medium`, `high`, `critical`); the report is still written |
 
-Anything the scan could not judge (a variable with no default, a function call, a `.tf.json` file) is listed under **Not assessed** in text output and as SARIF `toolExecutionNotifications`.
+Anything the Terraform scan could not judge (a variable with no default, a function call, a `.tf.json` file) is listed under **Not assessed** in text output and as SARIF `toolExecutionNotifications`.
 
 ### Terraform findings
 
@@ -93,12 +93,16 @@ Anything the scan could not judge (a variable with no default, a function call, 
 
 The AWS policy table is copied from the AWS documentation and every rule records its sources; see the rules page for the details and for what is not implemented.
 
+Planned later: Markdown in the format list, matching [pqcscope](https://github.com/radumarias/pqcscope).
+
+The walk is bounded, and the certificate scan uses the same limits as the config scan: files over 1 MiB, binary files, symlinks and special files are skipped, `.git`, `node_modules` and `.terraform` are not entered, and the walk stops at 200,000 files or 64 directory levels. Scanning this repository reports its own `testdata/` fixtures on purpose.
+
 ## Six-week plan
 
 Plan of record to the first public tag, starting in the week of 7 December 2026 (Europe/Bucharest). Precision target: 90% on the labelled fixture set.
 
 1. **Week 1 — engine, shared types, nginx, SSH, certs.** CLI, fixtures for nginx `ssl_ecdh_curve`, sshd `KexAlgorithms`, and PEM certs/keys. Markdown, SARIF, and a schema-valid CycloneDX 1.7 CBOM.
-2. **Week 2 — Terraform AWS and the tls provider (started).** `aws_lb_listener.ssl_policy`, ACM, `tls_private_key`, `tls_self_signed_cert` and `tls_cert_request` are implemented with text and SARIF; CBOM output and the rest of the list in [the rules page](docs/terraform-aws-rules.md#not-implemented-yet) are not. Recommends documented PQ policies such as `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`.
+2. **Week 2 — Terraform AWS and the tls provider (started).** `aws_lb_listener.ssl_policy`, ACM, `tls_private_key`, `tls_self_signed_cert` and `tls_cert_request` are implemented in text, SARIF and CBOM output; the rest of the list in [the rules page](docs/terraform-aws-rules.md#not-implemented-yet) is not. Recommend documented PQ policies such as `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`.
 3. **Week 3 — Kubernetes, Helm, cert-manager.** Ingress TLS, committed TLS secrets, cert-manager Certificate and Issuer. `helm template` when Helm is on PATH.
 4. **Week 4 — HAProxy, Apache, Caddy, Envoy, Ansible.** Directive-aware rules and playbooks that emit those configs.
 5. **Week 5 — VPN, WireGuard note, databases, Azure and Google Terraform.** Flag unverified vendor APIs as research; do not invent snippets.

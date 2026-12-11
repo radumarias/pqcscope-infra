@@ -1,0 +1,21 @@
+# Fixture sshd_config: every KexAlgorithms below must be reported.
+Port 22
+# FLAG: openssh-kex-algorithms-classical-only
+KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256
+
+Match User backup
+    # FLAG: openssh-kex-algorithms-classical-only
+    kexalgorithms=ecdh-sha2-nistp384
+Match all
+# FLAG: openssh-kex-algorithms-classical-only
+KexAlgorithms diffie-hellman-group14-sha256,diffie-hellman-group16-sha512
+# FLAG: openssh-kex-algorithms-hybrid-removed
+KexAlgorithms -mlkem768x25519-sha256
+# FLAG: openssh-kex-algorithms-hybrid-removed
+KexAlgorithms -curve25519-sha256,sntrup761x25519-sha512@openssh.com
+# FLAG: openssh-kex-algorithms-hybrid-removed
+KexAlgorithms -*
+# FLAG: openssh-kex-algorithms-classical-only
+KexAlgorithms "curve25519-sha256"
+# FLAG: openssh-kex-algorithms-classical-only
+KexAlgorithms ecdh-sha2-*

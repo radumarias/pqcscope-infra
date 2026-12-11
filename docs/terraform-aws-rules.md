@@ -60,7 +60,6 @@ The `tls` provider generates only RSA, ECDSA and ED25519 keys ([tls_private_key]
 
 ## Not implemented yet
 
-- `--format cbom` for Terraform findings (the CLI returns an error rather than an empty CBOM).
 - `.tf.json`, `.tfvars` and module-to-module value flow.
 - Entries in a `listeners` map with no `ssl_policy`.
 - `aws_lb_ssl_negotiation_policy` and classic `aws_elb` listeners, CloudFront, API Gateway domain `security_policy`.

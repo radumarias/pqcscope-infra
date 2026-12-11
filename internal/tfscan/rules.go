@@ -3,19 +3,17 @@
 
 package tfscan
 
-import "sort"
+import (
+	"sort"
 
-// Rule describes one Terraform rule. Every rule carries the sources its wording
-// and severity rest on; a rule without a citable vendor page is not added.
-type Rule struct {
-	ID          string
-	Surface     string
-	Title       string
-	Description string
-	Severity    string // info, low, medium, high, critical
-	Priority    string // hndl, ecdsa-p256, signatures, inventory
-	Sources     []string
-}
+	"github.com/radumarias/pqcscope-infra/internal/rules"
+)
+
+// Rule describes one Terraform rule. It is the shared rules.Rule, so the
+// combined SARIF writer can list Terraform rules next to the config and
+// certificate rules. Every rule carries the sources its wording and severity
+// rest on; a rule without a citable vendor page is not added.
+type Rule = rules.Rule
 
 // Rule ids.
 const (
