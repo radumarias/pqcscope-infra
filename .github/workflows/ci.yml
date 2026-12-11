@@ -30,6 +30,14 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      # Lets the helm template test run on one platform; the others cover
+      # the built-in fallback.
+      - name: Set up Helm
+        if: matrix.os == 'ubuntu-latest'
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+
       - name: Vet
         run: go vet ./...
 

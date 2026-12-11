@@ -24,9 +24,10 @@ import (
 
 func newScanCmd() *cobra.Command {
 	var (
-		format string
-		output string
-		failOn string
+		format   string
+		output   string
+		failOn   string
+		noRender bool
 	)
 	cmd := &cobra.Command{
 		Use:   "scan <path>",
@@ -67,7 +68,7 @@ func newScanCmd() *cobra.Command {
 			}
 			results = append(results, tf.Results...)
 			// Kubernetes, Helm and cert-manager findings too.
-			k8s, err := k8sscan.Scan(args[0])
+			k8s, err := k8sscan.ScanWith(args[0], k8sscan.Options{Render: !noRender && k8sscan.DefaultOptions().Render})
 			if err != nil {
 				return err
 			}
@@ -119,6 +120,7 @@ func newScanCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&format, "format", "text", "Output format: text, sarif, or cbom (CycloneDX 1.7 JSON)")
 	cmd.Flags().StringVar(&output, "output", "", "Write the report to this file (default: stdout)")
+	cmd.Flags().BoolVar(&noRender, "no-render", false, "Do not run helm template, kustomize build or kubectl kustomize; read charts and overlays with the built-in parser (also PQCSCOPE_INFRA_NO_RENDER=1)")
 	cmd.Flags().StringVar(&failOn, "fail-on", "", "Exit with status 2 if any finding is at or above this severity (info, low, medium, high, critical)")
 	return cmd
 }

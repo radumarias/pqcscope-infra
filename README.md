@@ -77,6 +77,7 @@ pqcscope-infra version
 | --- | --- |
 | `--format` | `text` (default), `sarif` or `cbom` (CycloneDX 1.7 JSON) |
 | `--output` | Write the report to this file instead of stdout |
+| `--no-render` | Do not run `helm template` (or other renderers); read charts with the built-in values filling. Also `P`CSCOPE_INFRA_NO_RENDER=1` |
 | `--fail-on` | Exit 2 if any finding is at or above this severity (`info`, `low`, `medium`, `high`, `critical`); the report is still written |
 
 Anything the Terraform scan could not judge (a variable with no default, a function call, a `.tf.json` file) is listed under **Not assessed** in text output and as SARIF `toolExecutionNotifications`.
@@ -103,7 +104,7 @@ Plan of record to the first public tag, starting in the week of 7 December 2026 
 
 1. **Week 1 — engine, shared types, nginx, SSH, certs.** CLI, fixtures for nginx `ssl_ecdh_curve`, sshd `KexAlgorithms`, and PEM certs/keys. Markdown, SARIF, and a schema-valid CycloneDX 1.7 CBOM.
 2. **Week 2 — Terraform AWS and the tls provider (started).** `aws_lb_listener.ssl_policy`, ACM, `tls_private_key`, `tls_self_signed_cert` and `tls_cert_request` are implemented in text, SARIF and CBOM output; the rest of the list in [the rules page](docs/terraform-aws-rules.md#not-implemented-yet) is not. Recommend documented PQ policies such as `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`.
-3. **Week 3 — Kubernetes, Helm, cert-manager (started).** Ingress TLS, committed TLS secrets, cert-manager Certificate and Issuer are implemented, with Helm templates read without Helm (see [the rules page](docs/kubernetes-rules.md)). Still to do: `helm template` when Helm is on PATH.
+3. **Week 3 — Kubernetes, Helm, cert-manager (started).** Ingress TLS, committed TLS secrets, cert-manager Certificate and Issuer are implemented, with Helm templates read without Helm (see [the rules page](docs/kubernetes-rules.md)). `helm template` is used when Helm is on PATH.
 4. **Week 4 — HAProxy, Apache, Caddy, Envoy, Ansible.** Directive-aware rules and playbooks that emit those configs.
 5. **Week 5 — VPN, WireGuard note, databases, Azure and Google Terraform.** Flag unverified vendor APIs as research; do not invent snippets.
 6. **Week 6 — precision, Action, docs, v0.1 tag.** Triage false positives, publish the GitHub Action, tag v0.1. Do not slip application-source rules into this tag.
