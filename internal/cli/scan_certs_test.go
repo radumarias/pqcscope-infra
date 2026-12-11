@@ -27,7 +27,7 @@ func TestScanCertificatesText(t *testing.T) {
 		"certificate and key inventory",
 		"(key bytes not shown)",
 		"not assessed:",
-		"32 findings (critical: 2, high: 13, medium: 10, low: 4, info: 3)",
+		"37 findings (critical: 2, high: 13, medium: 12, low: 5, info: 5)",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("text output lacks %q", want)
@@ -97,7 +97,7 @@ func TestScanCertificatesSARIF(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &log); err != nil {
 		t.Fatal(err)
 	}
-	if log.Version != "2.1.0" || len(log.Runs) != 1 || len(log.Runs[0].Results) != 32 {
+	if log.Version != "2.1.0" || len(log.Runs) != 1 || len(log.Runs[0].Results) != 37 {
 		t.Fatalf("SARIF: version %q, %d runs", log.Version, len(log.Runs))
 	}
 	run0 := log.Runs[0]

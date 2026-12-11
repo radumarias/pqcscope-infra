@@ -15,6 +15,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"gopkg.in/yaml.v3"
 
@@ -23,6 +24,7 @@ import (
 	"github.com/radumarias/pqcscope-common/oid"
 	"github.com/radumarias/pqcscope-common/verdict"
 
+	"github.com/radumarias/pqcscope-infra/internal/certscan"
 	"github.com/radumarias/pqcscope-infra/internal/result"
 	"github.com/radumarias/pqcscope-infra/internal/tlsgroups"
 )
@@ -238,6 +240,7 @@ func (a *analyzer) secretCert(o object, who string, line int, cert *x509.Certifi
 		return
 	}
 	subject := cert.Subject.String()
+	defer a.validity(o.file, line, who, cert.NotAfter, algo)
 	if cert.IsCA && curve == "P-256" {
 		selfSigned := cert.CheckSignatureFrom(cert) == nil && cert.Subject.String() == cert.Issuer.String()
 		sev, what := "high", "CA certificate"
@@ -252,6 +255,22 @@ func (a *analyzer) secretCert(o object, who string, line int, cert *x509.Certifi
 	a.add(o.file, line, RuleSecretCertQV, "", verdict.Broken, category.QuantumVulnerable, algo, "signature", "Secret tls.crt", o2,
 		fmt.Sprintf("%s holds a certificate (subject %s) with a %s key, which is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035.", who, subject, algo),
 		"Inventory the certificate, keep lifetimes short, and plan ML-DSA certificates once CAs and clients support them.")
+}
+
+// validity reports the expiry and NIST IR 8547 not-after checks the
+// certificate inventory applies to certificate files, with the same rules.
+func (a *analyzer) validity(file string, line int, who string, notAfter time.Time, algo string) {
+	for _, c := range certscan.ValidityChecks(notAfter, algo, true) {
+		a.meta = append(a.meta, a.cur)
+		a.rep.Results = append(a.rep.Results, result.Result{
+			RuleID: c.RuleID,
+			Finding: finding.Finding{
+				File: file, Line: line, Column: 1, Algorithm: algo, Primitive: "signature", API: "Secret tls.crt",
+				Verdict: c.Verdict, Category: c.Category, Severity: c.Severity, Priority: certscan.RulePriority(c.RuleID),
+				Message: who + ": " + c.Message, Recommendation: c.Recommendation,
+			},
+		})
+	}
 }
 
 func (a *analyzer) ingress(o object) {

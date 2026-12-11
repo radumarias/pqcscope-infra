@@ -12,5 +12,6 @@ import (
 // which tools the machine has; render tests opt back in.
 func TestMain(m *testing.M) {
 	os.Setenv("PQCSCOPE_INFRA_NO_RENDER", "1")
+	os.Setenv("PQCSCOPE_INFRA_NOW", "2026-12-11T00:00:00Z") // expiry checks are relative to now
 	os.Exit(m.Run())
 }

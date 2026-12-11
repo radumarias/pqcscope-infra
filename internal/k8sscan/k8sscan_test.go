@@ -58,12 +58,15 @@ func TestKubernetesFixtures(t *testing.T) {
 		"ingress.yaml:9 medium ingress-nginx-ssl-ciphers-static-rsa RSA key transport",
 		"ingress.yaml:37 medium cert-manager-certificate-key-quantum-vulnerable ECDSA P-384",
 		"ingress.yaml:50 medium cert-manager-certificate-key-quantum-vulnerable RSA-2048",
+		"secrets-expiry.yaml:9 low cert-expired RSA-2048",
+		"secrets-expiry.yaml:9 medium k8s-tls-secret-cert-quantum-vulnerable RSA-2048",
 		"secrets.yaml:10 medium k8s-tls-secret-cert-quantum-vulnerable RSA-2048",
 		"secrets.yaml:11 high k8s-tls-secret-private-key-committed RSA-2048",
+		"secrets.yaml:20 high cert-not-after-2035 ECDSA P-256",
 		"secrets.yaml:20 critical k8s-tls-secret-ecdsa-p256-ca ECDSA P-256",
 	})
-	if rep.FilesScanned != 4 {
-		t.Errorf("FilesScanned = %d, want 4", rep.FilesScanned)
+	if rep.FilesScanned != 5 {
+		t.Errorf("FilesScanned = %d, want 5", rep.FilesScanned)
 	}
 	na := notAssessed(rep)
 	for _, want := range []string{

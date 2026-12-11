@@ -8,6 +8,7 @@ Week 3 of the plan. The `internal/k8sscan` package reads `.yaml` and `.yml` file
 | --- | --- | --- |
 | `k8s-tls-secret-cert-quantum-vulnerable` | medium | A `kubernetes.io/tls` Secret whose `tls.crt` (base64 `data` or `stringData`) is a certificate with an RSA, ECDSA or EdDSA key |
 | `k8s-tls-secret-ecdsa-p256-ca` | critical (self-signed root), high (other CA) | `tls.crt` is a CA certificate with an ECDSA P-256 key, ahead of Chrome's 15 March 2027 distrust of P-256 CA keys |
+| `cert-expired`, `cert-expiring-soon`, `cert-not-after-2030`, `cert-not-after-2035` | low, info, medium, high | The certificate inventory's validity rules, applied to `tls.crt` (see [cert-rules.md](cert-rules.md#expiry)) |
 | `k8s-tls-secret-private-key-committed` | high | `tls.key` holds a PEM private key. The key bytes are never written to a report |
 | `ingress-nginx-ssl-ecdh-curve-classical-only` | high | `ssl-ecdh-curve` in the ingress-nginx controller ConfigMap or in Helm `controller.config` names no ML-KEM hybrid group, or removes one. The ingress-nginx default is `auto` |
 | `ingress-nginx-ssl-protocols-no-tls13` | high | `ssl-protocols` without `TLSv1.3`. Hybrid ML-KEM groups exist for TLS 1.3 only. The default is `TLSv1.2 TLSv1.3` |
@@ -59,7 +60,6 @@ Things the scanner sees but cannot judge are listed under **Not assessed (Kubern
 
 - Helm `--set` overrides, extra values files and fetching chart dependencies
 - Linkerd, Contour, Kong and other ingress controllers' TLS settings; Gateway API implementation-specific listener options
-- Validity dates of certificates in TLS Secrets (the certificate inventory covers PEM files)
 - cert-manager `CertificateRequest`, `Issuer` ACME account keys, Vault and Venafi issuers
 
 

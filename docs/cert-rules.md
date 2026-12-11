@@ -89,3 +89,13 @@ pki/root.crt:1: CRITICAL [cert-ecdsa-p256-ca] ECDSA P-256 self-signed root CA ce
 ## Fixtures
 
 `testdata/certs` holds throwaway test keys and certificates, written by `testdata/certs/gen.go`. The ML-DSA and ML-KEM files are synthetic: the right algorithm OID with random key bytes. See `testdata/certs/README.md`. Golden output is in `testdata/golden/certs.txt`, `certs.sarif.json` and `certs-and-config.cdx.json` (refresh the CBOM with `UPDATE_GOLDEN=1 go test ./internal/report/cbom`; `testdata/schemas` holds the vendored CycloneDX 1.7 schema used to validate it). Refresh the text and SARIF goldens with `go test ./internal/certscan -update`. The P-256 CA tests in `internal/certscan/p256ca_test.go` generate their keys and certificates at run time, so nothing for them is committed.
+
+
+## Expiry
+
+| Rule | Severity | What it flags |
+| --- | --- | --- |
+| `cert-expired` | low | The not-after date has passed |
+| `cert-expiring-soon` | info | The not-after date is within 30 days of the scan |
+
+These apply to every certificate, post-quantum ones included. They cover certificate files and the certificates in Kubernetes TLS Secrets, Kustomize `secretGenerator` files and BackendTLSPolicy CA bundles, together with `cert-not-after-2030` and `cert-not-after-2035` for classical keys. They sit at low and info because expiry is an operational fact, not a quantum one. The NIST IR 8547 not-after rules keep their existing medium and high severities. The clock is the scan's time. Set `P`CSCOPE_INFRA_NOW=2026-12-11T00:00:00Z` (RFC 3339) to pin it for a reproducible report, which is what the tests do.
