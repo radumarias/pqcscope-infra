@@ -249,3 +249,35 @@ func TestSeverityHelpers(t *testing.T) {
 		t.Fatal("AtOrAbove wrong")
 	}
 }
+
+// Files inside a Helm chart (a directory tree holding Chart.yaml) are Helm
+// templates, not nginx configs, even when their names look like nginx
+// configs. Outside a chart the same file is still scanned.
+func TestHelmChartFilesSkippedByNginx(t *testing.T) {
+	dir := t.TempDir()
+	write(t, filepath.Join(dir, "chart", "Chart.yaml"), []byte("apiVersion: v2\nname: demo\nversion: 0.1.0\n"))
+	write(t, filepath.Join(dir, "chart", "templates", "_helpers.tpl"), []byte(bad))
+	write(t, filepath.Join(dir, "chart", "templates", "nginx.conf.tpl"), []byte(bad))
+	write(t, filepath.Join(dir, "chart", "files", "deep", "site.conf"), []byte(bad))
+	write(t, filepath.Join(dir, "plain", "nginx.conf.tpl"), []byte(bad))
+	rs, stats, err := Scan(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stats.HelmSkipped != 3 {
+		t.Errorf("HelmSkipped = %d, want 3 (stats %+v)", stats.HelmSkipped, stats)
+	}
+	if len(rs) == 0 {
+		t.Fatal("the file outside the chart was not scanned")
+	}
+	for _, r := range rs {
+		if strings.HasPrefix(r.File, "chart/") {
+			t.Errorf("finding inside a Helm chart: %+v", r)
+		}
+	}
+	// Scanning the chart directory itself skips its templates too.
+	rs, stats, _ = Scan(filepath.Join(dir, "chart"))
+	if len(rs) != 0 || stats.HelmSkipped != 3 {
+		t.Errorf("chart root: %d results, stats %+v", len(rs), stats)
+	}
+}
