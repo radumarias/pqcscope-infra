@@ -31,6 +31,7 @@ import (
 	"github.com/radumarias/pqcscope-infra/internal/scan/nginx"
 	"github.com/radumarias/pqcscope-infra/internal/scan/openvpn"
 	"github.com/radumarias/pqcscope-infra/internal/scan/sshd"
+	"github.com/radumarias/pqcscope-infra/internal/scan/stack"
 	"github.com/radumarias/pqcscope-infra/internal/scan/wireguard"
 )
 
@@ -57,6 +58,9 @@ type Stats struct {
 	TooDeep       int  // directories not entered: deeper than MaxDepth
 	HelmSkipped   int  // nginx-candidate files skipped: inside a Helm chart
 	Truncated     bool // walk stopped at MaxFiles
+	// Ratings holds the pq-on and pq-available ratings (I2). Classical-only
+	// ratings mirror findings; see RatingsFrom.
+	Ratings []Rating
 }
 
 var skipDirs = map[string]bool{
@@ -81,6 +85,7 @@ func Scan(root string) ([]result.Result, Stats, error) {
 	}
 	if info.Mode().IsRegular() {
 		out = analyzeFile(root, filepath.Base(root), info, &stats)
+		out, stats.Ratings = splitRatings(out)
 		result.Sort(out)
 		return out, stats, nil
 	}
@@ -158,6 +163,8 @@ func Scan(root string) ([]result.Result, Stats, error) {
 		out = append(out, analyzeFile(p, rel, fi, &stats)...)
 		return nil
 	})
+	out, stats.Ratings = splitRatings(out)
+	SortRatings(stats.Ratings)
 	if walkErr != nil && !errors.Is(walkErr, errStop) {
 		return out, stats, walkErr
 	}
@@ -200,6 +207,7 @@ func analyzeFile(disk, rel string, fi fs.FileInfo, stats *Stats) []result.Result
 // files no detector recognises. rel should use forward slashes.
 func Analyze(rel string, src []byte) []result.Result {
 	out, _ := detect(classify(rel), rel, src)
+	out, _ = splitRatings(out)
 	result.Sort(out)
 	return out
 }
@@ -254,6 +262,10 @@ func detect(kind fileKind, rel string, src []byte) (out []result.Result, recogni
 			out = caddy.Analyze(rel, src)
 		}
 		return out, true
+	case kindGoMod:
+		return stack.GoMod(rel, src), true
+	case kindDockerfile:
+		return stack.Dockerfile(rel, src), true
 	case kindYAML:
 		if envoy.Likely(src) {
 			out = append(out, envoy.Analyze(rel, src)...)
@@ -318,10 +330,12 @@ type fileKind int
 const (
 	none fileKind = iota
 	kindSSH
-	kindNginx   // generic server config: nginx, Apache httpd, HAProxy
-	kindHAProxy // haproxy*.cfg
-	kindCaddy   // Caddyfile, caddy*.json
-	kindYAML    // .yaml, .yml, .json: Envoy, Ansible
+	kindNginx      // generic server config: nginx, Apache httpd, HAProxy
+	kindHAProxy    // haproxy*.cfg
+	kindCaddy      // Caddyfile, caddy*.json
+	kindYAML       // .yaml, .yml, .json: Envoy, Ansible
+	kindGoMod      // go.mod: stack pinning
+	kindDockerfile // Dockerfile, Containerfile: stack pinning
 )
 
 var nginxExts = map[string]bool{
@@ -348,6 +362,12 @@ func classify(rel string) fileKind {
 	}
 	if (parent == "sshd_config.d" || parent == "ssh_config.d") && ext == ".conf" {
 		return kindSSH
+	}
+	if stack.IsGoMod(base) {
+		return kindGoMod
+	}
+	if stack.IsDockerfile(base) {
+		return kindDockerfile
 	}
 	if strings.HasPrefix(base, "haproxy") || (parent == "haproxy" && ext == ".cfg") {
 		return kindHAProxy

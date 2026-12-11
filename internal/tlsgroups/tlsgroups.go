@@ -34,6 +34,9 @@ const (
 	ClassicalOnly
 	// HybridRemoved means the list explicitly removes an ML-KEM hybrid group.
 	HybridRemoved
+	// HybridOffered means the list names an ML-KEM hybrid group: the
+	// setting is rated pq-on. Nothing is reported as a finding.
+	HybridOffered
 )
 
 // Result is what Classify found.
@@ -74,6 +77,7 @@ func Classify(list string) Result {
 		firstClassical string
 		draft          string
 		removedHybrid  string
+		firstHybrid    string
 		hybridOffered  bool
 		defaults       bool
 		unknown        bool
@@ -93,6 +97,9 @@ func Classify(list string) Result {
 					removedHybrid = name
 				}
 			} else {
+				if !hybridOffered {
+					firstHybrid = name
+				}
 				hybridOffered = true
 			}
 		case strings.Contains(low, "kyber"):
@@ -111,6 +118,9 @@ func Classify(list string) Result {
 	if removedHybrid != "" && !hybridOffered {
 		a, o := describe(removedHybrid)
 		return Result{Outcome: HybridRemoved, Group: removedHybrid, Algorithm: a, OID: o}
+	}
+	if hybridOffered && !unknown && removedHybrid == "" {
+		return Result{Outcome: HybridOffered, Group: firstHybrid, Algorithm: firstHybrid}
 	}
 	if hybridOffered || defaults || unknown {
 		return Result{}

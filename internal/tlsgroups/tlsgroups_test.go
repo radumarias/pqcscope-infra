@@ -35,9 +35,9 @@ func TestClassify(t *testing.T) {
 		{"-SecP256r1MLKEM768:X25519", HybridRemoved, "SecP256r1MLKEM768", false, false, ""},
 		{"!X25519MLKEM768:X25519", HybridRemoved, "X25519MLKEM768", false, false, ""},
 		// silent
-		{"?X25519MLKEM768/X25519:secp384r1:prime256v1", Silent, "", false, false, "hybrid first, OpenSSL 3.5 syntax"},
-		{"X25519MLKEM768:X25519", Silent, "", false, false, ""},
-		{"SecP384r1MLKEM1024", Silent, "", false, false, ""},
+		{"?X25519MLKEM768/X25519:secp384r1:prime256v1", HybridOffered, "X25519MLKEM768", false, false, "hybrid first, OpenSSL 3.5 syntax"},
+		{"X25519MLKEM768:X25519", HybridOffered, "X25519MLKEM768", false, false, ""},
+		{"SecP384r1MLKEM1024", HybridOffered, "SecP384r1MLKEM1024", false, false, ""},
 		{"auto", Silent, "", false, false, "nginx: use the library list"},
 		{"DEFAULT", Silent, "", false, false, ""},
 		{"DEFAULT:X25519", Silent, "", false, false, ""},

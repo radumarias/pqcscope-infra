@@ -163,6 +163,12 @@ func Analyze(path string, src []byte) []result.Result {
 			rule = rules.NginxClassicalOnly
 		case tlsgroups.HybridRemoved:
 			rule = rules.NginxHybridRemoved
+		case tlsgroups.HybridOffered:
+			out = append(out, result.Result{RuleID: rules.RatingPQOn, Finding: finding.Finding{
+				File: path, Line: s.line, Column: s.col, Algorithm: res.Group, Primitive: "key-agree", API: directive,
+				Verdict: verdict.Acceptable, Category: category.Acceptable,
+			}})
+			return
 		default:
 			return
 		}

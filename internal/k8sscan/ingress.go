@@ -101,7 +101,7 @@ func (a *analyzer) curves(file string, line int, rule, who, list, fix string) {
 		return
 	}
 	res := tlsgroups.Classify(list)
-	if res.Outcome == tlsgroups.Silent {
+	if res.Outcome == tlsgroups.Silent || res.Outcome == tlsgroups.HybridOffered {
 		return
 	}
 	msg := fmt.Sprintf("%s %q names no ML-KEM hybrid group, so hybrid post-quantum key exchange is not offered. %s is classically secure but quantum-vulnerable; recorded traffic is exposed to harvest-now-decrypt-later.", who, list, res.Algorithm)

@@ -58,7 +58,6 @@ jobs:
         uses: ./
         with:
           path: testdata/terraform/lb
-
           format: sarif
           output: out/pqcscope-infra.sarif
 

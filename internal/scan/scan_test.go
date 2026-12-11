@@ -33,7 +33,7 @@ func expectedFromFixtures(t *testing.T) map[string]string {
 		rel = filepath.ToSlash(rel)
 		for i, line := range strings.Split(string(b), "\n") {
 			line = strings.TrimSpace(line)
-			if rest, ok := strings.CutPrefix(line, "# FLAG:"); ok {
+			if rest, ok := strings.CutPrefix(strings.Replace(line, "// FLAG:", "# FLAG:", 1), "# FLAG:"); ok {
 				want[fmt.Sprintf("%s:%d", rel, i+2)] = strings.TrimSpace(rest)
 			}
 		}

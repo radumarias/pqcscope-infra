@@ -2017,7 +2017,262 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-39-ipsec-ike-proposals-classical-only",
+      "bom-ref": "crypto-39-container-golang-image-before-1.24",
+      "name": "ECDHE",
+      "description": "Build image golang:1.23-alpine has a Go toolchain older than 1.24, whose crypto/tls has no X25519MLKEM768; programs built here use classical, quantum-vulnerable key exchange.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "stack/Dockerfile",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "container-golang-image-before-1.24"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "stack/Dockerfile:3"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "FROM golang:1.23-alpine"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-40-container-base-image-openssl-before-3.5",
+      "name": "ECDHE",
+      "description": "Base image debian:bookworm-slim ships OpenSSL older than 3.5, which has no ML-KEM: servers linking the system OpenSSL cannot offer X25519MLKEM768 whatever their configuration says.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "stack/Dockerfile",
+            "line": 7
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "container-base-image-openssl-before-3.5"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "stack/Dockerfile:7"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "FROM debian:bookworm-slim"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-41-go-mod-godebug-tlsmlkem-disabled",
+      "name": "ECDHE",
+      "description": "go.mod sets godebug tlsmlkem=0: crypto/tls in this program never offers X25519MLKEM768, so TLS sessions use a classical, quantum-vulnerable key exchange exposed to harvest-now-decrypt-later.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "stack/godebug-off/go.mod",
+            "line": 6
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "go-mod-godebug-tlsmlkem-disabled"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "high"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "stack/godebug-off/go.mod:6"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "go.mod godebug tlsmlkem=0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-42-go-mod-go-version-before-1.24",
+      "name": "ECDHE",
+      "description": "go.mod's go line is 1.22: GODEBUG defaults follow it, so tlsmlkem defaults to 0 and crypto/tls does not offer X25519MLKEM768 even with a newer toolchain (main modules only).",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "stack/old-go/go.mod",
+            "line": 4
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "go-mod-go-version-before-1.24"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "stack/old-go/go.mod:4"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "go.mod go 1.22"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-43-container-base-image-openssl-before-3.5",
+      "name": "ECDHE",
+      "description": "Base image ubuntu:24.04 ships OpenSSL older than 3.5, which has no ML-KEM: servers linking the system OpenSSL cannot offer X25519MLKEM768 whatever their configuration says.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "stack/web.dockerfile",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "container-base-image-openssl-before-3.5"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "hybrid-disabled"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "stack/web.dockerfile:2"
+        },
+        {
+          "name": "pqcscope:api",
+          "value": "FROM ubuntu:24.04"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-44-ipsec-ike-proposals-classical-only",
       "name": "modp2048",
       "description": "IKE key exchange is classical only: ike \"aes256-sha256-modp2048,aes256gcm16-prfsha384-ecp384!\" names modp2048 and no ML-KEM additional key exchange. The IKE SA keys are classically secure but quantum-vulnerable (Shor); recorded tunnels are exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -2068,7 +2323,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-40-ipsec-ikev1-no-pq-key-exchange",
+      "bom-ref": "crypto-45-ipsec-ikev1-no-pq-key-exchange",
       "name": "IKEv1",
       "description": "keyexchange=ikev1 selects IKEv1, which has no post-quantum key exchange: RFC 9370 additional key exchanges are IKEv2 only.",
       "evidence": {
@@ -2119,7 +2374,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-41-openvpn-tls-groups-classical-only",
+      "bom-ref": "crypto-46-openvpn-tls-groups-classical-only",
       "name": "X25519",
       "description": "hybrid post-quantum key exchange omitted: tls-groups \"X25519:secp384r1\" names no ML-KEM hybrid group, so X25519MLKEM768 is not offered. X25519 is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -2171,7 +2426,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-42-openvpn-tls-version-max-below-tls13",
+      "bom-ref": "crypto-47-openvpn-tls-version-max-below-tls13",
       "name": "ECDHE",
       "description": "tls-version-max \"1.2\" rules out TLS 1.3, and hybrid ML-KEM key exchange (X25519MLKEM768) is defined for TLS 1.3 only, so every session uses a classical, quantum-vulnerable key exchange exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -2222,7 +2477,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-43-ipsec-ike-proposals-classical-only",
+      "bom-ref": "crypto-48-ipsec-ike-proposals-classical-only",
       "name": "curve25519",
       "description": "IKE key exchange is classical only: proposals \"aes256gcm16-prfsha384-curve25519\" names curve25519 and no ML-KEM additional key exchange. The IKE SA keys are classically secure but quantum-vulnerable (Shor); recorded tunnels are exposed to harvest-now-decrypt-later.",
       "evidence": {
@@ -2273,7 +2528,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-44-wireguard-private-key-committed",
+      "bom-ref": "crypto-49-wireguard-private-key-committed",
       "name": "X25519",
       "description": "WireGuard private key committed (X25519). The key bytes are not included in this report.",
       "evidence": {
@@ -2321,7 +2576,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-45-wireguard-peer-no-preshared-key",
+      "bom-ref": "crypto-50-wireguard-peer-no-preshared-key",
       "name": "X25519",
       "description": "WireGuard peer without PresharedKey: the handshake uses only Curve25519 (X25519), which is classically secure but quantum-vulnerable (Shor); recorded traffic is exposed to harvest-now-decrypt-later.",
       "evidence": {

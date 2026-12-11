@@ -67,7 +67,7 @@ func TestScanFixturesText(t *testing.T) {
 		// testdata/kustomize/overlays/prod/certs/ca.crt is one more certificate file. The chart's
 		// _helpers.tpl is not a config file: the nginx detector skips files
 		// inside Helm charts (directories holding Chart.yaml).
-		"156 findings (critical: 11, high: 82, medium: 47, low: 6, info: 10); 28 config files and 32 certificate/key files analyzed",
+		"161 findings (critical: 11, high: 83, medium: 51, low: 6, info: 10); 33 config files and 32 certificate/key files analyzed",
 		"Terraform files scanned: 8",
 		"Kubernetes, Helm and cert-manager files scanned: 20",
 	} {

@@ -45,7 +45,9 @@ A configuration that leaves out or turns off hybrid post-quantum key exchange (f
 | Databases | PostgreSQL, MySQL/MariaDB, Redis/Valkey and MongoDB TLS group and protocol settings |
 | SSH | `sshd_config` / `ssh_config` `KexAlgorithms`, host key algorithms, and committed host keys |
 
-Out of scope: live TLS or SSH probing, application source (that is [pqcscope](https://github.com/radumarias/pqcscope)), applying changes to a cluster, and invented vendor APIs.
+Out of scope: application source (that is [pqcscope](https://github.com/radumarias/pqcscope)), applying changes to a cluster, and invented vendor APIs. Live TLS or SSH probing is opt-in and post-v0.1: it runs only against targets you list or confirm, never by default (roadmap item I1).
+
+Also post-v0.1: group-list ratings and stack pinning ([I2](docs/ratings.md)) and offline pcap reading (I4).
 
 ## Install
 
