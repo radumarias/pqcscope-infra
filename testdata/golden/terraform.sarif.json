@@ -145,6 +145,140 @@
               }
             },
             {
+              "id": "azurerm-key-vault-certificate-key-quantum-vulnerable",
+              "name": "azurerm-key-vault-certificate-key-quantum-vulnerable",
+              "shortDescription": {
+                "text": "Azure Key Vault certificate policy uses an RSA or EC key"
+              },
+              "fullDescription": {
+                "text": "azurerm_key_vault_certificate certificate_policy.key_properties.key_type is RSA or EC: the issued certificate is a quantum-vulnerable signature asset."
+              },
+              "help": {
+                "text": "azurerm_key_vault_certificate certificate_policy.key_properties.key_type is RSA or EC: the issued certificate is a quantum-vulnerable signature asset."
+              },
+              "helpUri": "https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "priority": "signatures",
+                "security-severity": "5.5",
+                "sources": [
+                  "https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys",
+                  "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault_certificate",
+                  "NIST IR 8547 (final, 27 Oct 2026): RSA, ECDSA and EdDSA deprecated after 2030, disallowed after 2035; quantum-vulnerable key establishment likewise"
+                ],
+                "surface": "terraform-azure"
+              }
+            },
+            {
+              "id": "azurerm-key-vault-key-quantum-vulnerable",
+              "name": "azurerm-key-vault-key-quantum-vulnerable",
+              "shortDescription": {
+                "text": "Azure Key Vault key is RSA or EC (quantum-vulnerable)"
+              },
+              "fullDescription": {
+                "text": "azurerm_key_vault_key.key_type is RSA, RSA-HSM, EC or EC-HSM. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Key Vault documents no post-quantum key type yet."
+              },
+              "help": {
+                "text": "azurerm_key_vault_key.key_type is RSA, RSA-HSM, EC or EC-HSM. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Key Vault documents no post-quantum key type yet."
+              },
+              "helpUri": "https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "priority": "signatures",
+                "security-severity": "5.5",
+                "sources": [
+                  "https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys",
+                  "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault_key",
+                  "NIST IR 8547 (final, 27 Oct 2026): RSA, ECDSA and EdDSA deprecated after 2030, disallowed after 2035; quantum-vulnerable key establishment likewise"
+                ],
+                "surface": "terraform-azure"
+              }
+            },
+            {
+              "id": "google-kms-crypto-key-quantum-vulnerable",
+              "name": "google-kms-crypto-key-quantum-vulnerable",
+              "shortDescription": {
+                "text": "Cloud KMS key uses an RSA or elliptic-curve algorithm"
+              },
+              "fullDescription": {
+                "text": "google_kms_crypto_key.version_template.algorithm is an RSA_* or EC_SIGN_* algorithm. The key is classically secure but quantum-vulnerable (Shor). Cloud KMS lists post-quantum algorithms on its algorithms page; RSA_DECRYPT_* keys also protect data that can be harvested now."
+              },
+              "help": {
+                "text": "google_kms_crypto_key.version_template.algorithm is an RSA_* or EC_SIGN_* algorithm. The key is classically secure but quantum-vulnerable (Shor). Cloud KMS lists post-quantum algorithms on its algorithms page; RSA_DECRYPT_* keys also protect data that can be harvested now."
+              },
+              "helpUri": "https://cloud.google.com/kms/docs/algorithms",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "priority": "signatures",
+                "security-severity": "5.5",
+                "sources": [
+                  "https://cloud.google.com/kms/docs/algorithms",
+                  "https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/kms_crypto_key",
+                  "NIST IR 8547 (final, 27 Oct 2026): RSA, ECDSA and EdDSA deprecated after 2030, disallowed after 2035; quantum-vulnerable key establishment likewise"
+                ],
+                "surface": "terraform-google"
+              }
+            },
+            {
+              "id": "google-privateca-ca-ecdsa-p256",
+              "name": "google-privateca-ca-ecdsa-p256",
+              "shortDescription": {
+                "text": "Certificate Authority Service CA uses an ECDSA P-256 key"
+              },
+              "fullDescription": {
+                "text": "google_privateca_certificate_authority.key_spec.algorithm is EC_P256_SHA256. Chrome intends to stop trusting CA keys that use ECDSA P-256 (secp256r1) as of 15 March 2027. Critical for a self-signed root (type SELF_SIGNED, the default), high for a subordinate CA. P-256 is classically secure, not broken, but quantum-vulnerable."
+              },
+              "help": {
+                "text": "google_privateca_certificate_authority.key_spec.algorithm is EC_P256_SHA256. Chrome intends to stop trusting CA keys that use ECDSA P-256 (secp256r1) as of 15 March 2027. Critical for a self-signed root (type SELF_SIGNED, the default), high for a subordinate CA. P-256 is classically secure, not broken, but quantum-vulnerable."
+              },
+              "helpUri": "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "priority": "ecdsa-p256",
+                "security-severity": "9.5",
+                "sources": [
+                  "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+                  "https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/privateca_certificate_authority",
+                  "NIST IR 8547 (final, 27 Oct 2026): RSA, ECDSA and EdDSA deprecated after 2030, disallowed after 2035; quantum-vulnerable key establishment likewise"
+                ],
+                "surface": "terraform-google"
+              }
+            },
+            {
+              "id": "google-privateca-ca-key-quantum-vulnerable",
+              "name": "google-privateca-ca-key-quantum-vulnerable",
+              "shortDescription": {
+                "text": "Certificate Authority Service CA uses a quantum-vulnerable key"
+              },
+              "fullDescription": {
+                "text": "google_privateca_certificate_authority.key_spec.algorithm is an RSA or ECDSA algorithm other than P-256: every certificate it issues chains to a quantum-vulnerable signature."
+              },
+              "help": {
+                "text": "google_privateca_certificate_authority.key_spec.algorithm is an RSA or ECDSA algorithm other than P-256: every certificate it issues chains to a quantum-vulnerable signature."
+              },
+              "helpUri": "https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/privateca_certificate_authority",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "priority": "signatures",
+                "security-severity": "5.5",
+                "sources": [
+                  "https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/privateca_certificate_authority",
+                  "NIST IR 8547 (final, 27 Oct 2026): RSA, ECDSA and EdDSA deprecated after 2030, disallowed after 2035; quantum-vulnerable key establishment likewise"
+                ],
+                "surface": "terraform-google"
+              }
+            },
+            {
               "id": "tls-cert-quantum-vulnerable",
               "name": "tls-cert-quantum-vulnerable",
               "shortDescription": {
@@ -406,6 +540,223 @@
             "category": "classical-weak",
             "priority": "signatures",
             "verdict": "weak"
+          }
+        },
+        {
+          "ruleId": "azurerm-key-vault-key-quantum-vulnerable",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "azurerm_key_vault_key.rsa uses key_type RSA (RSA-2048). The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: Azure Key Vault documents no post-quantum key type yet. Record the key for the 2030/2035 timeline, keep rotation short, and prefer EC P-384 or RSA 3072+ meanwhile. Source: https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "azure/keys.tf"
+                },
+                "region": {
+                  "startLine": 6,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "07b382b42515a89b771689eabd4d970c"
+          },
+          "properties": {
+            "algorithm": "RSA-2048",
+            "api": "azurerm_key_vault_key.rsa key_type",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "azurerm-key-vault-key-quantum-vulnerable",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "azurerm_key_vault_key.ec uses key_type EC-HSM (ECDSA P-256). The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: Azure Key Vault documents no post-quantum key type yet. Record the key for the 2030/2035 timeline, keep rotation short, and prefer EC P-384 or RSA 3072+ meanwhile. Source: https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "azure/keys.tf"
+                },
+                "region": {
+                  "startLine": 14,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "c82b8a0101e045c81a71a9afc72dc5d8"
+          },
+          "properties": {
+            "algorithm": "ECDSA P-256",
+            "api": "azurerm_key_vault_key.ec key_type",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "azurerm-key-vault-certificate-key-quantum-vulnerable",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "azurerm_key_vault_certificate.web certificate_policy.key_properties uses key_type EC (ECDSA P-384). The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: Azure Key Vault documents no post-quantum key type yet. Record the key for the 2030/2035 timeline, keep rotation short, and prefer EC P-384 or RSA 3072+ meanwhile. Source: https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "azure/keys.tf"
+                },
+                "region": {
+                  "startLine": 36,
+                  "startColumn": 7
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "c66ef22e2d5d4ff0d34b98353b2cd950"
+          },
+          "properties": {
+            "algorithm": "ECDSA P-384",
+            "api": "azurerm_key_vault_certificate.web certificate_policy.key_properties key_type",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "google-kms-crypto-key-quantum-vulnerable",
+          "ruleIndex": 7,
+          "level": "warning",
+          "message": {
+            "text": "google_kms_crypto_key.signer uses version_template.algorithm EC_SIGN_P256_SHA256 (ECDSA P-256). The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: Plan a move to a post-quantum Cloud KMS algorithm (ML-DSA or SLH-DSA for signing, ML-KEM for key encapsulation) where your region and clients support it. Source: https://cloud.google.com/kms/docs/algorithms"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "google/kms.tf"
+                },
+                "region": {
+                  "startLine": 8,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "11aabb75bdd12c5b8eb3f50614c3949b"
+          },
+          "properties": {
+            "algorithm": "ECDSA P-256",
+            "api": "google_kms_crypto_key.signer version_template.algorithm",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "google-kms-crypto-key-quantum-vulnerable",
+          "ruleIndex": 7,
+          "level": "warning",
+          "message": {
+            "text": "google_kms_crypto_key.decrypter uses version_template.algorithm RSA_DECRYPT_OAEP_3072_SHA256 (RSA-3072). The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Data encrypted to an RSA decryption key can be recorded now and decrypted later (harvest-now-decrypt-later). Fix: Plan a move to a post-quantum Cloud KMS algorithm (ML-DSA or SLH-DSA for signing, ML-KEM for key encapsulation) where your region and clients support it. Source: https://cloud.google.com/kms/docs/algorithms"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "google/kms.tf"
+                },
+                "region": {
+                  "startLine": 17,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "2391c832dddeb52b3ac54a53aeb40e54"
+          },
+          "properties": {
+            "algorithm": "RSA-3072",
+            "api": "google_kms_crypto_key.decrypter version_template.algorithm",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "google-privateca-ca-ecdsa-p256",
+          "ruleIndex": 8,
+          "level": "error",
+          "message": {
+            "text": "google_privateca_certificate_authority.root is a self-signed root CA with key_spec.algorithm EC_P256_SHA256. Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, not broken, but quantum-vulnerable. Fix: Use EC_P384_SHA384 or RSA 3072+ for CA keys now, and plan ML-DSA once Certificate Authority Service and your clients support it. Source: https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/privateca_certificate_authority"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "google/kms.tf"
+                },
+                "region": {
+                  "startLine": 50,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "938c6fe416edd7466cd2f443860bc42e"
+          },
+          "properties": {
+            "algorithm": "ECDSA P-256",
+            "api": "google_privateca_certificate_authority.root key_spec.algorithm",
+            "category": "quantum-vulnerable",
+            "priority": "ecdsa-p256",
+            "verdict": "broken"
+          }
+        },
+        {
+          "ruleId": "google-privateca-ca-key-quantum-vulnerable",
+          "ruleIndex": 9,
+          "level": "warning",
+          "message": {
+            "text": "google_privateca_certificate_authority.sub signs certificates with key_spec.algorithm RSA_PKCS1_4096_SHA256 (RSA-4096), which is classically secure but quantum-vulnerable (Shor). Fix: Use EC_P384_SHA384 or RSA 3072+ for CA keys now, and plan ML-DSA once Certificate Authority Service and your clients support it. Source: https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/privateca_certificate_authority"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "google/kms.tf"
+                },
+                "region": {
+                  "startLine": 79,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcscopeInfra/v1": "e7b783fde265204b2191f602ce9240d5"
+          },
+          "properties": {
+            "algorithm": "RSA-4096",
+            "api": "google_privateca_certificate_authority.sub key_spec.algorithm",
+            "category": "quantum-vulnerable",
+            "priority": "signatures",
+            "verdict": "broken"
           }
         },
         {
@@ -813,7 +1164,7 @@
         },
         {
           "ruleId": "tls-private-key-quantum-vulnerable",
-          "ruleIndex": 6,
+          "ruleIndex": 11,
           "level": "warning",
           "message": {
             "text": "tls_private_key.rsa4096 generates a key with algorithm RSA-4096. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it."
@@ -844,7 +1195,7 @@
         },
         {
           "ruleId": "tls-private-key-quantum-vulnerable",
-          "ruleIndex": 6,
+          "ruleIndex": 11,
           "level": "warning",
           "message": {
             "text": "tls_private_key.rsa_default generates a key with algorithm RSA-2048. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it."
@@ -875,7 +1226,7 @@
         },
         {
           "ruleId": "tls-private-key-rsa-below-2048",
-          "ruleIndex": 7,
+          "ruleIndex": 12,
           "level": "error",
           "message": {
             "text": "tls_private_key.rsa1024 generates an RSA key of 1024 bits. That is classically weak as well as quantum-vulnerable. Fix: Use at least 2048 bits today; plan the move to ML-DSA for certificates as TLS stacks and CAs support it."
@@ -906,7 +1257,7 @@
         },
         {
           "ruleId": "tls-private-key-quantum-vulnerable",
-          "ruleIndex": 6,
+          "ruleIndex": 11,
           "level": "warning",
           "message": {
             "text": "tls_private_key.ecdsa_default generates a key with algorithm ECDSA P-224. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. ecdsa_curve is unset, so the provider default P224 applies. Fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it."
@@ -937,7 +1288,7 @@
         },
         {
           "ruleId": "tls-private-key-quantum-vulnerable",
-          "ruleIndex": 6,
+          "ruleIndex": 11,
           "level": "warning",
           "message": {
             "text": "tls_private_key.ecdsa_p256 generates a key with algorithm ECDSA P-256. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it."
@@ -968,7 +1319,7 @@
         },
         {
           "ruleId": "tls-private-key-quantum-vulnerable",
-          "ruleIndex": 6,
+          "ruleIndex": 11,
           "level": "warning",
           "message": {
             "text": "tls_private_key.ecdsa_p384 generates a key with algorithm ECDSA P-384. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it."
@@ -999,7 +1350,7 @@
         },
         {
           "ruleId": "tls-private-key-quantum-vulnerable",
-          "ruleIndex": 6,
+          "ruleIndex": 11,
           "level": "warning",
           "message": {
             "text": "tls_private_key.ed25519 generates a key with algorithm Ed25519. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot generate post-quantum keys. Keep this for development and test only, issue production certificates from a CA or ACM, and plan ML-DSA once CAs and clients support it."
@@ -1030,7 +1381,7 @@
         },
         {
           "ruleId": "tls-self-signed-cert-ecdsa-p256-ca",
-          "ruleIndex": 8,
+          "ruleIndex": 13,
           "level": "error",
           "message": {
             "text": "tls_self_signed_cert.root_p256 is a self-signed root CA (is_ca_certificate = true) with an ECDSA P-256 key. Chrome intends to stop trusting CA keys that use ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, not broken, but quantum-vulnerable. Fix: Do not use an ECDSA P-256 CA key. Use a P-384 or RSA 3072+ CA key now, and plan the move to ML-DSA when your PKI supports it. Remember the key sits in Terraform state."
@@ -1061,7 +1412,7 @@
         },
         {
           "ruleId": "tls-cert-quantum-vulnerable",
-          "ruleIndex": 5,
+          "ruleIndex": 10,
           "level": "warning",
           "message": {
             "text": "tls_self_signed_cert.root_p384 is a certificate bound to a key with algorithm ECDSA P-384. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot produce post-quantum keys. Use these resources for development and test only, and plan ML-DSA once CAs and clients support it."
@@ -1092,7 +1443,7 @@
         },
         {
           "ruleId": "tls-cert-quantum-vulnerable",
-          "ruleIndex": 5,
+          "ruleIndex": 10,
           "level": "warning",
           "message": {
             "text": "tls_self_signed_cert.leaf_p256 is a certificate bound to a key with algorithm ECDSA P-256. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot produce post-quantum keys. Use these resources for development and test only, and plan ML-DSA once CAs and clients support it."
@@ -1123,7 +1474,7 @@
         },
         {
           "ruleId": "tls-cert-quantum-vulnerable",
-          "ruleIndex": 5,
+          "ruleIndex": 10,
           "level": "warning",
           "message": {
             "text": "tls_cert_request.rsa is a certificate request bound to a key with algorithm RSA-4096. The key is classically secure but quantum-vulnerable (Shor); NIST IR 8547 deprecates it after 2030 and disallows it after 2035. Fix: The tls provider cannot produce post-quantum keys. Use these resources for development and test only, and plan ML-DSA once CAs and clients support it."

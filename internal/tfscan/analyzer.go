@@ -102,6 +102,8 @@ func (a *analyzer) run() {
 			a.acmCertificate(f, b)
 		case "tls_self_signed_cert", "tls_cert_request":
 			a.tlsCert(f, b)
+		default:
+			a.cloudResource(f, b)
 		}
 	})
 	for _, f := range a.mod.files {
