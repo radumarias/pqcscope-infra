@@ -34,7 +34,7 @@ func newScanCmd() *cobra.Command {
 		Short: "Scan a path for quantum-vulnerable cryptography in infrastructure configs",
 		Long: "Scan a path for infrastructure configuration that disables or omits hybrid post-quantum key exchange, " +
 			"for committed certificate and key material, and for quantum-vulnerable TLS settings in Terraform.\n\n" +
-			"Implemented so far: nginx ssl_ecdh_curve, OpenSSH KexAlgorithms, the certificate and key inventory " +
+			"Implemented so far: nginx ssl_ecdh_curve, OpenSSH KexAlgorithms, HAProxy, Apache httpd, Caddy and Envoy TLS groups and protocol ceilings, Ansible variables and tasks, the certificate and key inventory " +
 			"(including the ECDSA P-256 CA check), and Terraform (.tf) for AWS load balancer listener ssl_policy, " +
 			"ACM key_algorithm and the hashicorp/tls provider, and Kubernetes manifests, Helm charts and cert-manager resources (TLS Secrets, " +
 			"ingress-nginx TLS settings, cert-manager private keys). Other surfaces are not scanned yet.",

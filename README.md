@@ -37,8 +37,8 @@ A configuration that leaves out or turns off hybrid post-quantum key exchange (f
 | Surface | What will be parsed |
 | --- | --- |
 | Terraform | AWS load-balancer TLS policies, ACM and `tls_private_key`, Azure and Google TLS settings once attribute names are verified |
-| Ansible | Playbooks, roles, and templates that write nginx, sshd, certificates, or keys |
-| Reverse proxies | Nginx, HAProxy, and later Envoy, Apache httpd, and Caddy — especially classical-only curve lists |
+| Ansible | Playbook, role and inventory variables for TLS groups and SSH key exchange, and tasks that write nginx, sshd, HAProxy or Apache directives ([server rules](docs/server-rules.md)) |
+| Reverse proxies | Nginx, HAProxy, Envoy, Apache httpd and Caddy: classical-only curve lists and TLS 1.3 ceilings (see [server rules](docs/server-rules.md)) |
 | Kubernetes / Helm | Ingress TLS, cert-manager issuers, committed `kubernetes.io/tls` secrets, chart values and templates |
 | Certificates and keys | PEM, DER, and similar committed material (algorithm, curve or size, not-after). Private-key bytes are never written into reports |
 | VPN / IPsec | strongSwan, libreswan, OpenVPN, WireGuard (with the documented protocol caveats) |
@@ -107,7 +107,7 @@ Plan of record to the first public tag, starting in the week of 7 December 2026 
 1. **Week 1 — engine, shared types, nginx, SSH, certs.** CLI, fixtures for nginx `ssl_ecdh_curve`, sshd `KexAlgorithms`, and PEM certs/keys. Markdown, SARIF, and a schema-valid CycloneDX 1.7 CBOM.
 2. **Week 2 — Terraform AWS and the tls provider (started).** `aws_lb_listener.ssl_policy`, ACM, `tls_private_key`, `tls_self_signed_cert` and `tls_cert_request` are implemented in text, SARIF and CBOM output; the rest of the list in [the rules page](docs/terraform-aws-rules.md#not-implemented-yet) is not. Recommend documented PQ policies such as `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`.
 3. **Week 3 — Kubernetes, Helm, cert-manager (started).** Ingress TLS, committed TLS secrets, cert-manager Certificate and Issuer are implemented, with Helm templates read without Helm (see [the rules page](docs/kubernetes-rules.md)). `helm template` is used when Helm is on PATH.
-4. **Week 4 — HAProxy, Apache, Caddy, Envoy, Ansible.** Directive-aware rules and playbooks that emit those configs.
+4. **Week 4 — HAProxy, Apache, Caddy, Envoy, Ansible (done).** Directive-aware rules and playbooks that emit those configs; see [the rules page](docs/server-rules.md).
 5. **Week 5 — VPN, WireGuard note, databases, Azure and Google Terraform.** Flag unverified vendor APIs as research; do not invent snippets.
 6. **Week 6 — precision, Action, docs, v0.1 tag.** Triage false positives, publish the GitHub Action, tag v0.1. Do not slip application-source rules into this tag.
 

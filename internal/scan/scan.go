@@ -21,6 +21,11 @@ import (
 	"strings"
 
 	"github.com/radumarias/pqcscope-infra/internal/result"
+	"github.com/radumarias/pqcscope-infra/internal/scan/ansible"
+	"github.com/radumarias/pqcscope-infra/internal/scan/apache"
+	"github.com/radumarias/pqcscope-infra/internal/scan/caddy"
+	"github.com/radumarias/pqcscope-infra/internal/scan/envoy"
+	"github.com/radumarias/pqcscope-infra/internal/scan/haproxy"
 	"github.com/radumarias/pqcscope-infra/internal/scan/nginx"
 	"github.com/radumarias/pqcscope-infra/internal/scan/sshd"
 )
@@ -135,8 +140,10 @@ func Scan(root string) ([]result.Result, Stats, error) {
 			return errStop
 		}
 		stats.FilesSeen++
-		if classify(rel) == kindNginx && inChart(charts, rel) {
-			stats.HelmSkipped++
+		if k := classify(rel); (k == kindNginx || k == kindYAML) && inChart(charts, rel) {
+			if k == kindNginx {
+				stats.HelmSkipped++
+			}
 			return nil
 		}
 		fi, ierr := d.Info()
@@ -178,24 +185,70 @@ func analyzeFile(disk, rel string, fi fs.FileInfo, stats *Stats) []result.Result
 		stats.Binary++
 		return nil
 	}
-	stats.FilesAnalyzed++
-	return Analyze(rel, src)
+	out, recognized := detect(kind, rel, src)
+	if recognized {
+		stats.FilesAnalyzed++
+	}
+	return out
 }
 
 // Analyze runs the detector for rel's file kind over src. It returns nil for
 // files no detector recognises. rel should use forward slashes.
 func Analyze(rel string, src []byte) []result.Result {
-	switch classify(rel) {
+	out, _ := detect(classify(rel), rel, src)
+	result.Sort(out)
+	return out
+}
+
+// detect runs the detectors for kind. recognized reports whether the file
+// counts as an analysed config file: always for the path-identified kinds,
+// and for YAML and JSON only when a detector recognised the contents.
+func detect(kind fileKind, rel string, src []byte) (out []result.Result, recognized bool) {
+	switch kind {
 	case kindSSH:
 		if sshd.Likely(src) {
-			return sshd.Analyze(rel, src)
+			out = sshd.Analyze(rel, src)
 		}
+		return out, true
 	case kindNginx:
+		// Generic server config (.conf, templates): nginx, Apache httpd and
+		// HAProxy share the extensions, so each detector checks its own
+		// directives.
 		if nginx.Likely(src) {
-			return nginx.Analyze(rel, src)
+			out = append(out, nginx.Analyze(rel, src)...)
 		}
+		if apache.Likely(src) {
+			out = append(out, apache.Analyze(rel, src)...)
+		}
+		if haproxy.Likely(src) {
+			out = append(out, haproxy.Analyze(rel, src)...)
+		}
+		return out, true
+	case kindHAProxy:
+		if haproxy.Likely(src) {
+			out = haproxy.Analyze(rel, src)
+		}
+		return out, true
+	case kindCaddy:
+		if strings.HasSuffix(strings.ToLower(rel), ".json") && !bytes.Contains(src, []byte("tls_connection_policies")) {
+			return nil, false
+		}
+		if caddy.Likely(src) {
+			out = caddy.Analyze(rel, src)
+		}
+		return out, true
+	case kindYAML:
+		if envoy.Likely(src) {
+			out = append(out, envoy.Analyze(rel, src)...)
+			recognized = true
+		}
+		if ansible.Likely(rel, src) {
+			out = append(out, ansible.Analyze(rel, src)...)
+			recognized = true
+		}
+		return out, recognized
 	}
-	return nil
+	return nil, false
 }
 
 // isChartDir reports whether dir holds a Chart.yaml regular file.
@@ -244,7 +297,10 @@ type fileKind int
 const (
 	none fileKind = iota
 	kindSSH
-	kindNginx
+	kindNginx   // generic server config: nginx, Apache httpd, HAProxy
+	kindHAProxy // haproxy*.cfg
+	kindCaddy   // Caddyfile, caddy*.json
+	kindYAML    // .yaml, .yml, .json: Envoy, Ansible
 )
 
 var nginxExts = map[string]bool{
@@ -271,8 +327,17 @@ func classify(rel string) fileKind {
 	if (parent == "sshd_config.d" || parent == "ssh_config.d") && ext == ".conf" {
 		return kindSSH
 	}
+	if strings.HasPrefix(base, "haproxy") || (parent == "haproxy" && ext == ".cfg") {
+		return kindHAProxy
+	}
+	if strings.HasPrefix(base, "caddyfile") || ext == ".caddyfile" || (strings.HasPrefix(base, "caddy") && ext == ".json") {
+		return kindCaddy
+	}
 	if strings.HasPrefix(base, "nginx") || nginxExts[ext] {
 		return kindNginx
+	}
+	if ext == ".yaml" || ext == ".yml" || ext == ".json" {
+		return kindYAML
 	}
 	if ext == "" {
 		for _, seg := range strings.Split(dir, "/") {

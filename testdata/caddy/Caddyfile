@@ -1,0 +1,20 @@
+{
+	email ops@example.com
+}
+
+example.com {
+	tls {
+		# FLAG: caddy-tls-curves-classical-only
+		curves x25519 secp256r1
+		# FLAG: caddy-tls-protocols-below-tls13
+		protocols tls1.2 tls1.2
+	}
+	reverse_proxy app:8080
+}
+
+pq.example.com {
+	tls {
+		curves x25519mlkem768 x25519
+		protocols tls1.2 tls1.3
+	}
+}

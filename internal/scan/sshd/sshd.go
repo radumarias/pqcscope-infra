@@ -148,6 +148,9 @@ func firstArg(rest string) string {
 	return rest
 }
 
+// Classify is classify for other detectors (the Ansible variable rules).
+func Classify(list string) (rule, algo, detail string) { return classify(list) }
+
 // classify returns the rule to raise, a representative algorithm and, for a
 // removal, the removed hybrid name. An empty rule means stay silent.
 func classify(list string) (rule, algo, detail string) {
