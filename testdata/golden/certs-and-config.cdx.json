@@ -3011,6 +3011,116 @@
       "evidence": {
         "occurrences": [
           {
+            "location": "gateway-api/gateway.yaml",
+            "line": 46
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-13",
+      "name": "CN=pqcscope test K8s P-256 Root CA,O=pqcscope test fixture",
+      "description": "ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test K8s P-256 Root CA,O=pqcscope test fixture). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable.",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "gateway-api/gateway.yaml",
+            "line": 46
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "1561a10bec47e100b45cb4e309b7d09414da0825",
+          "subjectName": "CN=pqcscope test K8s P-256 Root CA,O=pqcscope test fixture",
+          "issuerName": "CN=pqcscope test K8s P-256 Root CA,O=pqcscope test fixture",
+          "notValidBefore": "2026-12-11T01:26:39Z",
+          "notValidAfter": "2036-12-08T01:26:39Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "yaml",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "678929a00156389ab493209a5d14db907d78b2b3ea429d3047336926e4485d19"
+          },
+          "certificateExtensions": [
+            {
+              "commonExtensionName": "basicConstraints",
+              "commonExtensionValue": "CA:TRUE"
+            }
+          ],
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "crypto-cert-13-publickey"
+            },
+            {
+              "type": "algorithm",
+              "ref": "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-ecdsa-p256-ca"
+        },
+        {
+          "name": "pqcscope:rule",
+          "value": "cert-not-after-2035"
+        },
+        {
+          "name": "pqcscope:verdict",
+          "value": "broken"
+        },
+        {
+          "name": "pqcscope:category",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscope:severity",
+          "value": "critical"
+        },
+        {
+          "name": "pqcscope:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqcscope:location",
+          "value": "gateway-api/gateway.yaml:46"
+        },
+        {
+          "name": "pqcscope:isCA",
+          "value": "true"
+        },
+        {
+          "name": "pqcscope:selfSigned",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-cert-14-publickey",
+      "name": "Subject public key (ECDSA P-256)",
+      "evidence": {
+        "occurrences": [
+          {
             "location": "kustomize/overlays/prod/certs/ca.crt",
             "line": 1
           }
@@ -3032,7 +3142,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-cert-13",
+      "bom-ref": "crypto-cert-14",
       "name": "CN=pqcscope test K8s P-256 Root CA,O=pqcscope test fixture",
       "description": "ECDSA P-256 self-signed root CA certificate (subject CN=pqcscope test K8s P-256 Root CA,O=pqcscope test fixture). Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1) as of 2027-03-15. P-256 is classically secure, quantum-vulnerable.",
       "evidence": {
@@ -3066,7 +3176,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "publicKey",
-              "ref": "crypto-cert-13-publickey"
+              "ref": "crypto-cert-14-publickey"
             },
             {
               "type": "algorithm",
@@ -3154,6 +3264,10 @@
           },
           {
             "location": "certs/p256-v1-root.der"
+          },
+          {
+            "location": "gateway-api/gateway.yaml",
+            "line": 46
           },
           {
             "location": "kustomize/overlays/prod/certs/ca.crt",
@@ -3249,6 +3363,10 @@
           {
             "location": "certs/rsa2048-leaf.pem",
             "line": 1
+          },
+          {
+            "location": "gateway-api/gateway.yaml",
+            "line": 46
           },
           {
             "location": "kustomize/overlays/prod/certs/ca.crt",
@@ -3524,6 +3642,19 @@
     },
     {
       "ref": "crypto-cert-13-publickey",
+      "dependsOn": [
+        "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
+      ]
+    },
+    {
+      "ref": "crypto-cert-14",
+      "dependsOn": [
+        "crypto-alg-ecdsa-with-sha256-1_2_840_10045_4_3_2",
+        "crypto-cert-14-publickey"
+      ]
+    },
+    {
+      "ref": "crypto-cert-14-publickey",
       "dependsOn": [
         "crypto-alg-ecdsa-p-256-1_2_840_10045_3_1_7"
       ]

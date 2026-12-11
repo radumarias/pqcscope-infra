@@ -58,7 +58,7 @@ Things the scanner sees but cannot judge are listed under **Not assessed (Kubern
 ## Not implemented yet
 
 - Helm `--set` overrides, extra values files and fetching chart dependencies
-- Gateway API, Istio, Linkerd, Traefik and other ingress controllers' TLS settings
+- Linkerd, Contour, Kong and other ingress controllers' TLS settings; Gateway API implementation-specific listener options
 - Validity dates of certificates in TLS Secrets (the certificate inventory covers PEM files)
 - cert-manager `CertificateRequest`, `Issuer` ACME account keys, Vault and Venafi issuers
 
@@ -77,3 +77,19 @@ Without a renderer, the built-in parser reads:
 - Inline strategic-merge `patches` / `patchesStrategicMerge`. Each patch is checked as a standalone object at the patch's line, so fields the patch does not set take cert-manager's defaults.
 - JSON 6902 patches (`patchesJson6902` or inline `- op:` lists) and `helmCharts` are listed as not assessed.
 
+
+
+## Gateway API, Istio and Traefik
+
+| Rule | Severity | What it flags |
+| --- | --- | --- |
+| `istio-ecdh-curves-classical-only` | high | `meshConfig.tlsDefaults.ecdhCurves` (IstioOperator, or the `istio` ConfigMap's `mesh`) names no ML-KEM hybrid group |
+| `istio-tls-max-protocol-below-tls13` | high | A Gateway server's `tls.maxProtocolVersion` is `TLSV1_0`, `TLSV1_1` or `TLSV1_2` |
+| `istio-tls-cipher-suites-static-rsa` | medium | `tls.cipherSuites` (Gateway or mesh defaults) lists only static RSA key exchange |
+| `traefik-curve-preferences-classical-only` | high | A TLSOption's `curvePreferences` names no ML-KEM hybrid group. This replaces Go's default list, which offers X25519MLKEM768 from Go 1.24 |
+| `traefik-tls-max-version-below-tls13` | high | A TLSOption's `maxVersion` is below `VersionTLS13` |
+| `traefik-cipher-suites-static-rsa` | medium | A TLSOption's `cipherSuites` lists only `TLS_RSA_WITH_*` suites |
+
+- **Gateway API:** A `Gateway` listener's `tls.certificateRefs` Secrets are checked by the TLS Secret rules when they are in the tree, and listed as not assessed when they are not. A `BackendTLSPolicy`'s `caCertificateRefs` ConfigMaps are read, and their `ca.crt` certificates are checked with the TLS Secret certificate rules. Implementation-specific listener `tls.options` are not read.
+- **Istio:** The scanner reads Gateway `servers[].tls`, `DestinationRule` `trafficPolicy.tls`, and mesh `tlsDefaults` (in `IstioOperator` `meshConfig`, or the `mesh` key of the `istio` ConfigMap). A `credentialName` Secret that is not in the tree is listed as not assessed. DestinationRule and PeerAuthentication have no cipher or curve fields. `minProtocolVersion` does not block TLS 1.3, so it is not a finding.
+- **Traefik:** The scanner reads `TLSOption` (traefik.io and traefik.containo.us), and `tls.secretName` of `IngressRoute` and `IngressRouteTCP`.

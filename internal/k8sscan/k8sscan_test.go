@@ -197,8 +197,8 @@ func TestRulesHaveSources(t *testing.T) {
 		}
 		ids[r.ID] = true
 	}
-	if len(ids) != 8 {
-		t.Fatalf("want 8 rules, got %d", len(ids))
+	if len(ids) != 14 {
+		t.Fatalf("want 14 rules, got %d", len(ids))
 	}
 }
 

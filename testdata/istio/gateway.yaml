@@ -1,0 +1,58 @@
+# pqcscope-infra test fixture.
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: ingress
+  namespace: istio-system
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port: {number: 443, name: https, protocol: HTTPS}
+      hosts: ["*.test.invalid"]
+      tls:
+        mode: SIMPLE
+        credentialName: ingress-cert
+        maxProtocolVersion: TLSV1_2
+        cipherSuites: [AES128-GCM-SHA256, AES256-GCM-SHA384]
+    - port: {number: 8443, name: https-modern, protocol: HTTPS}
+      hosts: ["modern.test.invalid"]
+      tls:
+        mode: SIMPLE
+        credentialName: ingress-cert
+        minProtocolVersion: TLSV1_3
+        cipherSuites: [ECDHE-ECDSA-AES128-GCM-SHA256]
+---
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: upstream
+  namespace: istio-system
+spec:
+  host: upstream.test.invalid
+  trafficPolicy:
+    tls:
+      mode: SIMPLE
+      credentialName: upstream-client-cert
+---
+apiVersion: install.istio.io/v1alpha1
+kind: IstioOperator
+metadata:
+  name: control-plane
+spec:
+  meshConfig:
+    tlsDefaults:
+      ecdhCurves: [X25519, P-256]
+      minProtocolVersion: TLSV1_2
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: istio
+  namespace: istio-system
+data:
+  mesh: |-
+    tlsDefaults:
+      ecdhCurves:
+        - X25519MLKEM768
+        - X25519
