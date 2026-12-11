@@ -1,0 +1,85 @@
+# pqcscope-infra test fixture. The keys and certificates here were generated for
+# these tests only and protect nothing.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: root-ca
+  namespace: cert-manager
+spec:
+  isCA: true
+  commonName: pqcscope test root
+  secretName: root-ca
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: selfsigned
+    kind: ClusterIssuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: intermediate-ca
+  namespace: cert-manager
+spec:
+  isCA: true
+  commonName: pqcscope test intermediate
+  secretName: intermediate-ca
+  privateKey:
+    algorithm: ECDSA
+  issuerRef:
+    name: root-ca-issuer
+    kind: Issuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: app
+  namespace: web
+spec:
+  secretName: app-cert
+  dnsNames: [app.test.invalid]
+  privateKey:
+    algorithm: RSA
+    size: 4096
+    rotationPolicy: Always
+  issuerRef:
+    name: internal-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: defaults
+  namespace: web
+spec:
+  secretName: defaults-cert
+  dnsNames: [defaults.test.invalid]
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: edwards
+  namespace: web
+spec:
+  secretName: edwards-cert
+  dnsNames: [ed.test.invalid]
+  privateKey:
+    algorithm: Ed25519
+  issuerRef:
+    name: internal-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: from-kustomize
+  namespace: web
+spec:
+  secretName: kustomized-cert
+  privateKey:
+    algorithm: $(KEY_ALGORITHM)
+  issuerRef:
+    name: internal-ca

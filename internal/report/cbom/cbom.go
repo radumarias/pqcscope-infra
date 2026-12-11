@@ -111,7 +111,7 @@ func (b *builder) note(name, format string, args ...any) {
 	b.notes = append(b.notes, property{Name: name, Value: fmt.Sprintf(format, args...)})
 }
 
-// addConfig writes one algorithm component per nginx, sshd or Terraform finding, as the
+// addConfig writes one algorithm component per nginx, sshd, Terraform or Kubernetes finding, as the
 // main pqcscope CBOM writer does.
 func (b *builder) addConfig(config []result.Result) {
 	for i, f := range config {

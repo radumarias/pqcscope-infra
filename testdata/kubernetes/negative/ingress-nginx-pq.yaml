@@ -1,0 +1,26 @@
+# pqcscope-infra test fixture. The keys and certificates here were generated for
+# these tests only and protect nothing.
+# Hybrid first, TLS 1.3 on, forward-secret ciphers: nothing to report.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingress-nginx-controller
+  namespace: ingress-nginx
+data:
+  ssl-ecdh-curve: "X25519MLKEM768:X25519:prime256v1"
+  ssl-protocols: "TLSv1.2 TLSv1.3"
+  ssl-ciphers: "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256"
+---
+# An unrelated ConfigMap with the same keys is not ingress-nginx config.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-settings
+data:
+  ssl-ecdh-curve: "prime256v1"
+---
+# Not Kubernetes at all.
+name: docker-compose-ish
+services:
+  web:
+    image: nginx
