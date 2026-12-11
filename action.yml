@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Official GitHub Action for pqcscope-infra (Apache-2.0). It builds the CLI
-# from this repository at the ref you pin (for example @v0.1.0) and scans the
+# from this repository at the ref you pin (for example @v0.2.0) and scans the
 # given path. Upload the SARIF with github/codeql-action/upload-sarif to see
 # findings in code scanning, or gate the job with fail-on.
 #
