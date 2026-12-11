@@ -46,6 +46,7 @@ type Stats struct {
 	Binary        int  // skipped: contains a NUL byte
 	Unreadable    int  // skipped: read error
 	TooDeep       int  // directories not entered: deeper than MaxDepth
+	HelmSkipped   int  // nginx-candidate files skipped: inside a Helm chart
 	Truncated     bool // walk stopped at MaxFiles
 }
 
@@ -87,6 +88,11 @@ func Scan(root string) ([]result.Result, Stats, error) {
 		root = resolved
 	}
 
+	// Helm chart directories (holding Chart.yaml), as slash paths relative to
+	// root ("." for root itself). Files below them are Go templates rendered
+	// by Helm (templates/*.tpl, *.yaml), not nginx configs: the Kubernetes
+	// and Helm scanner covers them, and the nginx detector skips them.
+	charts := map[string]bool{}
 	errStop := errors.New("stop")
 	walkErr := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -104,6 +110,9 @@ func Scan(root string) ([]result.Result, Stats, error) {
 		rel = filepath.ToSlash(rel)
 		if d.IsDir() {
 			if rel == "." {
+				if isChartDir(p) {
+					charts["."] = true
+				}
 				return nil
 			}
 			if skipDirs[d.Name()] {
@@ -112,6 +121,9 @@ func Scan(root string) ([]result.Result, Stats, error) {
 			if strings.Count(rel, "/")+1 > maxDepth {
 				stats.TooDeep++
 				return fs.SkipDir
+			}
+			if isChartDir(p) {
+				charts[rel] = true
 			}
 			return nil
 		}
@@ -123,6 +135,10 @@ func Scan(root string) ([]result.Result, Stats, error) {
 			return errStop
 		}
 		stats.FilesSeen++
+		if classify(rel) == kindNginx && inChart(charts, rel) {
+			stats.HelmSkipped++
+			return nil
+		}
 		fi, ierr := d.Info()
 		if ierr != nil {
 			stats.Unreadable++
@@ -180,6 +196,29 @@ func Analyze(rel string, src []byte) []result.Result {
 		}
 	}
 	return nil
+}
+
+// isChartDir reports whether dir holds a Chart.yaml regular file.
+func isChartDir(dir string) bool {
+	fi, err := os.Lstat(filepath.Join(dir, "Chart.yaml"))
+	return err == nil && fi.Mode().IsRegular()
+}
+
+// inChart reports whether the slash path rel (relative to the scan root) is
+// below one of the chart directories.
+func inChart(charts map[string]bool, rel string) bool {
+	if len(charts) == 0 {
+		return false
+	}
+	if charts["."] {
+		return true
+	}
+	for dir := path.Dir(rel); dir != "." && dir != "/" && dir != ""; dir = path.Dir(dir) {
+		if charts[dir] {
+			return true
+		}
+	}
+	return false
 }
 
 var errTooLarge = errors.New("file too large")

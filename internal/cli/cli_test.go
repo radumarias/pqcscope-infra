@@ -65,9 +65,9 @@ func TestScanFixturesText(t *testing.T) {
 		// testdata/terraform adds 29 Terraform findings, and testdata/kubernetes,
 		// testdata/cert-manager, testdata/helm and testdata/kustomize add more, and
 		// testdata/kustomize/overlays/prod/certs/ca.crt is one more certificate file. The chart's
-		// _helpers.tpl counts as a config file because the nginx detector
-		// reads *.tpl.
-		"104 findings (critical: 8, high: 50, medium: 34, low: 4, info: 8); 9 config files and 29 certificate/key files analyzed",
+		// _helpers.tpl is not a config file: the nginx detector skips files
+		// inside Helm charts (directories holding Chart.yaml).
+		"104 findings (critical: 8, high: 50, medium: 34, low: 4, info: 8); 8 config files and 29 certificate/key files analyzed",
 		"Terraform files scanned: 6",
 		"Kubernetes, Helm and cert-manager files scanned: 16",
 	} {
